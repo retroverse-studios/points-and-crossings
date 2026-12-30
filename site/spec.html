@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points &amp; Crossings: the plan · Points &amp; Crossings for the Atari 2600</title>
+<meta name="description" content="You run along a railway, into the screen, and never stop. There are three tracks. Change tracks, jump, pick up coins, and do not get hit. It gets faster.">
+<meta property="og:title" content="Points &amp; Crossings: the plan">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-spec">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Points &amp; Crossings</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="guide.html">Guide</a>
+    <a href="./#print">Box and posters</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Points &amp; Crossings, for the Atari 2600</p>
+  <h1>Points &amp; Crossings: the plan</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap has-toc">
+  <nav class="toc" aria-label="Contents"><ol><li class="l2"><a href="#1-the-game">1. The game</a></li><li class="l2"><a href="#2-the-test-cartridge">2. The test cartridge</a></li><li class="l2"><a href="#3-the-machine">3. The machine</a></li><li class="l2"><a href="#4-the-picture">4. The picture</a></li><li class="l2"><a href="#5-distance">5. Distance</a></li><li class="l2"><a href="#6-as-built-2026-12-30">6. As built, 2026-12-30</a></li><li class="l2"><a href="#7-the-places">7. The places</a></li><li class="l2"><a href="#8-after-the-test">8. After the test</a></li><li class="l2"><a href="#9-ideas-for-variety">9. Ideas for variety</a></li></ol></nav>
+  <article class="doc">
+<h2 id="1-the-game">1. The game</h2>
+<p>You run along a railway, into the screen, and never stop. There are three tracks. Change tracks, jump, pick up coins, and do not get hit. It gets faster.</p>
+<p>It has to feel <strong>fast and smooth</strong>. Nothing else matters until that is true, so a test cartridge comes first.</p>
+<h2 id="2-the-test-cartridge">2. The test cartridge</h2>
+<p><strong>The question:</strong> does running into the screen feel fast and smooth, and can you tell what is coming in time to do something about it?</p>
+<p><strong>In it:</strong></p>
+<ul>
+<li>three tracks that bend left and right</li>
+<li>a skyline that slides the other way as you turn</li>
+<li>a runner who changes tracks and jumps</li>
+<li>coins, in runs along one track</li>
+<li>low barriers, which have to be jumped or gone round</li>
+<li>trains coming the other way, which have to be gone round</li>
+<li>speed that builds up</li>
+<li>a count of coins and of distance</li>
+<li>simple sounds</li>
+</ul>
+<p><strong>Not in it:</strong> running on roofs, a title screen, options, music, power-ups, a pursuer.</p>
+<p><strong>Controls:</strong></p>
+<table>
+<tbody>
+<tr>
+<td>Left, right</td>
+<td>Move one track over</td>
+</tr>
+<tr>
+<td>Up, or fire</td>
+<td>Jump</td>
+</tr>
+<tr>
+<td>Fire</td>
+<td>Start, and start again after a crash</td>
+</tr>
+<tr>
+<td>RESET</td>
+<td>Start again at any time</td>
+</tr>
+</tbody>
+</table>
+<p>Every console switch the finished game uses will also be reachable from the joystick.</p>
+<h2 id="3-the-machine">3. The machine</h2>
+<ul>
+<li>An ordinary 64K cartridge with 128 bytes of extra memory (EF with a Superchip). No helper processor.</li>
+<li>NTSC, 262 lines on every frame.</li>
+<li><strong>Nothing flickers.</strong> If two things cannot be drawn on the same lines, the nearer one is drawn and the other waits until there is room.</li>
+</ul>
+<h2 id="4-the-picture">4. The picture</h2>
+<p>190 lines, from the top:</p>
+<table>
+<thead>
+<tr>
+<th>Lines</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12</td>
+<td>Coins and distance</td>
+</tr>
+<tr>
+<td>17</td>
+<td>Sky</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Skyline, in playfield blocks</td>
+</tr>
+<tr>
+<td>1</td>
+<td>The horizon</td>
+</tr>
+<tr>
+<td>130</td>
+<td>The track, 65 rows of two lines</td>
+</tr>
+<tr>
+<td>12</td>
+<td>The strip: stars, or words</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The rails.</strong> One line for each track. Two are missiles and one is the ball. Every two lines each gets a sideways nudge, which is the sum of two numbers: one that spreads the tracks apart as they get closer, always the same, and one that bends all three together. There are 21 bends, from hard left to hard right, and the game moves through them one at a time.</p>
+<p><strong>The speed.</strong> The ground is bands of two colours. Each row knows how far away it is. Adding how far you have run says which colour it is this frame. The bands are worked out before the picture is drawn and kept in the extra memory. The far rows hardly change, so half of them are worked out on one frame and half on the next.</p>
+<p><strong>The runner</strong> is player 0, 8 dots wide at double width, 16 rows tall, with a colour on every row.</p>
+<p><strong>Everything else</strong> is player 1: coins, barriers and trains. It is moved between one thing and the next on the way down the screen, so there can be several, one above another and never side by side. Each is drawn at several sizes. A train goes from 8 dots wide to 32.</p>
+<p><strong>Shared colours.</strong> A missile has the colour of its player, so a rail can take on colours that are not its own. This is a rule of the console, and careful timing only gets round part of it.</p>
+<ul>
+<li><strong>Missile 1 goes with the trains and coins.</strong> So it draws the rail that the train is on. Behind the train nobody sees it, and in front of the train it flashes dark red and white as a warning, so that it shows without telling red from green. With no train about, it draws the rail under the nearest thing.</li>
+<li><strong>Missile 0 goes with the runner.</strong> It draws a rail to one side, and its colour is changed twice on each line: once for the rail and once for the runner.</li>
+<li><strong>The ball</strong> has a colour of its own.</li>
+</ul>
+<p>Which object draws which rail is built into the drawing code, so there are three versions of it for each place, each in its own 4K. The game picks one on every frame:</p>
+<table>
+<thead>
+<tr>
+<th>Train on</th>
+<th>Missile 1</th>
+<th>Ball</th>
+<th>Missile 0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Left</td>
+<td>left</td>
+<td>middle</td>
+<td>right</td>
+</tr>
+<tr>
+<td>Middle</td>
+<td>middle</td>
+<td>right</td>
+<td>left</td>
+</tr>
+<tr>
+<td>Right</td>
+<td>right</td>
+<td>middle</td>
+<td>left</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Decoys.</strong> Some colour still gets onto the wrong rail: a coin's, when it is not the nearest thing or a train is about, and a little of the runner's. Michael's decision is to keep it and make it part of the game. A coin throws a false glint on another rail, and the player learns to look for the coin. The manual should say so.</p>
+<h2 id="5-distance">5. Distance</h2>
+<p>A thing <code>z</code> away is drawn at <code>2762 / (z + 21)</code> lines below the horizon. The runner's feet are at 110. All sizes and positions come from this, in <code>tools/tables.py</code>, and the program only looks them up.</p>
+<h2 id="6-as-built-2026-12-30">6. As built, 2026-12-30</h2>
+<ul>
+<li>Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.</li>
+<li>The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.</li>
+<li>A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.</li>
+<li>Free, in bytes: about 720 in the game's bank, 276 in the bank for the sky and the ground, 2,303 in the bank for the rules and the sounds, 1,953 in the bank for words, and 11 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.</li>
+<li>A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.</li>
+</ul>
+<p><strong>Known faults</strong></p>
+<ul>
+<li>The second coin in the air appears late, when there is room to draw it above the first.</li>
+<li>On some bends a rail wobbles by one dot from row to row, because its two nudges are rounded separately.</li>
+</ul>
+<p>Trains are drawn from the front only. Michael says that is fine.</p>
+<h2 id="7-the-places">7. The places</h2>
+<p>The horses and coaches of test 3 are gone. From the front a coach was a red block 8 dots wide, and it was not different enough. Bold shapes read better than true ones, and anything that stands on the track is now seen from the side.</p>
+<p>A place changes the pictures, the runner's clothes, the ground, the sky, the skyline and the sounds. Sizes, speeds and rules stay the same. They are all in <code>PLACES</code> in <code>tools/tables.py</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Comes at you, with a red rail</th>
+<th>Stands on the track</th>
+<th>To jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>City</td>
+<td>Train</td>
+<td>Person</td>
+<td>Barrier</td>
+</tr>
+<tr>
+<td>Safari</td>
+<td>Elephant</td>
+<td>Zebra</td>
+<td>Log</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>Speedboat</td>
+<td>Octopus</td>
+<td>Shark</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Flying saucer</td>
+<td>Alien</td>
+<td>Barrier</td>
+</tr>
+</tbody>
+</table>
+<p>On the water the runner is on skis, and the sailing boats are on the horizon.</p>
+<p>A run changes from day to night at 50 and goes on to the next place at 100. Nothing new appears for the last few steps before that, so a train never turns into an elephant on its way.</p>
+<p><strong>Ramps</strong> are in every place. A ramp throws the runner 17 rows up, where a jump goes 11, and the flight is measured by distance, so it covers the same ground at any speed. High up, the runner clears anything.</p>
+<p><strong>Two kinds of ramp.</strong> Two times in three the three coins after a ramp are in the air. Otherwise they are on the track, and a runner who takes the ramp goes over them. The shadows tell which it is. Jumping the ramp, or going round it and coming back, gets the coins on the track. The top of an ordinary jump just reaches a coin in the air, as a reward for timing.</p>
+<p><strong>Later, perhaps:</strong> a train or an elephant close behind a ramp, so that flying is the way past.</p>
+<p><strong>A coin in the air</strong> is one tall picture: a coin, empty rows, and a shadow on the track. The shadow is what shows that it is floating. Without it the coin would look like one further away.</p>
+<p><strong>Runs of coins.</strong> Five or six at a time, in four patterns, equally often:</p>
+<table>
+<thead>
+<tr>
+<th>Pattern</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Straight</td>
+<td>Stays on one track</td>
+</tr>
+<tr>
+<td>Zigzag</td>
+<td>Swaps between two tracks at every coin</td>
+</tr>
+<tr>
+<td>Sweep</td>
+<td>Goes across all three tracks and back</td>
+</tr>
+<tr>
+<td>Hops</td>
+<td>In the air with no ramp, one jump each. They are 32 frames apart at any speed, so one jump never gets two</td>
+</tr>
+</tbody>
+</table>
+<p>Every pattern can be collected in full at top speed, and it is meant to be hard. Missing coins is part of the game.</p>
+<p><strong>Coins</strong> are solid. The first ones had a hole close up and looked like Sonic's rings.</p>
+<p><strong>Stars.</strong> Fifty coins make a star, a second chance, and the count starts from nothing. Three stars at most: with three, the coins wait at 49. A crash with a star spends it. The runner lies there for the same moment, the track clears, and the run goes on at the same speed and distance. A crash without one ends the run.</p>
+<p><strong>The lightning bolt</strong> adds three quarters of a step a frame to the speed for five seconds, but never goes over 3.5, and coins count double. The strip says DOUBLE as it starts and the score flashes until it ends. It is always on a track the runner is not on, with a barrier behind it, and it comes about once in 15 seconds at full speed. A crash ends it. It is one blue, so that it is not taken for a coin, and drawn in the narrowest dots, so that it is tall and thin.</p>
+<p><strong>Speed, places and laps.</strong> Steps a frame, at the start and the end of each place:</p>
+<table>
+<thead>
+<tr>
+<th>Place in the run</th>
+<th>Starts</th>
+<th>Ends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1.25</td>
+<td>2.02</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1.56</td>
+<td>2.34</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1.88</td>
+<td>2.65</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2.19</td>
+<td>2.96</td>
+</tr>
+<tr>
+<td>5, where LAP 2 begins</td>
+<td>2.50</td>
+<td>3.00</td>
+</tr>
+<tr>
+<td>6 and after</td>
+<td>2.63</td>
+<td>3.00</td>
+</tr>
+</tbody>
+</table>
+<p>So each place begins with a breath and ends faster than the one before, and 3 is the limit, or 3.5 with the bolt. Test 10 had limits of 3.25 and 4, and with more rolls of the dice about one train in 45 got through to a program with reactions of 0.4 seconds. The strip says the name of each new place, and LAP 2 to LAP 9 at every fourth.</p>
+<p><strong>Distance</strong> has three figures. After 999 it starts from nothing again, and at the end of the run all four figures take turns with the coins.</p>
+<p><strong>The title page</strong> is the game itself, with the name in playfield blocks where a run has its score, sky and skyline. The runner plays alone: goes after coins, ramps and the bolt, jumps what can be jumped, goes round the rest, and makes no sound. Nobody gets hurt there. The strip is the menu, one line of it at a time: PLAY, the place, DAY or NIGHT, SOUND or NO SOUND, COLOUR or CONTRAST. Up and down go through it, left and right change the line, and the button starts a run from any of them. HOW TO PLAY, with a QR code to the manual, comes when the manual has an address.</p>
+<p>Test 10 had a separate title page with three rails that crossed. Michael took it out, because nothing like it happens in the game.</p>
+<p><strong>Contrast</strong> paints the sky black and the ground black and dark blue, in every place. The things keep their colours. Each has some part at least four times as bright as the ground, and in full colour some have less than twice. The colour switch does the same, by being moved.</p>
+<p><strong>The switches.</strong> RESET starts a run. SELECT goes to the title page, and so does holding the button for two seconds as a run starts. Every switch can be done from the joystick.</p>
+<p><strong>The strip</strong> under the track is the menu on the title page. It shows the stars during a run, and GAME OVER at the end, by turns with the lap. Its 12 lines came out of the sky.</p>
+<p><strong>Room.</strong> Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The rules and the sounds share a bank, with room for music. The last bank has the words, and is half empty.</p>
+<p><strong>Not yet:</strong> mountains (skier, snowman, pine tree, log), drawn on <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/look/sheet-2.png"><code>look/sheet-2.png</code></a>.</p>
+<h2 id="8-after-the-test">8. After the test</h2>
+<p>In the order I would try them, if the answer is yes:</p>
+<ol type="1">
+<li>Running on the roofs of trains, reached by a ramp or a jump. The view would have to rise.</li>
+<li>Things side by side, using player 0 above the runner.</li>
+<li>Points: a lever on the track that sends a train, or you, onto another line. That would give the name a second meaning, and no game found so far does it.</li>
+<li>A title, music, and a report by QR code at the end.</li>
+</ol>
+<h2 id="9-ideas-for-variety">9. Ideas for variety</h2>
+<p>Michael's, 2026-12-30, with what each would cost on this machine. Nothing here is agreed yet.</p>
+<table>
+<thead>
+<tr>
+<th>Idea</th>
+<th>Cost</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Day and night</td>
+<td>Very low</td>
+<td>Another set of colours. At night a train's headlamp could show before the train does</td>
+</tr>
+<tr>
+<td>Seasons</td>
+<td>Very low</td>
+<td>Colours again: blossom, green, gold, white. A new season for each stage</td>
+</tr>
+<tr>
+<td>Fog</td>
+<td>Low</td>
+<td>Things appear closer, and the far ground fades to grey. It changes how the game plays</td>
+</tr>
+<tr>
+<td>Rain, snow</td>
+<td>Higher</td>
+<td>The three rails use the objects that would draw the drops. A grey sky, sound, and a runner who slides a little when changing tracks could stand in</td>
+</tr>
+<tr>
+<td>Trains, cars, bikes, other runners</td>
+<td>Low</td>
+<td>New pictures and a speed for each</td>
+</tr>
+<tr>
+<td>A mixture, one kind to a track</td>
+<td>Low</td>
+<td>The model's favourite: a train is slow and wide, a car quicker, a bike narrow enough to jump. Each track then plays differently, and choosing a track is choosing a risk</td>
+</tr>
+<tr>
+<td>Eras</td>
+<td>Low</td>
+<td>A stage for each: horses and coaches, steam, today's trains and cars, the future. The rules stay the same; the pictures, colours and sounds change</td>
+</tr>
+<tr>
+<td>Horses</td>
+<td>Low</td>
+<td>They belong to the first era. A horse could jump the barriers as you do</td>
+</tr>
+</tbody>
+</table>
+<p>The test cartridge keeps its pictures, colours and speeds as tables, so that these can be added without changing the drawing code.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  Points &amp; Crossings is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>SPEC.md</code> in the <a href="https://github.com/retroverse-studios/points-and-crossings">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

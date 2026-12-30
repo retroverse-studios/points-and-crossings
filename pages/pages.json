@@ -1,0 +1,15 @@
+{
+  "repo": "https://github.com/retroverse-studios/points-and-crossings",
+  "pages": [
+    { "from": "MANUAL.md", "to": "manual.html", "toc": 2, "pdf": true,
+      "description": "The manual for Points & Crossings, a running game for the Atari 2600: the controls, the menu, coins and stars, ramps, the lightning bolt and decoys." },
+    { "from": "GUIDE.md", "to": "guide.html", "toc": 2, "pdf": true,
+      "description": "Hints and tips for Points & Crossings on the Atari 2600: how long a red rail gives you, when to jump, where to run, and the 49 trick." },
+    { "from": "AI-USE.md", "to": "ai-use.html" },
+    { "from": "ACKNOWLEDGEMENTS.md", "to": "acknowledgements.html" },
+    { "from": "JOURNAL.md", "to": "journal.html" },
+    { "from": "SPEC.md", "to": "spec.html", "toc": 2 },
+    { "from": "README.md", "to": "about.html" },
+    { "from": "art/README.md", "to": "art.html" }
+  ]
+}

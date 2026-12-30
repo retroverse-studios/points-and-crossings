@@ -2,6 +2,8 @@
 
 A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari, open water and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants, speedboats and flying saucers.
 
+**[Play it in your browser](https://points-and-crossings.retroverse.studio/)**, read [the manual](https://points-and-crossings.retroverse.studio/manual.html) or [the guide](https://points-and-crossings.retroverse.studio/guide.html), or print [the box, the labels and two posters](https://points-and-crossings.retroverse.studio/#print).
+
 You cross from track to track, and collect points. *Points* are also what a railway calls its switches, and a *crossing* is where one track goes over another.
 
 ![The title page: the name over the game itself, playing on its own, and one line of the menu](shots/title.png)
@@ -13,7 +15,7 @@ You cross from track to track, and collect points. *Points* are also what a rail
 ![A lightning bolt on the far track, with a log behind it](shots/bolt.png)
 ![The water with more contrast: black and dark blue, with everything else bright](shots/contrast.png)
 
-**Status, 2026-12-30:** the eleventh test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** the eleventh test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, and stars for second chances. There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
@@ -68,6 +70,9 @@ An ordinary 64K cartridge with a Superchip, which is 128 bytes of extra memory. 
 - `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there.
 - `tests/play.mjs` plays the cartridge and checks it.
 - `look/` has the sheets of things to dodge that the places were chosen from.
+- `MANUAL.md` and `GUIDE.md` are the manual and the hints. `tools/measure.mjs` measures the numbers in the guide.
+- `site/` is the web page, and `make site` makes everything in it again: the pictures of the screen, the posters, the box, the labels and the document pages. `make page` plays the cartridge on the page and checks it. They need the studio's `landing-kit` and `trailerwright` in the folders beside this one, and Chrome.
+- `art/` has the two paintings, with their words.
 
 ## Inspired by
 

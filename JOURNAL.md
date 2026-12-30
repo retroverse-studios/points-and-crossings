@@ -171,3 +171,15 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Mistakes.** The model had said that a program with ordinary reactions dodged every train at top speed, even with the bolt. That was true of the dice it had rolled. With more dice about one in 45 got through, so the top speed came down from 3.25 to 3, and 3.5 with the bolt. The demo's thinking first used memory that the score needed, and made a frame too long whenever a run started. Things at the very bottom of the track had always left a few dots over the words there; they are gone.
 
 **Said, while it was being built.** Time for a landing page, a manual, box art, a cartridge label, posters of the four places and of the things in them, and a strategy guide; then a card on the 2600 site and a cartridge in Switchbox.
+
+## 2026-12-30, session 1 continued: the page, the manual, the guide and the prints
+
+**Came back.** Everything on that list but the card and Switchbox: a manual, a guide called "Which track?", a box, labels, two A3 posters and a web page that plays test 11.
+
+**The guide is measured.** A program ran the cartridge to find out how long a red rail gives you (2.5 seconds at the start, 1.1 at full speed), when to press for a jump, and what comes along in a lap. Two tips came out of it that nobody had planned: the time for a jump is the same at every speed, so a fast barrier only looks further away, and three stars with 49 coins are nearly four stars.
+
+**The box took two painters.** The first one painted twelve handsome runners at sunset and not one train. The second put in the train, the coins and all three tracks at the first try.
+
+**Mistakes.** The first picture for the back of the box said "Get off the red rail" under a rail that was white: the rail flashes, and the picture was taken at the wrong moment.
+
+**Said, while it was being built.** Can there be a trailer, too, in the Trailerwright style?

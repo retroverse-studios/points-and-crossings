@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points &amp; Crossings: a running game for the Atari 2600</title>
+<meta name="description" content="Three railway tracks, bending into the screen. Coins on one, a train on another. Which one? A running game for the Atari 2600, playable in your browser.">
+<meta property="og:title" content="Points &amp; Crossings, for the Atari 2600">
+<meta property="og:description" content="Three railway tracks, bending into the screen. Coins on one, a train on another. Which one?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://points-and-crossings.retroverse.studio/">
+<meta property="og:image" content="https://points-and-crossings.retroverse.studio/assets/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://points-and-crossings.retroverse.studio/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/barlow-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Points &amp; Crossings</a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="guide.html">Guide</a>
+    <a href="#print">Box and posters</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero" data-trailer-stage>
+  <img class="scene" src="assets/hero.jpg" width="1292" height="716" alt="Painting: a runner in a red headband and blue shirt sprints away from us along the middle one of three railway tracks, towards three gold coins and a sunset city. A red train with its lamps on is coming the other way">
+  <div class="wrap">
+    <h1><img src="assets/name.svg" width="560" height="102" alt="Points &amp; Crossings"></h1>
+    <p class="lede">You are running along a railway and you cannot stop. There are three tracks. Which one?</p>
+    <div class="buttons">
+      <a class="btn go" href="#play">Play in your browser</a>
+      <a class="btn" href="points-and-crossings.bin" download>Download the ROM</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+<section id="play">
+  <h2>Run</h2>
+  <div class="player">
+    <div>
+      <div class="screen" id="screen" tabindex="0" aria-label="The cartridge's screen. Click it, then use the arrow keys and Space.">
+        <canvas id="tv"></canvas>
+        <div class="cover" id="cover">
+          <button class="btn go" id="power" type="button">Switch on</button>
+          <span class="small" id="status" role="status"></span>
+        </div>
+      </div>
+      <div class="pad" id="pad" aria-hidden="true">
+        <div class="pad-stick"><i></i><i></i><i></i><i></i></div>
+        <div class="pad-fire">JUMP</div>
+      </div>
+      <p class="keys small touch">Steer with the stick. The red button starts, and jumps.</p>
+      <p class="keys small mouse">Space starts. Arrow keys change track. Up or Space jumps. A gamepad works too.</p>
+    </div>
+    <div>
+      <table class="controls">
+        <tr><td>Button</td><td>Start running</td></tr>
+        <tr><td>Left, right</td><td>One track over</td></tr>
+        <tr><td>Up, or button</td><td>Jump</td></tr>
+        <tr><td>Stick, on the title page</td><td>The menu: where, day or night, sound, contrast</td></tr>
+      </table>
+      <p>Pick up coins. Jump the low things. Go round everything else. Fifty coins make a star, and a star is a second chance.</p>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="select" type="button" disabled>SELECT</button>
+        <button class="btn" id="sound" type="button" aria-pressed="true">Sound on</button>
+      </div>
+      <p class="small">This is the eleventh test cartridge. It is a plain 64K cartridge with 128 bytes of extra memory and no processor of its own. It plays in Stella too.</p>
+    </div>
+  </div>
+</section>
+
+<section id="choose">
+  <h2>What would you do?</h2>
+  <div class="two">
+    <figure><img src="img/warning.png" width="640" height="424" loading="lazy" alt="The middle rail is red from the runner to the horizon, and there is nothing on it yet"><figcaption><b>Your rail turns red</b>Something fast is on it, and you can't see it yet. Get off.</figcaption></figure>
+    <figure><img src="img/bolt.png" width="640" height="424" loading="lazy" alt="A lightning bolt on the left track with a log behind it, and the runner on the right track"><figcaption><b>A bolt, two tracks away</b>Double coins for five seconds, but you run faster, and there is a log right behind it.</figcaption></figure>
+    <figure><img src="img/ramp-air.png" width="640" height="424" loading="lazy" alt="A ramp ahead of the runner, and behind it a coin with a shadow below it"><figcaption><b>A ramp, and a coin with a shadow</b>The coin is in the air. Take the ramp.</figcaption></figure>
+    <figure><img src="img/ramp-track.png" width="640" height="424" loading="lazy" alt="The same ramp, and behind it a coin with no shadow"><figcaption><b>A ramp, and no shadow</b>The coin is on the track. Take the ramp and you fly right over it.</figcaption></figure>
+  </div>
+  <p class="after"><a href="guide.html">The guide</a> has the numbers: how long a red rail gives you, when to jump, and which track to rest on.</p>
+</section>
+
+<section id="places">
+  <h2>Four places, by day and by night</h2>
+  <p class="sub">A hundred steps in each, then on to the next. After four you are back in the city, and it is faster.</p>
+  <div class="places">
+    <figure><img src="img/city.png" width="640" height="424" loading="lazy" alt="The city by day: a train on the left track"><img src="img/city-night.png" width="640" height="424" loading="lazy" alt="The city by night: the runner jumps a barrier"><figcaption><b>The city</b>Trains, people, barriers</figcaption></figure>
+    <figure><img src="img/safari.png" width="640" height="424" loading="lazy" alt="Safari by day: the runner in the air, reaching a coin"><img src="img/safari-night.png" width="640" height="424" loading="lazy" alt="Safari by night: a log ahead and a zebra on the left"><figcaption><b>Safari</b>Elephants, zebras, logs</figcaption></figure>
+    <figure><img src="img/water.png" width="640" height="424" loading="lazy" alt="The water by day: a speedboat coming, and the runner on skis"><img src="img/water-night.png" width="640" height="424" loading="lazy" alt="The water by night: jumping a shark, with an octopus ahead"><figcaption><b>The water</b>Speedboats, octopuses, sharks</figcaption></figure>
+    <figure><img src="img/space.png" width="640" height="424" loading="lazy" alt="Space by day: a flying saucer on the left track"><img src="img/space-night.png" width="640" height="424" loading="lazy" alt="Space by night: a lightning bolt and a barrier"><figcaption><b>Space</b>Flying saucers, aliens, barriers</figcaption></figure>
+  </div>
+</section>
+
+<section id="print">
+  <h2>To print</h2>
+  <p class="sub">The posters are A3, and sharp at any size. The labels have cut marks. The <a href="manual.pdf">manual</a> and the <a href="guide.pdf">guide</a> print too.</p>
+  <div class="print">
+    <div><a href="print/points-and-crossings-places-a3.pdf"><img src="print/poster-places-small.jpg" width="854" height="1207" loading="lazy" alt="Poster: the four places, by day and by night"></a><a href="print/points-and-crossings-places-a3.pdf">Poster: the four places (PDF)</a></div>
+    <div><a href="print/points-and-crossings-things-a3.pdf"><img src="print/poster-things-small.jpg" width="854" height="1207" loading="lazy" alt="Poster: the runner and everything on the track, in each place"></a><a href="print/points-and-crossings-things-a3.pdf">Poster: what is on the track (PDF)</a></div>
+    <div><a href="print/points-and-crossings-box.pdf"><img src="print/box-front-small.jpg" width="600" height="800" loading="lazy" alt="The front of the box"></a><a href="print/points-and-crossings-box.pdf">The box, front and back (PDF)</a></div>
+    <div><img src="print/label-front-small.jpg" width="600" height="724" loading="lazy" alt="The cartridge label">Labels on <a href="print/points-and-crossings-labels-a4.pdf">A4</a> or <a href="print/points-and-crossings-labels-letter.pdf">Letter</a> (PDF)</div>
+  </div>
+</section>
+
+<section id="made">
+  <h2>Who made this, and how</h2>
+  <div class="prose">
+    <p>The idea is Michael Borck's, and he decides what the game is by playing each test cartridge. Generative AI models wrote the code, the manual, the guide and this page, drew the things on the track and painted the box. <a href="ai-use.html">How AI was used</a> says which parts, and how the work is checked. <a href="journal.html">The journal</a> tells how it came about, mistakes and all.</p>
+    <p>Running along three railway tracks is the idea of <i>Subway Surfers</i>, by Kiloo and SYBO. The bends come from Larry Miller's <i>Enduro</i>, on this same console. <a href="acknowledgements.html">The acknowledgements</a> say what else it learned from, and who from. The code is on <a href="https://github.com/retroverse-studios/points-and-crossings">GitHub</a>, and there is more 2600 work at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a>.</p>
+    <p>If you would like to make a game this way, there is a free book about it: <a href="https://michael-borck.github.io/design-the-game-direct-ai/"><i>Design the Game, Direct the AI</i></a>.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  Points &amp; Crossings is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  The type is <a href="assets/barlow-licence.txt">Barlow Condensed</a>, by Jeremy Tribby.
+  Real railway tracks are no place to run: please stay off them.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+
+<script src="player/player.js"></script>
+<script src="pad.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Points &amp; Crossings · Points &amp; Crossings for the Atari 2600</title>
+<meta name="description" content="A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari, open water and outer space. You run along them, change tracks, pick…">
+<meta property="og:title" content="Points &amp; Crossings">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-about">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Points &amp; Crossings</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="guide.html">Guide</a>
+    <a href="./#print">Box and posters</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Points &amp; Crossings, for the Atari 2600</p>
+  <h1>Points &amp; Crossings</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari, open water and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants, speedboats and flying saucers.</p>
+<p><strong><a href="https://points-and-crossings.retroverse.studio/">Play it in your browser</a></strong>, read <a href="https://points-and-crossings.retroverse.studio/manual.html">the manual</a> or <a href="https://points-and-crossings.retroverse.studio/guide.html">the guide</a>, or print <a href="https://points-and-crossings.retroverse.studio/#print">the box, the labels and two posters</a>.</p>
+<p>You cross from track to track, and collect points. <em>Points</em> are also what a railway calls its switches, and a <em>crossing</em> is where one track goes over another.</p>
+<p><img src="assets/pages/shots-title.png" alt="The title page: the name over the game itself, playing on its own, and one line of the menu" /> <img src="assets/pages/shots-city.png" alt="The city: somebody on the middle track, and the left rail red" /> <img src="assets/pages/shots-safari.png" alt="Safari: coins in the air after a ramp, each over its shadow" /> <img src="assets/pages/shots-water.png" alt="The water: a speedboat on the middle track, the runner on skis" /> <img src="assets/pages/shots-space.png" alt="Space: a flying saucer on the left track" /> <img src="assets/pages/shots-stars.png" alt="Two stars in hand, at the bottom" /> <img src="assets/pages/shots-bolt.png" alt="A lightning bolt on the far track, with a log behind it" /> <img src="assets/pages/shots-contrast.png" alt="The water with more contrast: black and dark blue, with everything else bright" /></p>
+<p><strong>Status, 2026-12-30:</strong> the eleventh test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, and stars for second chances. There is a manual, a guide with hints, a box, labels and two posters. The plan is in <a href="spec.html"><code>SPEC.md</code></a>, and the <a href="journal.html">journal</a> tells how it goes.</p>
+<h2 id="playing-it">Playing it</h2>
+<p>The cartridge is <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/cart/points-and-crossings-test-11.bin"><code>cart/points-and-crossings-test-11.bin</code></a>. Open it in <a href="https://stella-emu.github.io/">Stella</a>, or build it and play it with <code>make run</code>.</p>
+<table>
+<tbody>
+<tr>
+<td>Up, down, on the title page</td>
+<td>Go through the menu: PLAY, the place, day or night, the sound, the colours</td>
+</tr>
+<tr>
+<td>Left, right, on the title page</td>
+<td>Change the line you are on. On PLAY they change the place</td>
+</tr>
+<tr>
+<td>Fire (space)</td>
+<td>Starts a run from any line, and starts another after a crash</td>
+</tr>
+<tr>
+<td>Left, right</td>
+<td>One track over</td>
+</tr>
+<tr>
+<td>Up, or fire</td>
+<td>Jumps</td>
+</tr>
+<tr>
+<td>Left, right, up or down after a crash</td>
+<td>Back to the title page</td>
+</tr>
+<tr>
+<td>RESET (F2, or Fn+F2 on a Mac laptop)</td>
+<td>Starts again at any time</td>
+</tr>
+<tr>
+<td>Fire held for two seconds as you start, or SELECT (F1, or Fn+F1)</td>
+<td>Back to the title page</td>
+</tr>
+<tr>
+<td>The colour switch</td>
+<td>More contrast, the same as CONTRAST in the menu</td>
+</tr>
+</tbody>
+</table>
+<p>Pick up the coins. Jump the low things, or go round them. Go round everything else. The numbers at the top are coins, then distance.</p>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Comes at you</th>
+<th>Stays where it is</th>
+<th>Low enough to jump</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>City</td>
+<td>Trains</td>
+<td>People</td>
+<td>Barriers</td>
+</tr>
+<tr>
+<td>Safari</td>
+<td>Elephants</td>
+<td>Zebras</td>
+<td>Logs</td>
+</tr>
+<tr>
+<td>Water</td>
+<td>Speedboats</td>
+<td>Octopuses</td>
+<td>Sharks</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Flying saucers</td>
+<td>Aliens</td>
+<td>Barriers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Coins</strong> come in runs. Some are straight, some zigzag between two tracks, some sweep right across and back, and some hang in the air and need a jump each. Nobody gets them all.</p>
+<p><strong>Stars.</strong> Every 50 coins make a star, and the coins count from nothing again. The stars are at the bottom, three at most. A crash uses one up and the run goes on. A crash without one ends the run, and the bottom of the screen says GAME OVER.</p>
+<p><strong>The lightning bolt</strong> makes you faster for five seconds, and every coin counts double. The score flashes while it lasts. It is never on your own track, and there is something to jump right behind it.</p>
+<p><strong>Red rails.</strong> A rail that flashes dark red and white has something fast coming on it. Get off it.</p>
+<p><strong>Ramps.</strong> Run onto one and it throws you into the air, high enough for the coins floating above the track, and high enough to clear anything. Each of those coins has a shadow on the track under it. Look past the ramp before you take it: sometimes the coins behind it have no shadow. Those are on the track, and from the ramp you fly right over them. Jump the ramp, or go round it and come back.</p>
+<p><strong>Decoys.</strong> A coin can throw a false glint on another rail, level with itself. The glint is worth nothing. Look for the coin.</p>
+<p><strong>On the way.</strong> Night falls after 50, and at 100 you are in the next place. If you start at night, it is the other way about. Each place starts a little slower than the last one ended, and faster than the last one started. After four places you are back where you began, and that is a lap: LAP 2, LAP 3 and so on. In the second lap it gets as fast as it will go.</p>
+<p><strong>Contrast.</strong> Choose CONTRAST in the menu, and the ground and the sky turn black and dark blue in every place, so that things stand out by brightness and not by colour. It is there for anybody who finds colours hard to tell apart, or has a dim screen.</p>
+<h2 id="how-it-is-built">How it is built</h2>
+<p>An ordinary 64K cartridge with a Superchip, which is 128 bytes of extra memory. There is no helper processor in it. It needs <a href="https://dasm-assembler.github.io/">dasm</a> and Python 3 to build, and Node for the tests.</p>
+<pre><code>make
+npm install
+make -j8 test</code></pre>
+<ul>
+<li><code>src/game.inc</code> runs the game. <code>src/top.inc</code> draws the score and the sky, and <code>src/track.inc</code> draws the track. The track is built three times for each place, one for each track a train can be on. <code>src/sky.asm</code> colours the ground, and <code>src/rules.inc</code> has the rules, the menu and the sounds.</li>
+<li><code>tools/tables.py</code> works out where everything goes, and holds the pictures and the colours. Change them there.</li>
+<li><code>tests/play.mjs</code> plays the cartridge and checks it.</li>
+<li><code>look/</code> has the sheets of things to dodge that the places were chosen from.</li>
+<li><code>MANUAL.md</code> and <code>GUIDE.md</code> are the manual and the hints. <code>tools/measure.mjs</code> measures the numbers in the guide.</li>
+<li><code>site/</code> is the web page, and <code>make site</code> makes everything in it again: the pictures of the screen, the posters, the box, the labels and the document pages. <code>make page</code> plays the cartridge on the page and checks it. They need the studio's <code>landing-kit</code> and <code>trailerwright</code> in the folders beside this one, and Chrome.</li>
+<li><code>art/</code> has the two paintings, with their words.</li>
+</ul>
+<h2 id="inspired-by">Inspired by</h2>
+<p><em>Subway Surfers</em>, <em>Enduro</em>, <em>Sonic the Hedgehog</em> and <em>Super Mario Bros.</em>, and the people who made runners for this console before. <a href="acknowledgements.html"><code>ACKNOWLEDGEMENTS.md</code></a> says what came from each.</p>
+<h2 id="who-made-this-and-how">Who made this, and how</h2>
+<p>Points &amp; Crossings is made with the help of generative AI models, under the direction of Michael Borck. <a href="ai-use.html"><code>AI-USE.md</code></a> says which parts, and how the work is checked.</p>
+<h2 id="licence">Licence</h2>
+<p>The code and the cartridge are MIT: see <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/LICENSE"><code>LICENSE</code></a>. The writing and pictures are CC BY-NC-SA 4.0: see <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/LICENSE-DOCS"><code>LICENSE-DOCS</code></a>.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  Points &amp; Crossings is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>README.md</code> in the <a href="https://github.com/retroverse-studios/points-and-crossings">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

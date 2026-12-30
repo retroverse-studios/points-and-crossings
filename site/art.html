@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The art · Points &amp; Crossings for the Atari 2600</title>
+<meta name="description" content="box.png is the painting on the box and the cartridge label, and wide.png is the one at the top of the web page. An image model, flux-2-klein-4b, painted both through limn on Michael's own machine.">
+<meta property="og:title" content="The art">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-art">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">Points &amp; Crossings</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="manual.html">Manual</a>
+    <a href="guide.html">Guide</a>
+    <a href="./#print">Box and posters</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">Points &amp; Crossings, for the Atari 2600</p>
+  <h1>The art</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p><code>box.png</code> is the painting on the box and the cartridge label, and <code>wide.png</code> is the one at the top of the web page. An image model, <code>flux-2-klein-4b</code>, painted both through <a href="https://github.com/michael-borck/limn"><code>limn</code></a> on Michael's own machine.</p>
+<p>Twelve pictures by another model, <code>juggernautXL_v9</code>, came first. They had fine sunsets and good runners, but not one of them had a train in it, and hardly any had coins. The game is about both.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Size</th>
+<th>Seed</th>
+<th>Picked from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>box.png</code></td>
+<td>896 by 1152</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td><code>wide.png</code></td>
+<td>1344 by 768</td>
+<td>1</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Words, for both:</strong> An adult runner seen from behind, wearing a red headband, bright blue T-shirt, grey trousers and white shoes, sprints away from us between the rails of the middle one of three parallel railway tracks. The three tracks run straight to one vanishing point on the horizon. Five large shining gold coins float in the air in a line above the middle track ahead. On the left track a red and yellow train with two bright headlamps rushes towards us. Dark blue city skyline under an orange sunset sky. 1980s video game box art painting, gouache on board, visible brush strokes, dramatic light, rich colour, no text, no lettering.</p>
+<p>The clothes are the ones the runner wears in the city, and the train is the city's.</p>
+<h2 id="the-rest-is-the-cartridges-own">The rest is the cartridge's own</h2>
+<ul>
+<li>The name, and the things to dodge on the box, are drawn dot by dot from <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/tools/tables.py"><code>tools/tables.py</code></a>, the tables the cartridge is built from.</li>
+<li>The pictures of the screen are taken from the running cartridge by <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/tools/shots.mjs"><code>tools/shots.mjs</code></a>.</li>
+<li><a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/tools/posters.py"><code>tools/posters.py</code></a> makes the two posters, and <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/tools/compose_print.py"><code>tools/compose_print.py</code></a> the box and the labels.</li>
+</ul>
+<p>All the lettering is <a href="https://fonts.google.com/specimen/Barlow+Condensed">Barlow Condensed</a> by Jeremy Tribby, under the licence in <code>tools/fonts/OFL.txt</code>.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  Points &amp; Crossings is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>art/README.md</code> in the <a href="https://github.com/retroverse-studios/points-and-crossings">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

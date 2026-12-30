@@ -24,8 +24,9 @@ There are sure to be others.
 ## What it is built with, and learned from
 
 - [dasm](https://dasm-assembler.github.io/) assembles the code.
-- [6502.ts](https://github.com/6502ts/6502.ts) by Christian Speckner runs the cartridge for the tests.
+- [6502.ts](https://github.com/6502ts/6502.ts) by Christian Speckner runs the cartridge for the tests, and on the web page.
 - [Stella](https://stella-emu.github.io/), the Atari 2600 emulator, is where it is played while it is being made.
+- [Barlow Condensed](https://github.com/jpt/barlow) by Jeremy Tribby is the lettering on the box, the posters and the web page.
 - Omegamatrix's disassembly of *Enduro* showed how its road works. No code is copied from it.
 - The people of [AtariAge](https://atariage.com/), who have worked out how this machine behaves, and written it down for the rest of us, for more than twenty years.
 

@@ -2,6 +2,8 @@
 #   make        builds build/points.bin
 #   make run    plays it in Stella
 #   make -j8 test   plays it with a program, and checks it
+#   make site   makes the web page's pictures, prints and documents
+#   make page   plays the cartridge on the web page
 
 ROM      := build/points.bin
 GEN      := build/gen
@@ -53,5 +55,18 @@ test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)
 
-.PHONY: all run test
+# Everything the web page shows. Needs ../landing-kit, Chrome, pdftoppm and Pillow.
+site: $(ROM)
+	cp $(ROM) site/points-and-crossings.bin
+	node tools/shots.mjs
+	python3 tools/posters.py site/print
+	python3 tools/compose_print.py site/print
+	node ../landing-kit/pages.mjs
+	node ../landing-kit/pages.mjs check
+
+# Plays the cartridge on the web page. Needs Chrome, and ../trailerwright.
+page:
+	node tests/page.mjs
+
+.PHONY: all run test site page
 .DELETE_ON_ERROR:
