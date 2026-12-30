@@ -62,7 +62,8 @@ async function run(n) {
     if (now.bolt > before.bolt) did.bolts++;
     if (now.jump > before.jump) did.jumps++;
     if (now.state === 2 && before.state === 1) {
-      const t = kinds.filter((k) => [FENCE, TRAIN, SLOW].includes(k.kind) && k.where === c.peek('lane')).sort((a, b) => a.far - b.far)[0];
+      // The nearest thing, on whichever track: a runner on the way over can still be hit on the one they left.
+      const t = kinds.filter((k) => [FENCE, TRAIN, SLOW].includes(k.kind) && k.far < 30).sort((a, b) => Math.abs(a.far - 16) - Math.abs(b.far - 16))[0];
       did.crashes.push([d, { [FENCE]: 1, [TRAIN]: 2, [SLOW]: 3 }[t?.kind] ?? 0]); past.length = 0;
       if (!c.peek('again')) break;
     }
