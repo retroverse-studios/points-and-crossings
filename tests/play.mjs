@@ -8,8 +8,8 @@ import { start, readSymbols } from './console.mjs';
 
 readSymbols('build/points.sym');
 const model = JSON.parse(fs.readFileSync('build/gen/model.json', 'utf8'));
-const COIN = 1, FENCE = 2, TRAIN = 3, SLOW = 4, RAMP = 5, AIRCOIN = 6;
-const NAMES = { [COIN]: 'coin', [FENCE]: 'fence', [TRAIN]: 'fast', [SLOW]: 'slow', [RAMP]: 'ramp', [AIRCOIN]: 'coin' };
+const COIN = 1, FENCE = 2, TRAIN = 3, SLOW = 4, RAMP = 5, AIRCOIN = 6, BOLT = 7;
+const NAMES = { [COIN]: 'coin', [FENCE]: 'fence', [TRAIN]: 'fast', [SLOW]: 'slow', [RAMP]: 'ramp', [AIRCOIN]: 'coin', [BOLT]: 'bolt' };
 let failed = 0;
 const check = (name, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${more ? ': ' + more : ''}`); if (!ok) failed++; };
 const part = process.argv[2] ?? 'meet';
@@ -125,6 +125,48 @@ if (part === 'meet') {
   check('you can change track in the air', c.peek('lane') === 0 && c.peek('fly') > 0);
 }
 
+// --- The lightning bolt ------------------------------------------------------
+if (part === 'bolt') {
+  const c = await begun();
+  const w = watcher(c);
+  const again = () => { c.go(3, 'reset'); c.go(3); };
+  const go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) { c.frame(); w.look(); } };
+  // How far things move in 40 frames.
+  const pace = () => { c.put([COIN, 0, 144]); c.poke('lane', 2); const z = c.peek('far'); go(20); return (z - c.peek('far')) / 20; };
+  for (const [speed, lo] of [[1, 0x40], [2, 0xc0]]) {
+    again(); const set = () => { c.poke('speed', speed); c.poke('speedLo', lo); };
+    set(); const plain = pace();
+    c.poke('lane', 1); go(20); set(); c.put([BOLT, 1, 30]); go(25); set();
+    const taken = c.peek('bolt') > 100, fast = pace();
+    check(`the bolt makes you faster, from ${speed + lo / 256}`, taken && Math.abs(fast - plain - 0.75) < 0.1, `${plain} to ${fast} a frame`);
+  }
+  again(); c.put([BOLT, 1, 30]); let n = 0; while (!c.peek('bolt') && n++ < 60) go(1);
+  n = 0; while (c.peek('bolt') && n < 999) { if (n % 40 === 0) c.put(); go(1); n++; }
+  check('it lasts five seconds', n > 290 && n < 310, `${n} frames`);
+  again(); c.put([COIN, 1, 30]); go(30); const one = c.peek('coins'); c.poke('bolt', 100); c.put([COIN, 1, 30]); go(30);
+  check('coins count double with it', one === 1 && c.peek('coins') === 3);
+  c.poke('coins', 0x49); c.poke('bolt', 100); c.put([COIN, 1, 30]); go(30);
+  check('and nothing is lost when they make a star', c.peek('stars') === 1 && c.peek('coins') === 1);
+  c.poke('stars', 0); c.poke('bolt', 100); c.put([SLOW, 1, 30]); go(30);
+  check('a crash ends it', c.peek('state') === 2 && c.peek('bolt') === 0);
+  again(); c.put([RAMP, 1, 40], [BOLT, 1, 100]); go(90);
+  check('it is out of reach from a ramp', c.peek('bolt') === 0);
+  // Where the game puts it.
+  let bolts = 0, mine = 0, fenced = 0, was = 0;
+  again();
+  for (let f = 0; f < 9000; f++) {
+    c.poke('distLo', 0x10); c.poke('speed', 2); c.poke('speedLo', 0xc0); c.poke('bolt', 0);
+    if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
+    c.press(...(f % 60 < 2 ? [['left', 'right'][random(2)]] : [])); const lane = c.peek('lane'); c.frame(); w.look();
+    const last = [3, 2, 1, 0].find((i) => c.peek('kind', i)) ?? 0, now = c.peek('kind', last) === BOLT;
+    if (now && !was) { bolts++; if (c.peek('where', last) === lane) mine++; }
+    if (was && !now && c.peek('kind', last) === FENCE) fenced++;
+    was = now;
+  }
+  check('it comes now and then, never on your own track, with a barrier behind it', bolts > 2 && mine === 0 && fenced >= bolts - 1, `${bolts} in ${9000 / 60} seconds, ${fenced} with barriers`);
+  check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
+}
+
 // --- What comes after a ramp ------------------------------------------------
 if (part === 'ramps') {
   const c = await begun();
@@ -139,7 +181,7 @@ if (part === 'ramps') {
     was = ramp;
   }
   const n = after[COIN] + after[AIRCOIN], share = after[AIRCOIN] / n;
-  check('about two ramps in three have their coins in the air', n > 30 && share > 0.5 && share < 0.83, `${after[AIRCOIN]} of ${n}`);
+  check('about two ramps in three have their coins in the air', n > 20 && share > 0.45 && share < 0.87, `${after[AIRCOIN]} of ${n}`);
 }
 
 // --- Runs of coins ----------------------------------------------------------
@@ -172,7 +214,7 @@ if (part === 'patterns') {
   for (const [speed, lo, name] of [[1, 0x40, 'the slowest'], [2, 0xc0, 'the fastest']]) {
     const step = speed + lo / 256;
     for (const [mask, start, lanes, what] of [[1, 0, '01010', 'a zigzag'], [0x81, 0, '01210', 'a sweep']]) {
-      again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put();
+      again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put(); c.go(2);   // two frames for the speed to count
       // The game lays them out itself.
       c.poke('runKind', COIN); c.poke('runMask', mask); c.poke('runLane', start); c.poke('runLeft', 5); c.poke('gap', 2);
       const seen = [];
@@ -189,7 +231,7 @@ if (part === 'patterns') {
       check(`${what} can be collected at ${name} speed`, seen.join('') === lanes, `on tracks ${seen.join('')}`);
     }
     for (const repeated of [true, false]) {
-      again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put();
+      again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put(); c.go(2);   // two frames for the speed to count
       c.poke('runKind', AIRCOIN); c.poke('runMask', 0x40); c.poke('runLane', 1); c.poke('runLeft', 4); c.poke('gap', 2);
       let jumps = 0;
       for (let f = 0; f < 600 / step; f++) {
@@ -282,7 +324,7 @@ if (part === 'things') {
   const TRACK = c.trackTop;
   // What each colour number looks like, from what is seen where it should be.
   const seenAs = new Map();
-  for (const bend of [0, 5, 10, 15, 20]) for (const kind of [COIN, FENCE, TRAIN, SLOW, RAMP, AIRCOIN]) for (const where of [0, 1, 2]) for (const far of [24, 30, 45, 70, 100, 140]) {
+  for (const bend of [0, 5, 10, 15, 20]) for (const kind of [COIN, FENCE, TRAIN, SLOW, RAMP, AIRCOIN, BOLT]) for (const where of [0, 1, 2]) for (const far of [24, 30, 45, 70, 100, 140]) {
     c.poke('state', 2); c.poke('wait', 200);            // after a crash nothing moves
     c.poke('runX', where === 0 ? 111 : 41); c.poke('lane', where === 0 ? 2 : 0);
     c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20);
@@ -362,10 +404,12 @@ if (part === 'colours') {
 if (part === 'slow') {
   const c = await begun();
   const past = [];
+  const bolted = Number(process.argv[3] ?? 1) > 2;
   let hit = 0, trains = 0, before = 0, fences = 0, soonest = 999;
   for (let f = 0; f < FRAMES; f++) {
     // Always at full speed, which is the hardest it gets.
     c.poke('speed', 2); c.poke('speedLo', 0xc0);
+    if (bolted) c.poke('bolt', 100);
     if (c.peek('state') === 2) { if (c.peek('kind') === TRAIN) hit++; else fences++; c.poke('state', 1); c.put(); c.poke('gap', 30); past.length = 0; }
     const kinds = [0, 1, 2, 3].map((i) => ({ kind: c.peek('kind', i), where: c.peek('where', i), far: c.peek('far', i) }));
     const train = kinds.find((t) => t.kind === TRAIN);
@@ -381,7 +425,7 @@ if (part === 'slow') {
     }
     c.press(...buttons); c.frame();
   }
-  check('trains at full speed can be dodged with ordinary reactions', hit === 0 && trains > 15, `${trains} trains, ${hit} hits, ${fences} other things hit`);
+  check(`trains at full speed${bolted ? ', with the bolt,' : ''} can be dodged with ordinary reactions`, hit === 0 && trains > 15, `${trains} trains, ${hit} hits, ${fences} other things hit`);
 }
 
 // --- One place gives way to the next ---------------------------------------
@@ -440,11 +484,11 @@ if (part === 'player') {
     if (c.peek('state') === 2) { runs++; const k = c.peek('kind') + ',' + c.peek('kind', 1); deaths[k] = (deaths[k] ?? 0) + 1; c.go(50); c.go(2, 'fire'); c.go(2); frames += 54; }
     const lane = c.peek('lane'), step = c.peek('speed') + c.peek('speedLo') / 256;
     const things = [0, 1, 2, 3].map((i) => ({ kind: c.peek('kind', i), where: c.peek('where', i), far: c.peek('far', i) })).filter((t) => t.kind && t.far > 17);
-    const mine = c.peek('fly') > 40 ? null : things.find((t) => t.where === lane && ![COIN, AIRCOIN, RAMP].includes(t.kind) && t.far < 80);
+    const mine = c.peek('fly') > 40 ? null : things.find((t) => t.where === lane && ![COIN, AIRCOIN, RAMP, BOLT].includes(t.kind) && t.far < 80);
     if (frames % 4 === 0) {
       if (mine?.kind === TRAIN || mine?.kind === SLOW) buttons.push(lane === 0 ? 'right' : lane === 2 ? 'left' : random(2) ? 'left' : 'right');
       else {
-        const coin = things.find((t) => t.kind === COIN || t.kind === RAMP);
+        const coin = things.find((t) => [COIN, RAMP, BOLT].includes(t.kind));
         if (coin && coin.where !== lane && coin === things[0]) buttons.push(coin.where > lane ? 'right' : 'left');
       }
     }

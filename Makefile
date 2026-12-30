@@ -47,7 +47,7 @@ run: $(ROM)
 	stella -bs EFSC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet stars coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 colours-0 colours-1 colours-2 colours-3 places-0 places-1 places-2 places-3 menu slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
+PARTS := meet stars bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 colours-0 colours-1 colours-2 colours-3 places-0 places-1 places-2 places-3 menu slow-1 slow-2 slow-3 slow-4 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)

@@ -15,7 +15,14 @@ Top SUBROUTINE
     lda #3
     sta NUSIZ0
     sta NUSIZ1
-    lda #$1E
+    lda bolt                ; the score is gold, and flashes white with the bolt
+    beq .gold
+    lda frame
+    and #4
+    beq .gold
+    lda #$10
+.gold
+    eor #$1E
     sta COLUP0
     sta COLUP1
     sta WSYNC

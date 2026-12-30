@@ -24,6 +24,8 @@ Sounds SUBROUTINE
     beq .hop
     cpx #4
     beq .launch
+    cpx #5
+    beq .zap
     ; A crash: a noise that falls and fades.
     lsr
     lsr
@@ -52,6 +54,21 @@ Sounds SUBROUTINE
     lda #12
     sta AUDC0
     lda #4
+    sta AUDV0
+    bne .second
+.zap                        ; a crackle over a rising note
+    and #3
+    asl
+    asl
+    sta tmp
+    lda sndTime
+    lsr
+    clc
+    adc tmp
+    sta AUDF0
+    lda #4
+    sta AUDC0
+    lda #8
     sta AUDV0
     bne .second
 .launch                     ; up and up

@@ -25,6 +25,8 @@ ROW_AT = 0xF200            # the drawing code: this has to start a page
 TURN_AT = 0xF360
 RUNNER_AT = TURN_AT + 65 * 21
 PICS_AT = 0xFB00           # four pages
+BOLT_AT = 0xFA6D           # the bolt has a gap to itself, and its colours
+BOLT_COLOURS_AT = 0xFF6D   # the same place in another page
 COLOURS_AT = 0xFF00
 DIGITS_AT = 0xF100         # in the bank that draws the sky
 
@@ -77,6 +79,7 @@ BIG = [(6, 1, 5), (8, 1, 6), (6, 2, 9), (8, 2, 12), (8, 2, 16), (6, 4, 21), (8, 
 COIN = [(2, 1, 2), (3, 1, 3), (4, 1, 4), (6, 1, 5), (8, 1, 7), (5, 2, 8), (7, 2, 10)]
 FENCE = [(7, 1, 2), (7, 1, 2), (5, 2, 3), (7, 2, 4), (8, 2, 5), (6, 4, 6), (7, 4, 8)]
 RAMP = [(6, 1, 2), (8, 1, 3), (6, 2, 4), (8, 2, 5), (8, 2, 7), (6, 4, 8), (8, 4, 10)]
+BOLT = [(3, 1, 3), (4, 1, 4), (5, 1, 5), (6, 1, 7), (7, 1, 8), (8, 1, 10), (8, 1, 13)]
 LIFT = [2, 3, 4, 6, 8, 11, 14]              # rows from the track up to a coin in the air
 SHADOW = 0x00
 RAIL = 0x0C
@@ -142,6 +145,24 @@ def fin(cols, rows):
     if rows > 3:
         out[-1] = ('X' * cols, 0x9E)                    # the water it cuts
     return out
+
+
+# Lightning, drawn by hand at every size. Always in the narrowest dots, so that
+# it is tall and thin.
+BOLTS = [
+    ".XX XXX X..",
+    "..XX .XXX XXX. X...",
+    "...XX .XXX. XXXXX .XX.. X....",
+    "...XXX ..XXX. .XXX.. XXXXXX ..XXX. .XX... X.....",
+    "....XXX ...XXX. ..XXX.. .XXXXXX XXXXXX. ..XXX.. .XX.... X......",
+    "....XXXX ...XXXX. ..XXXX.. .XXXX... XXXXXXXX XXXXXXXX ...XXXX. ..XXX... .XX..... X.......",
+    ".....XXX ....XXX. ....XXX. ...XXX.. ..XXXX.. .XXXXXXX XXXXXXXX XXXXXXX. ..XXXX.. ..XXX... .XXX.... .XX..... X.......",
+]
+
+
+def bolt(cols, rows):
+    shape = next(b.split() for b, (c, _, n) in zip(BOLTS, BOLT) if (c, n) == (cols, rows))
+    return [(t, 0xAE) for t in shape]
 
 
 def ramp(cols, rows):
@@ -380,6 +401,8 @@ def sky(*steps):
 STAR = '...XX... ...XX... XXXXXXXX .XXXXXX. ..XXXX.. .XXXXXX. .XX..XX. X......X'
 LETTERS = {
     'A': '.XX. X..X X..X XXXX X..X X..X X..X', 'C': '.XXX X... X... X... X... X... .XXX',
+    'B': 'XXX. X..X X..X XXX. X..X X..X XXX.', 'D': 'XXX. X..X X..X X..X X..X X..X XXX.',
+    'L': 'X... X... X... X... X... X... XXXX', 'U': 'X..X X..X X..X X..X X..X X..X .XX.',
     'E': 'XXXX X... X... XXX. X... X... XXXX', 'F': 'XXXX X... X... XXX. X... X... X...',
     'G': '.XXX X... X... X.XX X..X X..X .XXX', 'I': 'XXX .X. .X. .X. .X. .X. XXX',
     'M': 'X...X XX.XX X.X.X X.X.X X...X X...X X...X', 'O': '.XX. X..X X..X X..X X..X X..X .XX.',
@@ -405,7 +428,7 @@ def stars(n):
 
 def strips():
     """Each one's rows and its colour, in the order the game numbers them."""
-    return [(stars(n), 0x1E) for n in range(4)] + [(words('GAME OVER'), 0x0E)] + [(words(p['name'].upper()), 0x0E) for p in PLACES]
+    return [(stars(n), 0x1E) for n in range(4)] + [(words('GAME OVER'), 0x0E)] + [(words(p['name'].upper()), 0x0E) for p in PLACES] + [(words('DOUBLE'), 0x0E)]
 
 
 # --- the places -------------------------------------------------------------
@@ -568,6 +591,14 @@ def main(out):
             size.append(SCALE[scale])
             half.append(c * scale // 2)
             page.append((PICS_AT >> 8) + n)
+    at = BOLT_AT & 255
+    for c, scale, rows in BOLT:
+        ptr.append(at)
+        high.append(rows + 1)
+        size.append(SCALE[scale])
+        half.append(c * scale // 2)
+        page.append(BOLT_AT >> 8)
+        at += rows + 1
     a += table('PicPtr', ptr) + table('PicHigh', high) + table('PicSize', size) + table('PicHalf', half) + table('PicPage', page)
     a += 'Skylines\n' + table('', [v for place in PLACES for t in place['skyline'] for v in playfield(t)])
     # The flight from a ramp, by how far there is still to go.
@@ -611,9 +642,16 @@ def main(out):
                 for y, (t, colour) in enumerate(pic):
                     pics[pg][at + 1 + y] = bits(t)
                     cols[pg][at + y] = colour
+        model['bolt'], strike, flash = [], [], []
+        for c, scale, rows in BOLT:
+            pic = bolt(c, rows)[::-1]
+            model['bolt'].append({'scale': scale, 'half': c * scale // 2, 'rows': pic})
+            strike += [0] + [bits(t) for t, _ in pic]
+            flash += [k for _, k in pic] + [RAIL]
         shown.append(model)
-        b2 = table('Runner', runners[n]) + ''.join(f'    ORG PICS_AT+{256 * k + 64}\n' + table(f'Page{k}', t[64:]) for k, t in enumerate(pics + cols))
+        b2 = table('Runner', runners[n]) + '    ORG BOLT_AT\n' + table('Bolt', strike) + ''.join(f'    ORG PICS_AT+{256 * k + 64}\n' + table(f'Page{k}', t[64:]) for k, t in enumerate(pics + cols))
         b2 += '    ORG COLOURS_AT\n' + table('RunnerColour', [RAIL] * LEAD + place['clothes'][::-1] + [RAIL] * 65)
+        b2 += '    ORG BOLT_COLOURS_AT\n' + table('BoltColours', flash)
         (out / f'place{n}.inc').write_text(b2)
     # The same facts for the tests.
     (out / 'model.json').write_text(json.dumps({
@@ -626,7 +664,7 @@ def main(out):
         'places': [p['name'] for p in PLACES],
         'skyLines': SKY_LINES, 'strips': [rows for rows, _ in strips()],
     }))
-    names = 'CENTRE FEET RUNNER_Z FAR_Z BENDS SKY_LINES RAIL FLIGHT ROW_AT TURN_AT RUNNER_AT COLOURS_AT PICS_AT DIGITS_AT'.split()
+    names = 'CENTRE FEET RUNNER_Z FAR_Z BENDS SKY_LINES RAIL FLIGHT ROW_AT TURN_AT RUNNER_AT COLOURS_AT PICS_AT DIGITS_AT BOLT_AT BOLT_COLOURS_AT'.split()
     c = ''.join(f'{k} = {globals()[k]}\n' for k in names) + f'PLACES = {len(PLACES)}\n'
     c += ''.join(f'FRAME{i} = {w}\n' for i, w in enumerate(where)) + f'COLOUR0 = {LEAD}\n'
     (out / 'numbers.inc').write_text(c)

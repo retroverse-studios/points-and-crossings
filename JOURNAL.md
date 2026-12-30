@@ -133,3 +133,13 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Said, while it was being built.** "Do we acknowledge the inspiration somewhere?" Only Enduro and Subway Surfers were named, in `AI-USE.md`. There is now a page for it, [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md), and a line in the README.
 
 **Open.** Instead of the suitcase, Michael suggests a lightning bolt: bonus coins, more speed, or both, so that the reward has a risk.
+
+## 2026-12-30, session 1 continued: the lightning bolt
+
+**Decided.** The bolt instead of the suitcase, and both halves of Michael's idea: faster, and coins count double, for five seconds. You can see what it is, so taking it is a choice.
+
+**Came back.** Test 9. The bolt is on a track you are not on, with a barrier right behind it.
+
+**The picture took three tries.** The first was a scribble. The second was half white and vanished into the rail. The third is one electric blue, tall and thin.
+
+**Mistakes.** Coins left over after a star were counted wrongly at first: the game counts in decimal, and the sum took away an ordinary number. A test caught it. Another test failed now and then because it changed the speed in a single frame, which never happens in play.

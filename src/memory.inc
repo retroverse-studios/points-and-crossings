@@ -23,6 +23,7 @@ TRAIN   = 3                 ; or an elephant, a speedboat, a flying saucer: come
 SLOW    = 4                 ; stays where it is: a person, a zebra, an octopus, an alien
 RAMP    = 5
 AIRCOIN = 6
+BOLT    = 7                 ; faster, and coins count double
 
     SEG.U VARS
     ORG $80
@@ -57,6 +58,9 @@ stride   ds 1
 mirror   ds 1               ; 8 when the runner is drawn the other way round
 speed    ds 1
 speedLo  ds 1
+bolt     ds 1               ; how much longer it lasts, in pairs of frames
+rate     ds 1               ; the speed, with the bolt's added
+rateLo   ds 1
 stepLo   ds 1
 step     ds 1               ; how far this frame
 cam      ds 1               ; how far in all, in half steps for the bands

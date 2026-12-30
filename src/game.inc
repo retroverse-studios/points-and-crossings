@@ -1,6 +1,7 @@
 ; The game: everything that happens while nothing is being drawn.
 
 FIRSTX  = 20                ; the furthest left player 1 can be put
+BOLTTIME = 150              ; five seconds
 STARPRICE = $50             ; coins for a star
 CLEAR   = 12                ; high enough to go over anything
 CROWD   = 3                 ; rows needed between two things, one above another
@@ -83,6 +84,11 @@ Frame SUBROUTINE
     bne .strip
     lda #4
 .strip
+    ldx bolt                ; say so when it starts
+    cpx #BOLTTIME-40
+    bcc .noBolt
+    lda #5+PLACES
+.noBolt
     sta strip
     jmp ToSounds
 AfterSounds
@@ -127,6 +133,7 @@ Begin SUBROUTINE                       ; a new run
     sta distSub
     sta jump
     sta fly
+    sta bolt
     sta stars
     sta again
     sta sndTime
@@ -355,11 +362,29 @@ Travel SUBROUTINE
     sta step
     rts
 .move
+    ldx speed
+    lda speedLo
+    ldy bolt
+    beq .usual
     clc
-    lda stepLo
-    adc speedLo
+    adc #$C0                ; three quarters of a step more
+    bcc .same
+    inx
+.same
+    sta tmp
+    lda frame
+    lsr
+    bcc .keep
+    dec bolt
+.keep
+    lda tmp
+.usual
+    sta rateLo
+    stx rate
+    clc
+    adc stepLo
     sta stepLo
-    lda speed
+    lda rate
     adc #0
     sta step
     ; The ground moves in half steps, so it is smoother than whole ones.
@@ -585,12 +610,14 @@ Meet SUBROUTINE
     beq .airCoin
     cmp #RAMP
     beq .ramp
+    cmp #BOLT
+    beq .coin
     cpy #CLEAR
     bcs .none
     cmp #FENCE
     bne .crash
     cpy #4                  ; high enough to clear a barrier?
-    bcs .miss
+    bcs .none
 .crash
     lda #2
     sta state
@@ -604,6 +631,7 @@ Meet SUBROUTINE
     lda #0
     sta jump
     sta fly
+    sta bolt
     sta height
     lda #3
     ldx #40
@@ -631,10 +659,23 @@ Meet SUBROUTINE
     cpy #8
     bcs .miss
 .take
-    lda #0
-    sta kind,x              ; the list closes up on the next frame
+    lda kind,x
+    ldy #0
+    sty kind,x              ; the list closes up on the next frame
+    cmp #BOLT
+    bne .money
+    lda #BOLTTIME
+    sta bolt
+    lda #5
+    ldx #30
+    jmp Sound
+.money
     sed
     clc
+    lda bolt
+    beq .single
+    sec                     ; two at a time
+.single
     lda coins
     adc #1
     cmp #STARPRICE
@@ -643,7 +684,7 @@ Meet SUBROUTINE
     cpy #3
     bcs .full
     inc stars
-    lda #0
+    sbc #$49                ; the carry is clear, so 50: what is left over
     sta coins
     cld
     lda #4
@@ -791,7 +832,9 @@ Appear SUBROUTINE
     rts
 .carryOn
     lda runLeft
-    bne .coins
+    beq .choose
+    jmp .coins
+.choose
     lda rnd
     lsr
     lsr
@@ -807,7 +850,7 @@ Appear SUBROUTINE
 .lane
     sta runLane
     lda rnd2
-    and #7
+    and #15
     tay
     lda Choices,y
     cmp #TRAIN
@@ -817,6 +860,33 @@ Appear SUBROUTINE
     sta gap
     rts
 .notFast
+    cmp #BOLT
+    bne .notBolt
+    ; Never on your own track, and with a barrier behind it. Only one at a time.
+    lda bolt
+    bne .coinsThen
+    lda state
+    beq .coinsThen
+    lda lane
+    eor #2                  ; the far side
+    cmp #3
+    bne .far
+    lda #0                  ; from the middle, the left
+.far
+    sta runLane
+    lda #1
+    sta runLeft
+    lda #0
+    sta runMask
+    lda #FENCE
+    sta runKind
+    lda #44
+    sta gap
+    lda #BOLT
+    bne .put
+.coinsThen
+    lda #COIN
+.notBolt
     cmp #COIN
     beq .newCoins
     cmp #RAMP
@@ -854,6 +924,7 @@ Appear SUBROUTINE
     lsr
     lsr
     lsr
+    lsr
     and #7
     tay
     lda Patterns,y
@@ -871,17 +942,16 @@ Appear SUBROUTINE
     bit runMask
     bvc .notHops
     ; A jump each, however fast: 32 frames from one to the next.
-    lda speedLo
+    lda rateLo
     lsr
     lsr
     lsr
+    ldy rate
     clc
+.add
     adc #32
-    ldy speed
-    cpy #2
-    bcc .slow
-    adc #31                 ; the carry is set: 32
-.slow
+    dey
+    bne .add
     tay
 .notHops
     dec runLeft
@@ -917,7 +987,7 @@ NextLane
 .there
     rts
 Patterns .byte 0,0,1,3,$81,$83,$40,$40
-Choices .byte COIN,RAMP,SLOW,TRAIN,FENCE,TRAIN,COIN,RAMP
+Choices .byte COIN,RAMP,SLOW,TRAIN,FENCE,TRAIN,COIN,RAMP,COIN,BOLT,SLOW,TRAIN,FENCE,TRAIN,COIN,RAMP
 Lanes .byte 0,1,2,1
 
 ; Which rail should missile 1 draw? It takes the colour of trains and coins,
@@ -1030,8 +1100,11 @@ PlaceThings SUBROUTINE
     sta LISTW+L_SIZE,x
     lda PicPage,y
     sta LISTW+L_PAGE,x
-    clc
-    adc #2                  ; the colours are two pages on
+    cmp #>PICS_AT           ; the colours are two pages on,
+    bcs .two
+    adc #4                  ; or for the bolt five
+.two
+    adc #1
     sta LISTW+L_PAGE2,x
     lda PicHalf,y
     sta skyPtr              ; borrowed until the picture starts
@@ -1102,7 +1175,7 @@ PlaceThings SUBROUTINE
     sta LISTW+L_DELAY,x
     ldx tmp
     jmp .next
-KindAt  .byte 0,7,14,21,28,35
+KindAt  .byte 0,7,14,21,28,35,42
 FineOf  .byte $70,$60,$50,$40,$30,$20,$10,$00,$F0,$E0,$D0,$C0,$B0,$A0,$90
 
 ; The three rails at the horizon.

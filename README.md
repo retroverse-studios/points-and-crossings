@@ -9,12 +9,13 @@ A running game for the Atari 2600. Three railway tracks run into the screen and 
 ![The water: a speedboat on the middle track, the runner on skis](shots/water.png)
 ![Space: a flying saucer on the left track](shots/space.png)
 ![Two stars in hand, at the bottom](shots/stars.png)
+![A lightning bolt on the far track, with a log behind it](shots/bolt.png)
 
-**Status, 2026-12-30:** the eighth test cartridge can be played. It has four places, by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** the ninth test cartridge can be played. It has four places, by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-8.bin`](cart/points-and-crossings-test-8.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-9.bin`](cart/points-and-crossings-test-9.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
@@ -38,6 +39,8 @@ Pick up the coins. Jump the low things, or go round them. Go round everything el
 **Coins** come in runs. Some are straight, some zigzag between two tracks, some sweep right across and back, and some hang in the air and need a jump each. Nobody gets them all.
 
 **Stars.** Every 50 coins make a star, and the coins count from nothing again. The stars are at the bottom, three at most. A crash uses one up and the run goes on. A crash without one ends the run, and the bottom of the screen says GAME OVER.
+
+**The lightning bolt** makes you faster for five seconds, and every coin counts double. The score flashes while it lasts. It is never on your own track, and there is something to jump right behind it.
 
 **Red rails.** A rail that flashes red has something fast coming on it. Get off it.
 
