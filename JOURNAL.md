@@ -95,3 +95,11 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **The room.** Two kinds of traffic and the ramps needed twice the space for pictures. The sky had been built into every drawing bank, so it moved to a bank of its own, and the cartridge went to 64K.
 
 **Mistakes on the way.** The first person had an umbrella and looked like somebody in a sombrero, as the coach had. Safari coins were the same yellow as the ground. On the start screen the traffic appeared and never moved, which a test caught.
+
+## 2026-12-30, session 1 continued: the water
+
+**Said, about test 4.** "Ramps feel good. Sheet looks good."
+
+**Came back.** Test 5 adds the water, between the safari and space. The runner is on water skis. Speedboats come at you, an octopus sits in the way, and the shark's fin is the low thing to jump. The sailing boats from the sheet went to the horizon, beside an island with a palm tree. The skier's life jacket was orange at first and looked like bare skin, so it is lime green.
+
+**The room.** Four places fill fourteen of the cartridge's sixteen banks. Mountains need tighter packing first.

@@ -5,7 +5,7 @@
 ;   bank 0          the game
 ;   bank 1          the sky, and the colours of the ground
 ;   banks 2 to 4    the track in the first place, drawn three ways
-;   banks 5 to 10   the same for the second and third
+;   banks 5 to 13   the same for the other three
 ;   the rest        spare
 STUBS = $FFB8
     IFNCONST Top

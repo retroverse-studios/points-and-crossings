@@ -72,7 +72,7 @@ distLo   ds 1
 distHi   ds 1
 distSub  ds 1
 night    ds 1               ; 0 or 1
-place    ds 1               ; 0 city, 1 safari, 2 space
+place    ds 1               ; 0 city, 1 safari, 2 water, 3 space
 chosen   ds 1               ; the look a run starts with
 look     ds 1               ; the colours of the ground: place x 2 + night
 lookOld  ds 1               ; and what they were

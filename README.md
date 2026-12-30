@@ -1,22 +1,23 @@
 # Points & Crossings
 
-A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants and flying saucers.
+A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari, open water and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants, speedboats and flying saucers.
 
 *Points* are what a railway calls its switches, and *crossings* are where one track goes over another. They are also what you score and what you do.
 
 ![The city: somebody on the middle track, and the left rail red](shots/city.png)
 ![Safari: coins in the air after a ramp, each over its shadow](shots/safari.png)
+![The water: a speedboat on the middle track, the runner on skis](shots/water.png)
 ![Space: a flying saucer on the left track](shots/space.png)
 
-**Status, 2026-12-30:** the fourth test cartridge can be played. It has three places, by day and by night, and ramps with coins in the air. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** the fifth test cartridge can be played. It has four places, by day and by night, and ramps with coins in the air. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-4.bin`](cart/points-and-crossings-test-4.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-5.bin`](cart/points-and-crossings-test-5.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
-| Left, right, before you start | Choose the place: city, safari or space |
+| Left, right, before you start | Choose the place: city, safari, water or space |
 | Up, down, before you start | Choose day or night |
 | Fire (space) | Starts, and starts again after a crash |
 | Left, right | One track over |
@@ -24,13 +25,14 @@ The cartridge is [`cart/points-and-crossings-test-4.bin`](cart/points-and-crossi
 | Left, right, up or down after a crash | Back to choosing |
 | RESET (F2, or Fn+F2 on a Mac laptop) | Starts again at any time |
 
-Pick up the coins. Jump the fences, or go round them. Go round everything else. The numbers at the top are coins, then distance.
+Pick up the coins. Jump the low things, or go round them. Go round everything else. The numbers at the top are coins, then distance.
 
-| Place | Comes at you | Stands on the track |
-|---|---|---|
-| City | Trains | People |
-| Safari | Elephants | Zebras |
-| Space | Flying saucers | Aliens |
+| Place | Comes at you | Stays where it is | Low enough to jump |
+|---|---|---|---|
+| City | Trains | People | Barriers |
+| Safari | Elephants | Zebras | Logs |
+| Water | Speedboats | Octopuses | Sharks |
+| Space | Flying saucers | Aliens | Barriers |
 
 **Red rails.** A rail that flashes red has something fast coming on it. Get off it.
 

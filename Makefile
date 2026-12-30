@@ -17,8 +17,8 @@ $(GEN)/bank0.inc: tools/tables.py
 INCLUDES := -Isrc -I$(GEN) -I$(DASM_INC)
 SHARED   := src/memory.inc src/switches.inc $(GEN)/bank0.inc
 
-TRACKS   := $(foreach p,0 1 2,$(foreach r,1 2 3,build/track$(p)$(r).bin))
-SPARE    := $(foreach n,1 2 3 4 5,build/spare.bin)
+TRACKS   := $(foreach p,0 1 2 3,$(foreach r,1 2 3,build/track$(p)$(r).bin))
+SPARE    := $(foreach n,1 2,build/spare.bin)
 
 # The track: a place, and one of the three ways of drawing.
 build/track%.bin: src/track.asm src/track.inc src/macros.inc $(SHARED)
@@ -44,7 +44,7 @@ run: $(ROM)
 	stella -bs EFSC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet rails-1 rails-2 rails-3 things-0 things-1 things-2 colours-0 colours-1 colours-2 places-0 places-1 places-2 menu slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
+PARTS := meet rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 colours-0 colours-1 colours-2 colours-3 places-0 places-1 places-2 places-3 menu slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)

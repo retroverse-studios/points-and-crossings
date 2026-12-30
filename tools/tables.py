@@ -135,6 +135,18 @@ def fence(light, dark):
     return draw
 
 
+def fin(cols, rows):
+    """A shark, as much of it as anybody sees."""
+    out = []
+    for r in range(rows):
+        t = (r + 1) / rows
+        n = max(1, round((cols - 2) * t))
+        out.append(('.' * (cols - 1 - n) + 'X' * n, 0x04))
+    if rows > 3:
+        out[-1] = ('X' * cols, 0x9E)                    # the water it cuts
+    return out
+
+
 def ramp(cols, rows):
     """Steps up from the left."""
     out = []
@@ -163,6 +175,15 @@ ART = {
         8: [('.X......', ZEBRA, 1), ('XXX.....', ZEBRA, 4), ('XXXX....', ZEBRA, 1), ('..XX....', ZEBRA, 2), ('..XXXXXX', ZEBRA, 7),
             ('..X.X..X', ZEBRA, 1), ('..X..X.X', ZEBRA, 5), ('..X..X.X', 0x00, 1)],
         6: [('.X....', ZEBRA, 1), ('XX....', ZEBRA, 5), ('.XX...', ZEBRA, 2), ('.XXXXX', ZEBRA, 7), ('.X.X.X', ZEBRA, 6), ('.X.X.X', 0x00, 1)]}),
+    'octopus': (0.95, {
+        8: [('..XXXX..', 0x46, 2), ('.XXXXXX.', 0x46, 3), ('.X.XX.X.', 0x46, 3), ('.XXXXXX.', 0x46, 3), ('..XXXX..', 0x44, 2),
+            ('XXXXXXXX', 0x44, 3), ('X.X..X.X', 0x44, 4), ('.X.XX.X.', 0x44, 2)],
+        6: [('.XXXX.', 0x46, 3), ('XXXXXX', 0x46, 2), ('X.XX.X', 0x46, 3), ('XXXXXX', 0x46, 3), ('.XXXX.', 0x44, 2),
+            ('XXXXXX', 0x44, 3), ('X.XX.X', 0x44, 4), ('.X..X.', 0x44, 2)]}),
+    'speedboat': (0.6, {
+        8: [('..XXXX..', 0x82, 3), ('.XXXXXX.', 0x0E, 1), ('XXXXXXXX', 0x0E, 2), ('XXXXXXXX', 0x34, 2), ('.XXXXXX.', 0x0E, 2),
+            ('..XXXX..', 0x0E, 2), ('XX.XX.XX', 0x9E, 2)],
+        6: [('.XXXX.', 0x82, 3), ('XXXXXX', 0x0E, 3), ('XXXXXX', 0x34, 2), ('.XXXX.', 0x0E, 3), ('X.XX.X', 0x9E, 2)]}),
     'flying saucer': (0.6, {
         8: [('...XX...', 0x9E, 1), ('..XXXX..', 0x9C, 3), ('.XXXXXX.', 0x0A, 2), ('XXXXXXXX', 0x0E, 2), ('X.X..X.X', 0x1E, 2),
             ('XXXXXXXX', 0x08, 1), ('..XXXX..', 0x06, 1)],
@@ -264,6 +285,62 @@ XX.XX.XX
 X......X
 """
 
+# On water skis.
+SKI1 = """
+..XXXX..
+..XXXX..
+..XXXX..
+...XX...
+.XXXXXX.
+XXXXXXXX
+XXXXXXXX
+X.XXXX.X
+..XXXX..
+..XXXX..
+..XXXX..
+..X..X..
+..X..X..
+..X..X..
+.XX..XX.
+.XX..XX.
+"""
+SKI2 = """
+........
+..XXXX..
+..XXXX..
+..XXXX..
+...XX...
+XXXXXXXX
+XXXXXXXX
+X.XXXX.X
+..XXXX..
+..XXXX..
+.XXXXXX.
+.XX..XX.
+.X....X.
+.X....X.
+XX....XX
+XX....XX
+"""
+SKIJUMP = """
+..XXXX..
+..XXXX..
+X.XXXX.X
+X..XX..X
+XXXXXXXX
+.XXXXXX.
+..XXXX..
+..XXXX..
+..XXXX..
+.XXXXXX.
+.XX..XX.
+.X....X.
+XX....XX
+XX....XX
+X......X
+........
+"""
+
 FONT = {
     '0': '.XXXX. XX..XX XX..XX XX..XX XX..XX XX..XX XX..XX .XXXX.',
     '1': '..XX.. .XXX.. ..XX.. ..XX.. ..XX.. ..XX.. ..XX.. .XXXX.',
@@ -335,6 +412,25 @@ PLACES = [
             '..XXXXX..............XXXXXXX............',
             '....X...........XXX.....X.........XXX...',
             '....X....XXX.....X......X....XX....X....',
+        ],
+    },
+    {
+        'name': 'water',
+        'fence': fin, 'fast': art('speedboat'), 'slow': art('octopus'),
+        'frames': (SKI1, SKI2, SKIJUMP, FALL),
+        # Hair, a lime life jacket, shorts, legs, and yellow skis.
+        'clothes': [0x20, 0x20, 0x20, 0x3C, 0xDA, 0xDA, 0xDA, 0xDA,
+                    0xD8, 0xD8, 0x64, 0x64, 0x3C, 0x3C, 0x1C, 0x1C],
+        'ground': [(shades(0xA6, [0xA4] * 4), shades(0xA6, [0xA6, 0xA6, 0xA8, 0xA8])),
+                   (shades(0x92, [0x90] * 4), shades(0x92, [0x92, 0x92, 0x94, 0x94]))],
+        'sky': [sky((0, 0x98), (12, 0x9A), (22, 0x9C), (31, 0x9E), (40, 0x0E)),
+                sky((0, 0x00), (15, 0x60), (25, 0x52), (33, 0x44), (39, 0x36), (43, 0x28))],
+        'ink': [0xD4, 0x00],
+        # An island with a palm tree, and sails.
+        'skyline': [
+            '...XX.XX..............X.................',
+            '.....X......X.........XX...........X....',
+            '..XXXXXXX...XX.......XXXX.....XX...XX...',
         ],
     },
     {
@@ -442,12 +538,15 @@ def main(out):
     b1 = ''
     for b in range(-BENDS, BENDS + 1):
         b1 += table(f'Turn{b + BENDS}', [nudge(bend(b, r) - bend(b, r + 1)) if r < 64 else 0 for r in range(ROWS)])
-    run, gap, where = [0] * LEAD, [0] * 48, []
-    for f in (RUN1, RUN2, JUMP, FALL):
-        where.append(len(run))
-        run += [bits(r) for r in f.split()][::-1] + gap
+    gap, runners = [0] * 48, []
+    for place in PLACES:
+        run, where = [0] * LEAD, []
+        for f in place.get('frames', (RUN1, RUN2, JUMP, FALL)):
+            where.append(len(run))
+            run += [bits(r) for r in f.split()][::-1] + gap
+            assert len(f.split()) == 16, f
+        runners.append(run)
     assert TURN_AT + BENDS * 2 * ROWS + ROWS == RUNNER_AT and RUNNER_AT + len(run) <= PICS_AT
-    b1 += table('Runner', run)
     (out / 'bends.inc').write_text(b1)
     b2 = table('LeftOut', [nudge(-(spread(r) - spread(r + 1))) if r < 64 else 0 for r in range(ROWS)])
     b2 += table('RightOut', [nudge(spread(r) - spread(r + 1)) if r < 64 else 0 for r in range(ROWS)])
@@ -472,7 +571,7 @@ def main(out):
                     pics[pg][at + 1 + y] = bits(t)
                     cols[pg][at + y] = colour
         shown.append(model)
-        b2 = ''.join(f'    ORG PICS_AT+{256 * k + 64}\n' + table(f'Page{k}', t[64:]) for k, t in enumerate(pics + cols))
+        b2 = table('Runner', runners[n]) + ''.join(f'    ORG PICS_AT+{256 * k + 64}\n' + table(f'Page{k}', t[64:]) for k, t in enumerate(pics + cols))
         b2 += '    ORG COLOURS_AT\n' + table('RunnerColour', [RAIL] * LEAD + place['clothes'][::-1] + [RAIL] * 65)
         (out / f'place{n}.inc').write_text(b2)
     # The same facts for the tests.

@@ -103,8 +103,12 @@ Paint4 SUBROUTINE
     BANDS 4
 Paint5 SUBROUTINE
     BANDS 5
-PaintLo .byte <Paint0, <Paint1, <Paint2, <Paint3, <Paint4, <Paint5
-PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3, >Paint4, >Paint5
+Paint6 SUBROUTINE
+    BANDS 6
+Paint7 SUBROUTINE
+    BANDS 7
+PaintLo .byte <Paint0, <Paint1, <Paint2, <Paint3, <Paint4, <Paint5, <Paint6, <Paint7
+PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3, >Paint4, >Paint5, >Paint6, >Paint7
 
     include "ground.inc"
     include "skies.inc"

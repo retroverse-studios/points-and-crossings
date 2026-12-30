@@ -37,4 +37,7 @@
     IF PLACE = 2
     include "place2.inc"
     ENDIF
+    IF PLACE = 3
+    include "place3.inc"
+    ENDIF
     include "switches.inc"

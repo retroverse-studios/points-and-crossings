@@ -86,7 +86,7 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free, in bytes: 285 in the game's bank, 1,386 in the bank for the sky and the ground, and 20 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
+- Free, in bytes: 249 in the game's bank, 814 in the bank for the sky and the ground, and 20 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
 - A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
@@ -107,7 +107,10 @@ A place changes the pictures, the runner's clothes, the ground, the sky, the sky
 |---|---|---|---|
 | City | Train | Person | Barrier |
 | Safari | Elephant | Zebra | Log |
+| Water | Speedboat | Octopus | Shark |
 | Space | Flying saucer | Alien | Barrier |
+
+On the water the runner is on skis, and the sailing boats are on the horizon.
 
 **The start screen** is the place itself, with things going by on the other tracks. Left and right change the place, up and down change day to night, and fire starts. A run changes from day to night at 50 and goes on to the next place at 100. Nothing new appears for the last few steps before that, so a train never turns into an elephant on its way.
 
@@ -115,9 +118,9 @@ A place changes the pictures, the runner's clothes, the ground, the sky, the sky
 
 **A coin in the air** is one tall picture: a coin, empty rows, and a shadow on the track. The shadow is what shows that it is floating. Without it the coin would look like one further away.
 
-**Room.** Each place takes three banks of 4K. The game and the sky take two more, and 64K is sixteen banks. So one more place fits as things are. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends.
+**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends.
 
-**Next:** water (sailing boat, speedboat, shark, octopus) and mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
+**Not yet:** mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
 
 ## 8. After the test
 

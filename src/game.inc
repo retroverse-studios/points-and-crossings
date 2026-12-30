@@ -3,8 +3,8 @@
 FIRSTX  = 20                ; the furthest left player 1 can be put
 COIN    = 1
 FENCE   = 2                 ; can be jumped
-TRAIN   = 3                 ; or an elephant, or a flying saucer: comes at you
-SLOW    = 4                 ; stands on the track: a person, a zebra, an alien
+TRAIN   = 3                 ; or an elephant, a speedboat, a flying saucer: comes at you
+SLOW    = 4                 ; stays where it is: a person, a zebra, an octopus, an alien
 RAMP    = 5
 AIRCOIN = 6
 CLEAR   = 12                ; high enough to go over anything
@@ -624,7 +624,7 @@ NewTown SUBROUTINE
     lda #0
     sta townNew
     rts
-TownEnd .byte 17,35,53
+TownEnd .byte 17,35,53,71
 
 ; Turning right moves the town left by a block, and the other way about.
 TownLeft SUBROUTINE
@@ -1270,15 +1270,24 @@ Sounds SUBROUTINE
     bne .look
     ldy height
     bne .hush
+    lda #8
+    sta AUDC1
+    lda place
+    cmp #2
+    beq .skis
     lda stride
     and #$0F
     cmp #4
     bcs .hush
-    lda #8
-    sta AUDC1
     lda #20
     sta AUDF1
     lda #2
+    sta AUDV1
+    rts
+.skis                       ; water going by
+    lda #3
+    sta AUDF1
+    lda #1
     sta AUDV1
     rts
 .train
@@ -1301,10 +1310,10 @@ Sounds SUBROUTINE
     adc EngineF,x
     sta AUDF1
     rts
-; A train, heavy feet, a hum.
-EngineC    .byte 3, 8, 4
-EngineF    .byte 12, 28, 20
-EngineBeat .byte 4, 8, 2
+; A train, heavy feet, an outboard motor, a hum.
+EngineC    .byte 3, 8, 7, 4
+EngineF    .byte 12, 28, 18, 20
+EngineBeat .byte 4, 8, 2, 2
 .hush
     lda #0
     sta AUDV1

@@ -266,7 +266,7 @@ if (part === 'places') {
     if (things) spawned++;
     if (c.peek('look') !== look) { look = c.peek('look'); seen.push(`${look} at ${c.peek('distHi')}${c.peek('distLo').toString(16).padStart(2, '0')}`); if (things && c.peek('distLo') === 0) crowded++; }
   }
-  const next = (from + 1) % 3;
+  const next = (from + 1) % model.places.length;
   check(`from the ${model.places[from]}, night falls at 50 and the ${model.places[next]} comes at 100`, seen.join() === `${from * 2 + 1} at 050,${next * 2} at 100` && spawned > 50, seen.join());
   check('nothing is on the track when the place changes', crowded === 0);
   check('every frame of the change is 262 lines', w.ok(), JSON.stringify(w.seen));
@@ -283,7 +283,7 @@ if (part === 'menu') {
   check('the game waits in the city by day', c.peek('state') === 0 && look() === 0);
   const seen = [];
   for (const b of ['right', 'right', 'right', 'left', 'left', 'up', 'down', 'up']) { tap(b); seen.push(look()); }
-  check('right and left change the place, up and down the time of day', seen.join() === '2,4,0,4,2,3,2,3', seen.join());
+  check('right and left change the place, up and down the time of day', seen.join() === '2,4,6,4,2,3,2,3', seen.join());
   let harmed = 0, passed = 0;
   for (let f = 0; f < 1500; f++) { c.press(...(f % 211 === 0 ? ['right'] : [])); c.frame(); w.look(); if (c.peek('state') !== 0) harmed++; if (c.peek('kind')) passed++; for (let i = 0; i < 4; i++) if (c.peek('kind', i) && c.peek('where', i) === c.peek('lane')) harmed++; }
   check('things go by on the other tracks and nobody is hurt', harmed === 0 && passed > 500);
@@ -291,13 +291,13 @@ if (part === 'menu') {
   const chosen = look(); tap('fire');
   check('the button starts a run there', c.peek('state') === 1 && look() === chosen);
   c.poke('state', 2); c.poke('wait', 0); go(3); tap('left');
-  check('after a crash the stick goes back to the start screen', c.peek('state') === 0 && look() === (chosen + 4) % 6);
+  check('after a crash the stick goes back to the start screen', c.peek('state') === 0 && look() === (chosen + 6) % 8);
 }
 
 // --- A player who looks ahead ---------------------------------------------
 if (part === 'player') {
   const c = await begun();
-  toPlace(c, Number(process.argv[3] ?? 0) % 3);
+  toPlace(c, Number(process.argv[3] ?? 0) % model.places.length);
   let best = 0, runs = 0, frames = 0, coins = 0, deaths = {};
   const w = watcher(c);
   while (frames < FRAMES) {
@@ -326,7 +326,7 @@ if (part === 'player') {
 // --- Any buttons at all ----------------------------------------------------
 if (part === 'chance') {
   const c = await begun();
-  toPlace(c, Number(process.argv[3] ?? 0) % 3, 1);
+  toPlace(c, Number(process.argv[3] ?? 0) % model.places.length, 1);
   const w = watcher(c);
   const names = ['left', 'right', 'up', 'down', 'fire'];
   for (let i = 0; i < FRAMES; i++) {
