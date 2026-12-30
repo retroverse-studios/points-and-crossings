@@ -3,14 +3,18 @@
 ; to $FFEF changes bank, so nothing may be kept there.
 ;
 ;   bank 0          the game
-;   bank 1          the sky, and the colours of the ground
-;   banks 2 to 4    the track in the first place, drawn three ways
-;   banks 5 to 13   the same for the other three
+;   bank 1          the sky
+;   banks 2 and 3   the track in the first place
+;   banks 4 to 11   the same for the other four
+;   bank 12         the colours of the ground
+;   bank 13         empty
 ;   bank 14         the rules, and the sounds
 ;   bank 15         words
 STUBS = $FFA6
     IFNCONST Top
 Top = 0
+    ENDIF
+    IFNCONST PaintGround
 PaintGround = 0
     ENDIF
     IFNCONST Strip
@@ -33,9 +37,9 @@ Rules = 0
 ToTop
     sta $FFE1
     jmp Top
-ToTrack                     ; X = the bank
+ToTrack                     ; X = the bank, and drawAt says where in it
     sta $FFE0,x
-    jmp ROW_AT
+    jmp (DRAWR)
 ToStrip
     sta $FFEF
     jmp Strip
@@ -49,7 +53,7 @@ FromRules
     lda $FFE0
     jmp AfterRules
 ToGround
-    sta $FFE1
+    sta $FFEC
     jmp PaintGround
 FromGround
     lda $FFE0

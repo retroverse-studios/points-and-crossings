@@ -107,7 +107,7 @@ HowDone
 .return
     rts
 PAGE_BELOW = 8
-    IF * > ROW_AT+256
-    ECHO "HOW TO PLAY is too long by", [* - ROW_AT - 256]d
+    IF * > ROW_AT1+256
+    ECHO "HOW TO PLAY is too long by", [* - ROW_AT1 - 256]d
     ERR
     ENDIF

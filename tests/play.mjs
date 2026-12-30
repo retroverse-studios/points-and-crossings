@@ -188,8 +188,8 @@ if (part === 'title') {
   check('the sound can be turned off', opt(6) === 1 && line() === 3);
   tap('up'); tap('left'); const night = look(); tap('right');
   check('day and night change', night === 1 && look() === 0);
-  tap('up'); const places = []; for (const d of ['right', 'right', 'right', 'right', 'left', 'left', 'left']) { tap(d); places.push(look()); }
-  check('right and left change the place, and round', places.join() === '2,4,6,0,6,4,2', places.join());
+  tap('up'); const places = []; for (const d of ['right', 'right', 'right', 'right', 'right', 'left', 'left', 'left', 'left']) { tap(d); places.push(look()); }
+  check('right and left change the place, and round', places.join() === '2,4,6,8,0,8,6,4,2', places.join());
   tap('down'); tap('right'); tap('up'); tap('right'); const kept = look(); tap('up'); tap('left');
   check('the time of day stays as it was, and on PLAY the stick goes to the places', kept === 5 && line() === 1 && look() === 3, `${kept} ${line()} ${look()}`);
   tap('fire'); check('the button starts a run there, from any line of the settings', state() === 1 && look() === 3);
@@ -263,7 +263,7 @@ if (part === 'how') {
 if (part === 'demo') {
   const c = await start('build/points.bin', 12);
   c.go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
-  c.frame(); c.go(20 + 37 * Number(process.argv[3] ?? 0)); toPlace(c, Number(process.argv[3] ?? 0) % 4); c.press();
+  c.frame(); c.go(20 + 37 * Number(process.argv[3] ?? 0)); toPlace(c, Number(process.argv[3] ?? 0) % 5); c.press();
   c.poke('rnd', 1 + random(255)); c.poke('rnd2', random(256));   // other dice for each
   const w = watcher(c), did = { coins: 0, ramps: 0, bolts: 0, jumps: 0, moves: 0 };
   let hits = 0, struck = 0, before = null; const how = {}, now = () => ({ coins: c.peek('coins') + c.peek('stars'), ramps: c.peek('fly') > 0, bolts: c.peek('bolt') > 0, jumps: c.peek('jump') > 0, moves: c.peek('lane') });
@@ -299,8 +299,8 @@ if (part === 'laps') {
       const s = c.peek('strip'); if (c.peek('level') !== level) { level = c.peek('level'); ends.push(was); starts.push(speed()); before = speed(); said.clear(); }
       if (level > n) { if (s > 3 && c.peek('bolt') === 0 && c.peek('state') === 1) said.add(s); if (c.peek('distLo') === 6) break; }
     }
-    const lap = (n + 1) % 4 === 0;
-    const want = lap ? 5 + 4 + 1 + (n + 1) / 4 - 1 : 5 + (n + 1) % 4;
+    const lap = (n + 1) % 5 === 0;
+    const want = lap ? 5 + 5 + 1 + (n + 1) / 5 - 1 : 5 + (n + 1) % 5;
     if (lap) laps.add([...said].join());
     if ([...said].join() !== String(want)) { wrong++; console.log('    place', n + 1, 'said', [...said].join(), 'and not', want); }
   }
@@ -308,7 +308,7 @@ if (part === 'laps') {
   check('each place starts faster than the last one did, until it cannot', starts.every((x, i) => !i || x > starts[i - 1] || x === 2.625), f(starts));
   check('and slower than the last one ended', ends.every((x, i) => starts[i + 1] < x), f(ends));
   check('it never goes over the top speed', Math.max(...ends, ...starts) <= 3.01 && Math.max(...ends) > 2.95);
-  check('a new place says its name, and every fourth one is a lap', wrong === 0 && laps.size === 2);
+  check('a new place says its name, and every fifth one is a lap', wrong === 0 && laps.size === 2);
   // The far end: more than a thousand.
   c.poke('distHi', 0x12); c.poke('distLo', 0x34); c.poke('coins', 0x07); c.poke('state', 2); c.poke('wait', 0); c.poke('again', 0);
   const shown = new Set();
@@ -326,7 +326,7 @@ if (part === 'contrast') {
   const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   // The brightness of a thing's picture against the ground right beside it.
   const worst = {};
-  for (const plain of [0, 1]) for (let p = 0; p < 4; p++) for (let night = 0; night < 2 - plain; night++) {
+  for (const plain of [0, 1]) for (let p = 0; p < 5; p++) for (let night = 0; night < 2 - plain; night++) {
     toPlace(c, p, night); c.poke('options', plain ? 0x88 : 8); c.put(); c.go(4);
     for (const kind of [COIN, FENCE, TRAIN, SLOW, RAMP, BOLT]) for (const far of [40, 60]) {
       c.poke('state', 2); c.poke('wait', 200); c.poke('runX', 41); c.poke('lane', 0); c.poke('rails', 3); c.poke('bendNow', 10); c.poke('bendTo', 10);
@@ -498,8 +498,8 @@ if (part === 'stars') {
   check('and it stays that way until you do something', c.peek('state') === 2 && shows(4));
   go(3, 'fire'); go(3);
   check('then a new run starts with no stars', c.peek('state') === 1 && c.peek('stars') === 0 && c.peek('coins') === 0 && shows(0));
-  c.poke('state', 2); c.poke('wait', 0); go(3); go(3, 'left'); go(3); check('then the stick goes to the title, on PLAY', c.peek('state') === 0 && c.peek('wait') === 0 && shows(18));
-  for (let i = 0; i < model.places.length; i++) { go(3, 'right'); go(3); check(`the menu says ${model.places[c.peek('place')].toUpperCase()}`, (c.poke('frame', 0), go(3), shows(19 + c.peek('place')))); }
+  c.poke('state', 2); c.poke('wait', 0); go(3); go(3, 'left'); go(3); check('then the stick goes to the title, on PLAY', c.peek('state') === 0 && c.peek('wait') === 0 && shows(17));
+  for (let i = 0; i < model.places.length; i++) { go(3, 'right'); go(3); check(`the menu says ${model.places[c.peek('place')].toUpperCase()}`, (c.poke('frame', 0), go(3), shows(18 + c.peek('place')))); }
   check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
 }
 
@@ -664,6 +664,12 @@ if (part === 'places') {
   check('every frame of the change is 262 lines', w.ok(), JSON.stringify(w.seen));
   c.go(3, 'reset'); c.go(4);
   check('a new run starts where this one did, with its skyline', c.peek('look') === from * 2 && c.peek('place') === from && town().length > 0 && c.peek('nightAt') > 0);
+  // The skyline, block by block, and what the fast thing sounds like as it comes.
+  c.go(1); toPlace(c, from); for (const [n, v] of [['turned', 0], ['bendNow', 10], ['bendTo', 10], ['bendTime', 9]]) c.poke(n, v); c.go(4);
+  const row = (r) => [0, 1, 2, 3, 4, 5].map((k) => { const v = c.peek('skyline', r * 6 + k), b = v.toString(2).padStart(8, '0'); return k % 3 === 1 ? b : [...b].reverse().join('').slice(k % 3 ? 0 : 4); }).join('').replace(/0/g, '.').replace(/1/g, 'X');
+  check(`the skyline is the one of the ${model.places[from]}`, [0, 1, 2].map(row).join() === model.skylines[from].join(), row(2));
+  c.put([TRAIN, c.peek('lane') ? 0 : 2, 40]); c.go(8);
+  check('and its fast thing has its own sound', [3, 8, 7, 8, 4][from] === c.sound[0x16], String(c.sound[0x16]));
 }
 
 // --- A player who looks ahead ---------------------------------------------

@@ -3,7 +3,7 @@
 
     make && node tools/shots.mjs && python3 tools/posters.py site/print
 
-  points-and-crossings-places-a3.pdf    the four places, by day and by night
+  points-and-crossings-places-a3.pdf    the five places, by day and by night
   points-and-crossings-things-a3.pdf    everything there is on the track, place by place
   poster-places-small.jpg, poster-things-small.jpg
 
@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 import tables as T
 
@@ -30,6 +31,7 @@ NAMES = {
     'city': ('The city', 'Train', 'Person', 'Barrier'),
     'safari': ('Safari', 'Elephant', 'Zebra', 'Log'),
     'water': ('The water', 'Speedboat', 'Octopus', 'Shark'),
+    'mountain': ('The mountain', 'Skier', 'Snowman', 'Log'),
     'space': ('Space', 'Flying saucer', 'Alien', 'Barrier'),
 }
 
@@ -92,18 +94,18 @@ FOOT = f'<p class="foot">For the Atari 2600 &nbsp;Â·&nbsp; <b>{SITE}</b> &nbsp;Â
 
 def places():
     html = ''
-    for p in ('city', 'safari', 'water', 'space'):
+    for p in ('city', 'safari', 'water', 'mountain', 'space'):
         title = NAMES[p][0]
         pics = ''.join(f'<div class="v"><img src="{data(os.path.join(ROOT, "site", "img", f), "image/png")}"></div>' for f in (f'{p}.png', f'{p}-night.png'))
         html += f'<section><h2>{title}</h2>{pics}</section>'
     # The picture without the score and the stars, and without the black edge.
     css = CSS + '''
-    body { padding:13mm 12mm 0; }
+    body { padding:11mm 37mm 0; }
     .name { display:flex; justify-content:center; margin-bottom:8mm; }
-    section { display:grid; grid-template-columns:9mm 1fr 1fr; gap:0 4mm; margin-bottom:5mm; }
+    section { display:grid; grid-template-columns:9mm 1fr 1fr; gap:0 4mm; margin-bottom:4mm; }
     h2 { writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; font:700 8mm/9mm B; letter-spacing:.4mm; color:#fcfc54; }
-    .v { position:relative; overflow:hidden; height:78mm; }
-    .v img { position:absolute; width:105.3%; left:-5.3%; top:-6.2mm; height:92.5mm; image-rendering:pixelated; }
+    .v { position:relative; overflow:hidden; height:63mm; }
+    .v img { position:absolute; width:105.3%; left:-5.3%; top:-5mm; height:74.7mm; image-rendering:pixelated; }
     .foot { text-align:center; margin-top:7mm; font-size:6mm; color:#b8b8b8; }
     .foot b { color:#ececec; }
     '''
@@ -118,7 +120,7 @@ def things():
         dims, i = big[k]
         return sprite(M[place][k][i]['rows'], dims[i][1], mm)
     html = ''
-    for n, p in enumerate(('city', 'safari', 'water', 'space')):
+    for n, p in enumerate(('city', 'safari', 'water', 'mountain', 'space')):
         title, fast, slow, low = NAMES[p]
         a, b = (rgb(x[30]) for x in T.PLACES[n]['ground'][0])
         cells = ''.join(f'<div class="c"><div class="s">{art}</div><b>{word}</b></div>' for art, word in (
@@ -133,10 +135,10 @@ def things():
     .name { display:flex; justify-content:center; margin-bottom:7mm; }
     .head, section { display:grid; grid-template-columns:20mm repeat(4,1fr); padding-right:8mm; }
     .head { font-size:6.4mm; line-height:1.15; text-align:center; color:#fcfc54; margin-bottom:3mm; align-items:end; }
-    section { height:70mm; background:linear-gradient(var(--a) 0 9%,var(--b) 9% 21%,var(--a) 21% 40%,var(--b) 40% 66%,var(--a) 66%); margin-bottom:2.5mm; color:#000; }
+    section { height:57mm; background:linear-gradient(var(--a) 0 9%,var(--b) 9% 21%,var(--a) 21% 40%,var(--b) 40% 66%,var(--a) 66%); margin-bottom:2mm; color:#000; }
     h2 { writing-mode:vertical-rl; transform:rotate(180deg); text-align:center; font:700 9mm/20mm B; color:#ececec; background:#000; }
-    .c { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:3.5mm; }
-    .s { flex:1; display:flex; align-items:flex-end; padding-bottom:3mm; }
+    .c { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:2.5mm; }
+    .s { flex:1; display:flex; align-items:flex-end; padding-bottom:2mm; }
     .c b { font:700 6mm/1.35 B; background:#000; color:#ececec; padding:0 3mm; }
     .prizes { display:grid; grid-template-columns:repeat(3,1fr); gap:7mm; padding:6mm 14mm 0; }
     .p { display:flex; align-items:center; gap:5mm; }
@@ -153,7 +155,9 @@ def main(out):
         with tempfile.TemporaryDirectory() as tmp:
             page, pdf = os.path.join(tmp, 'p.html'), os.path.join(out, f'points-and-crossings-{key}-a3.pdf')
             open(page, 'w').write(html)
-            subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-pdf-header-footer', f'--user-data-dir={tmp}/c', f'--print-to-pdf={pdf}', 'file://' + page], check=True, capture_output=True, timeout=90)
+            began = time.time()
+            subprocess.run([CHROME, '--headless', '--disable-gpu', '--no-pdf-header-footer', f'--user-data-dir={tmp}/c', f'--print-to-pdf={pdf}', 'file://' + page], capture_output=True, timeout=90)
+            assert os.path.exists(pdf) and os.path.getmtime(pdf) >= began - 2, 'Chrome made no PDF'      # it can end with an error after a good one
             pages = subprocess.run(['pdfinfo', pdf], capture_output=True, text=True).stdout
             assert 'Pages:           1' in pages, pages
             subprocess.run(['pdftoppm', '-r', '73', '-jpeg', '-jpegopt', 'quality=88', '-singlefile', pdf, os.path.join(out, f'poster-{key}-small')], check=True)

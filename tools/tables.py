@@ -23,12 +23,14 @@ FLY_TOP = 17               # and how high, in rows
 LEAD = 28                  # blank rows under the runner's pictures
 
 # Where things are in the banks that draw the track. The same in all of them.
-ROW_AT = 0xF200            # the drawing code: this has to start a page
-TURN_AT = 0xF360
-RUNNER_AT = TURN_AT + 65 * 21
-PICS_AT = 0xFB00           # four pages
-BOLT_AT = 0xFA6D           # the bolt has a gap to itself, and its colours
-BOLT_COLOURS_AT = 0xFF6D   # the same place in another page
+ROW_AT1, ROW_AT2, ROW_AT3 = 0xF200, 0xF400, 0xF200     # the drawing code: these have to start a page
+# The nudges for a bend have nothing at both ends, so where one ends the next begins.
+TURN_A, TURN_B, TURN_C = 0xF100, 0xF360, 0xF560         # two bends, one, and eighteen
+TURNS = [TURN_A + 64 * i for i in range(2)] + [TURN_B] + [TURN_C + 64 * i for i in range(18)]
+RUNNER_AT = TURN_C + 64 * 18 + 1
+PICS_AT = 0xFB00           # four pages. The first 64 bytes of two of them have the spread of the rails
+BOLT_AT = 0xF1A1           # the bolt has a gap to itself, and its colours
+BOLT_COLOURS_AT = 0xF3A1   # the same place two pages on, as for all the pictures
 COLOURS_AT = 0xFF00
 DIGITS_AT = 0xF100         # in the bank that draws the sky
 
@@ -149,6 +151,16 @@ def fin(cols, rows):
     return out
 
 
+def log(cols, rows):
+    """A tree across the track, with its rings at one end."""
+    out = []
+    for r in range(rows):
+        t = (r + 0.5) / rows
+        end = 'X' if t < 0.3 or t > 0.7 or cols < 6 or rows < 4 else '.'
+        out.append(('X' + end + 'X' * (cols - 2), 0x26 if t < 0.35 else 0x24 if t < 0.7 else 0x20))
+    return out
+
+
 # Lightning, drawn by hand at every size. Always in the narrowest dots, so that
 # it is tall and thin.
 BOLTS = [
@@ -212,6 +224,16 @@ ART = {
         8: [('X......X', 0xCA, 1), ('.X....X.', 0xCA, 1), ('..XXXX..', 0xCA, 2), ('.XXXXXX.', 0xCA, 2), ('XX.XX.XX', 0xCA, 3),
             ('XXXXXXXX', 0xCA, 3), ('..X..X..', 0xC8, 2), ('.X.XX.X.', 0xC8, 2), ('X......X', 0xC8, 2)],
         6: [('X....X', 0xCA, 2), ('.XXXX.', 0xCA, 3), ('X.XX.X', 0xCA, 4), ('XXXXXX', 0xCA, 4), ('.X..X.', 0xC8, 2), ('X.XX.X', 0xC8, 3)]}),
+    'skier': (0.9, {
+        8: [('...XX...', 0x44, 2), ('...XX...', 0x3C, 3), ('..XXXX..', 0x56, 2), ('.XXXXXX.', 0x56, 3), ('X.XXXX.X', 0x56, 4), ('X..XX..X', 0x82, 3),
+            ('X.XXXX.X', 0x82, 2), ('X.X..X.X', 0x82, 3), ('..X..X..', 0x46, 2), ('.XX..XX.', 0x46, 2)],
+        6: [('..XX..', 0x44, 2), ('..XX..', 0x3C, 3), ('.XXXX.', 0x56, 3), ('XXXXXX', 0x56, 4), ('X.XX.X', 0x82, 5), ('X.XX.X', 0x82, 3),
+            ('.X..X.', 0x46, 2), ('XX..XX', 0x46, 2)]}),
+    'snowman': (0.9, {
+        8: [('..XXXX..', 0x00, 4), ('.XXXXXX.', 0x00, 1), ('..XXXX..', 0x0E, 1), ('..X.X...', 0x0E, 2), ('..XXXX..', 0x0E, 2), ('.XXXXXX.', 0x46, 2),
+            ('.XXXXXX.', 0x0E, 2), ('XXXXXXXX', 0x0E, 2), ('XXX.XXXX', 0x0E, 2), ('XXXXXXXX', 0x0E, 3), ('.XXXXXX.', 0x0C, 2)],
+        6: [('.XXXX.', 0x00, 4), ('XXXXXX', 0x00, 1), ('.XXXX.', 0x0E, 1), ('.X.X..', 0x0E, 2), ('.XXXX.', 0x0E, 2), ('.XXXX.', 0x46, 2),
+            ('XXXXXX', 0x0E, 4), ('XX.XXX', 0x0E, 2), ('XXXXXX', 0x0E, 3), ('.XXXX.', 0x0C, 2)]}),
 }
 
 
@@ -446,9 +468,9 @@ MENU = ['DAY', 'NIGHT', 'SOUND', 'NO SOUND', 'COLOUR', 'CONTRAST']
 def strips():
     """Each one's rows and its colour, in the order the game numbers them."""
     names = [p['name'].upper() for p in PLACES]
-    said = ['GAME OVER'] + names + ['DOUBLE'] + [f'LAP {n}' for n in range(2, 10)]
+    said = ['GAME OVER'] + names + ['DOUBLE'] + [f'LAP {n}' for n in range(2, 8)]
     # The menu is yellow: something to do. Up and down go on, left and right change.
-    menu = ['| PLAY |'] + [f'< {n} >' if n != 'NO SOUND' and n != 'CONTRAST' else f'<{n}>' for n in names + MENU] + ['HOW TO PlAy']
+    menu = ['| PLAY |'] + [f'< {n} >' if n not in ('NO SOUND', 'CONTRAST', 'MOUNTAIN') else f'<{n}>' for n in names + MENU] + ['HOW TO PlAy']
     return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said] + [(words(t), 0x1E) for t in menu]
 
 
@@ -507,6 +529,24 @@ PLACES = [
             '...XX.XX..............X.................',
             '.....X......X.........XX...........X....',
             '..XXXXXXX...XX.......XXXX.....XX...XX...',
+        ],
+    },
+    {
+        'name': 'mountain',
+        'fence': log, 'fast': art('skier'), 'slow': art('snowman'),
+        # A blue hat with a white bobble, a red coat, blue trousers and brown boots.
+        'clothes': [0x0E, 0x94, 0x94, 0x3C, 0x46, 0x46, 0x46, 0x46,
+                    0x44, 0x44, 0x82, 0x82, 0x82, 0x82, 0x82, 0x20],
+        # Rock and snow by day. At night the northern lights are out, and the snow is green with them.
+        'ground': [(shades(0x06, [0x04] * 4), shades(0x06, [0x06, 0x08, 0x08, 0x08])),
+                   (shades(0xB2, [0xB0] * 4), shades(0xB2, [0xB2, 0xB4, 0xB4, 0xB4]))],
+        'sky': [sky((0, 0x94), (12, 0x96), (22, 0x98), (32, 0x9A), (41, 0x9C)),
+                sky((0, 0x00), (8, 0x60), (12, 0xC2), (18, 0xC4), (25, 0xB2), (31, 0x00), (42, 0xB0))],
+        'ink': [0x0E, 0x08],
+        'skyline': [
+            '.....X.................X.........X......',
+            '.X..XXX....X..X......XXXXX......XXX..X..',
+            'XXXXXXXXXXXXXXXXX.XXXXXXXXXX..XXXXXXXXXX',
         ],
     },
     {
@@ -598,10 +638,11 @@ def main(out):
         ground.append(round((2762 / y - 9) * 2) % 64)
     # The bank that paints the ground: two colours a row, for each place, by
     # day and by night.
-    g = table('Ground', ground)
+    keep = f'    KEEP {ROWS}\n'                # no table goes over a page: it would cost a cycle a row
+    g = keep + table('Ground', ground)
     looks = [pal for place in PLACES for pal in place['ground']] + [([0x90] * ROWS, [0x00] * ROWS)]    # the last is for more contrast
     for p, (one, two) in enumerate(looks):
-        g += table(f'BandA{p}', one) + table(f'BandB{p}', two)
+        g += keep + table(f'BandA{p}', one) + keep + table(f'BandB{p}', two)
     (out / 'ground.inc').write_text(g)
     # The same bank draws the sky.
     skies = [t for place in PLACES for t in place['sky']] + [[0x00] * SKY_LINES]
@@ -654,6 +695,7 @@ def main(out):
         page.append(BOLT_AT >> 8)
         at += rows + 1
     a += table('PicPtr', ptr) + table('PicHigh', high) + table('PicSize', size) + table('PicHalf', half) + table('PicPage', page)
+    a += 'TurnLo .byte ' + ','.join(f'<${t:04X}' for t in TURNS) + '\nTurnHi .byte ' + ','.join(f'>${t:04X}' for t in TURNS) + '\n'
     a += 'Skylines\n' + table('', [v for place in PLACES for t in place['skyline'] for v in playfield(t)])
     # The flight from a ramp, by how far there is still to go.
     top = FLIGHT // 4 / 2
@@ -661,9 +703,12 @@ def main(out):
     (out / 'bank0.inc').write_text(a)
 
     # What the drawing code reads. First what is the same in every place.
-    b1 = ''
-    for b in range(-BENDS, BENDS + 1):
-        b1 += table(f'Turn{b + BENDS}', [nudge(bend(b, r) - bend(b, r + 1)) if r < 64 else 0 for r in range(ROWS)])
+    turns = [[nudge(bend(b, r) - bend(b, r + 1)) if r < 64 else 0 for r in range(ROWS)] for b in range(-BENDS, BENDS + 1)]
+    assert all(t[0] == t[64] == 0 for t in turns)
+    for part, at, some in (('a', TURN_A, range(0, 2)), ('b', TURN_B, range(2, 3)), ('c', TURN_C, range(3, 21))):
+        assert [TURNS[k] for k in some] == [at + 64 * n for n in range(len(some))]
+        g = '; Each bend ends on the nothing that the next begins with.\n' + ''.join(table(f'Turn{k}', turns[k][:64]) for k in some) + '    .byte 0\n'
+        (out / f'turns_{part}.inc').write_text(g)
     gap, runners = [0] * 48, []
     for place in PLACES:
         run, where = [0] * LEAD, []
@@ -671,12 +716,10 @@ def main(out):
             where.append(len(run))
             run += [bits(r) for r in f.split()][::-1] + gap
             assert len(f.split()) == 16, f
+        run = run[:-9]                          # the last of the nothing above the last one is never reached
         runners.append(run)
-    assert TURN_AT + BENDS * 2 * ROWS + ROWS == RUNNER_AT and RUNNER_AT + len(run) <= PICS_AT
-    (out / 'bends.inc').write_text(b1)
-    b2 = table('LeftOut', [nudge(-(spread(r) - spread(r + 1))) if r < 64 else 0 for r in range(ROWS)])
-    b2 += table('RightOut', [nudge(spread(r) - spread(r + 1)) if r < 64 else 0 for r in range(ROWS)])
-    (out / 'spread.inc').write_text(b2)
+    assert RUNNER_AT + len(run) <= PICS_AT, hex(RUNNER_AT + len(run))
+    spreads = [[nudge(k * (spread(r) - spread(r + 1))) if r < 64 else 0 for r in range(ROWS)] for k in (-1, 1)]
 
     # Then the look of each place.
     shown = []
@@ -703,10 +746,18 @@ def main(out):
             strike += [0] + [bits(t) for t, _ in pic]
             flash += [k for _, k in pic] + [RAIL]
         shown.append(model)
-        b2 = table('Runner', runners[n]) + '    ORG BOLT_AT\n' + table('Bolt', strike) + ''.join(f'    ORG PICS_AT+{256 * k + 64}\n' + table(f'Page{k}', t[64:]) for k, t in enumerate(pics + cols))
+        assert len(strike) == len(flash) == 57
+        # In the order of their addresses. The spread of the rails shares its last nothing with a picture's blank row.
+        assert pics[0][64] == pics[1][64] == 0
+        for k in (0, 1):
+            pics[k][:64] = spreads[k][:64]
+        b2 = f'    ORG ${RUNNER_AT:04X}\n' + table('Runner', runners[n])
+        for k, t in enumerate(pics + cols):
+            b2 += f'    ORG PICS_AT+{256 * k}\n' + (table(('LeftOut', 'RightOut')[k], t[:64]) if k < 2 else '    ds 64,0\n') + table(f'Page{k}', t[64:])
         b2 += '    ORG COLOURS_AT\n' + table('RunnerColour', [RAIL] * LEAD + place['clothes'][::-1] + [RAIL] * 65)
-        b2 += '    ORG BOLT_COLOURS_AT\n' + table('BoltColours', flash)
         (out / f'place{n}.inc').write_text(b2)
+    (out / 'bolt.inc').write_text(table('Bolt', strike))
+    (out / 'bolt_colours.inc').write_text(table('BoltColours', flash))
     (out / 'title_tables.inc').write_text(title(table))
     # The same facts for the tests.
     (out / 'model.json').write_text(json.dumps({
@@ -716,10 +767,10 @@ def main(out):
         'rowOf': [row_of(z) for z in range(FAR_Z + 1)],
         'sizeOf': [size_of(r) for r in range(ROWS)],
         'lift': LIFT, 'pictures': shown,
-        'places': [p['name'] for p in PLACES],
+        'places': [p['name'] for p in PLACES], 'skylines': [p['skyline'] for p in PLACES],
         'skyLines': SKY_LINES, 'strips': [rows for rows, _ in strips()],
     }))
-    names = 'CENTRE FEET RUNNER_Z FAR_Z BENDS SKY_LINES RAIL FLIGHT ROW_AT TURN_AT RUNNER_AT COLOURS_AT PICS_AT DIGITS_AT BOLT_AT BOLT_COLOURS_AT'.split()
+    names = 'CENTRE FEET RUNNER_Z FAR_Z BENDS SKY_LINES RAIL FLIGHT ROW_AT1 ROW_AT2 ROW_AT3 TURN_A TURN_B TURN_C RUNNER_AT COLOURS_AT PICS_AT DIGITS_AT BOLT_AT BOLT_COLOURS_AT'.split()
     c = ''.join(f'{k} = {globals()[k]}\n' for k in names) + f'PLACES = {len(PLACES)}\n'
     c += ''.join(f'FRAME{i} = {w}\n' for i, w in enumerate(where)) + f'COLOUR0 = {LEAD}\n'
     (out / 'numbers.inc').write_text(c)

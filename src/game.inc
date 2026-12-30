@@ -59,12 +59,16 @@ AfterRules
     lda state
     cmp #3
     beq HowToPlay
-    lda place               ; three banks for each place, from bank 2
-    asl
-    adc place
-    adc rails
-    adc #1
+    lda place               ; two banks for each place, from bank 2. The second is
+    asl                     ; for when missile 1 draws the right rail
+    ldx rails
+    cpx #3
+    adc #2
     sta bank
+    lda DrawLo-1,x
+    sta DRAWW
+    lda DrawHi-1,x
+    sta DRAWW+1
     jsr PlaceThings
     jsr PlaceRails
     jsr Pointers
@@ -84,6 +88,10 @@ HowToPlay
     jsr Place
     sta WSYNC
     sta HMOVE
+    lda #<ROW_AT1
+    sta DRAWW
+    lda #>ROW_AT1
+    sta DRAWW+1
     ldx again
 .hwait
     lda INTIM
@@ -91,6 +99,8 @@ HowToPlay
     bne .hwait
     ldx #15
     jmp ToTrack
+DrawLo  .byte <ROW_AT1,<ROW_AT2,<ROW_AT3
+DrawHi  .byte >ROW_AT1,>ROW_AT2,>ROW_AT3
 HowEarly .byte 0,10
 HowLeft  .byte 37,27
 HOWX    = 35                ; the first dot is three to the left of this
@@ -537,7 +547,12 @@ NewTown SUBROUTINE
     lda #0
     sta townNew
     rts
-TownEnd .byte 17,35,53,71
+TownEnd
+N SET 17
+    REPEAT PLACES
+    .byte N
+N SET N+18
+    REPEND
 
 ; Turning right moves the town left by a block, and the other way about.
 TownLeft SUBROUTINE
@@ -664,11 +679,8 @@ PlaceThings SUBROUTINE
     sta LISTW+L_SIZE,x
     lda PicPage,y
     sta LISTW+L_PAGE,x
-    cmp #>PICS_AT           ; the colours are two pages on,
-    bcs .two
-    adc #4                  ; or for the bolt five
-.two
-    adc #1
+    clc
+    adc #2                  ; the colours are two pages on
     sta LISTW+L_PAGE2,x
     lda PicHalf,y
     sta skyPtr              ; borrowed until the picture starts
@@ -966,15 +978,3 @@ TwoDigits SUBROUTINE
     rts
 FrameLo .byte <[RUNNER_AT+FRAME0],<[RUNNER_AT+FRAME1],<[RUNNER_AT+FRAME2],<[RUNNER_AT+FRAME3]
 FrameHi .byte >[RUNNER_AT+FRAME0],>[RUNNER_AT+FRAME1],>[RUNNER_AT+FRAME2],>[RUNNER_AT+FRAME3]
-TurnLo SUBROUTINE
-N SET 0
-    REPEAT 21
-    .byte <[TURN_AT+N]
-N SET N+65
-    REPEND
-TurnHi SUBROUTINE
-N SET 0
-    REPEAT 21
-    .byte >[TURN_AT+N]
-N SET N+65
-    REPEND

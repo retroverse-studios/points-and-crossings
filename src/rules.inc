@@ -43,14 +43,29 @@ ChooseStrip SUBROUTINE
     beq .start
     dex
     bne .ended
-    ; A new place says its name, and every fourth one is a lap.
+    ; A new place says its name, and every fifth one is a lap.
     ldx level
-    beq .strip
+    bne .later
+    jmp .strip
+.later
+    cpx SEENR
+    beq .same
+    stx SEENW
+    ldx STAGER              ; five places make a lap
+    inx
+    cpx #PLACES
+    bcc .stage
+    ldx LAPR
+    inx
+    stx LAPW
+    ldx #0
+.stage
+    stx STAGEW
+.same
     ldx distLo
     cpx #4
     bcs .strip
-    lda level
-    and #3
+    lda STAGER
     beq .lap
 .name
     lda place
@@ -58,10 +73,8 @@ ChooseStrip SUBROUTINE
     adc #S_NAME
     bne .strip
 .lap
-    lda level
-    lsr
-    lsr
-    cmp #9
+    lda LAPR
+    cmp #7
     bcs .name
     adc #S_LAP-1
     bne .strip
@@ -70,9 +83,8 @@ ChooseStrip SUBROUTINE
     bne .strip
     bit frame               ; by turns: GAME OVER, and the lap if there was one
     bvc .over
-    lda level
-    cmp #4
-    bcs .lap
+    lda LAPR
+    bne .lap
 .over
     lda #S_OVER
     bne .strip
@@ -145,6 +157,9 @@ Begin SUBROUTINE                       ; a new run
     sta again
     sta sndTime
     sta level
+    sta STAGEW
+    sta LAPW
+    sta SEENW
     sta wait
     sta pending
     sta runLeft
@@ -355,10 +370,13 @@ Control SUBROUTINE
     asl tmp                 ; right?
     lda chosen
     bcs .next
-    adc #PLACES*2-3         ; back two is on six
+    adc #PLACES*2-3         ; back two is on eight
 .next
     adc #1                  ; and the carry is set only for right: two on
-    and #PLACES*2-1
+    cmp #PLACES*2
+    bcc .in
+    sbc #PLACES*2
+.in
     sta chosen
     jmp StartPlace
 Setting .byte $40,$80
@@ -864,10 +882,14 @@ Sounds SUBROUTINE
     adc EngineF,x
     sta AUDF1
     rts
-; A train, heavy feet, an outboard motor, a hum.
-EngineC    .byte 3, 8, 7, 4
-EngineF    .byte 12, 28, 18, 20
-EngineBeat .byte 4, 8, 2, 2
+; A train, heavy feet, an outboard motor, skis on snow, a hum.
+EngineC    .byte 3, 8, 7, 8, 4
+EngineF    .byte 12, 28, 18, 5, 20
+EngineBeat .byte 4, 8, 2, 16, 2
+    IF . - EngineC != 3*PLACES
+    ECHO "a sound for each place is needed"
+    ERR
+    ENDIF
 .hush
     lda #0
     sta AUDV1

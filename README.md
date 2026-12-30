@@ -1,6 +1,6 @@
 # Points & Crossings
 
-A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari, open water and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants, speedboats and flying saucers.
+A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari, open water, the mountains and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants, speedboats, skiers and flying saucers.
 
 **[Play it in your browser](https://points-and-crossings.retroverse.studio/)**, read [the manual](https://points-and-crossings.retroverse.studio/manual.html) or [the guide](https://points-and-crossings.retroverse.studio/guide.html), or print [the box, the labels and two posters](https://points-and-crossings.retroverse.studio/#print).
 
@@ -10,16 +10,17 @@ You cross from track to track, and collect points. *Points* are also what a rail
 ![The city: somebody on the middle track, and the left rail red](shots/city.png)
 ![Safari: coins in the air after a ramp, each over its shadow](shots/safari.png)
 ![The water: a speedboat on the middle track, the runner on skis](shots/water.png)
+![The mountains: a skier coming down the left track](shots/mountain.png)
 ![Space: a flying saucer on the left track](shots/space.png)
 ![Two stars in hand, at the bottom](shots/stars.png)
 ![A lightning bolt on the far track, with a log behind it](shots/bolt.png)
 ![The water with more contrast: black and dark blue, with everything else bright](shots/contrast.png)
 
-**Status, 2026-12-31:** the twelfth test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, stars for second chances, and a page of rules with a QR code that opens the manual on a phone. There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-31:** the thirteenth test cartridge can be played. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, and a page of rules with a QR code that opens the manual on a phone. There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-12.bin`](cart/points-and-crossings-test-12.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-13.bin`](cart/points-and-crossings-test-13.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
@@ -40,6 +41,7 @@ Pick up the coins. Jump the low things, or go round them. Go round everything el
 | City | Trains | People | Barriers |
 | Safari | Elephants | Zebras | Logs |
 | Water | Speedboats | Octopuses | Sharks |
+| Mountain | Skiers | Snowmen | Logs |
 | Space | Flying saucers | Aliens | Barriers |
 
 **Coins** come in runs. Some are straight, some zigzag between two tracks, some sweep right across and back, and some hang in the air and need a jump each. Nobody gets them all.
@@ -54,7 +56,7 @@ Pick up the coins. Jump the low things, or go round them. Go round everything el
 
 **Decoys.** A coin can throw a false glint on another rail, level with itself. The glint is worth nothing. Look for the coin.
 
-**On the way.** Night falls after 50, and at 100 you are in the next place. If you start at night, it is the other way about. Each place starts a little slower than the last one ended, and faster than the last one started. After four places you are back where you began, and that is a lap: LAP 2, LAP 3 and so on. In the second lap it gets as fast as it will go.
+**On the way.** Night falls after 50, and at 100 you are in the next place. If you start at night, it is the other way about. Each place starts a little slower than the last one ended, and faster than the last one started. After five places you are back where you began, and that is a lap: LAP 2, LAP 3 and so on. By the end of the first lap it goes as fast as it ever will.
 
 **Contrast.** Choose CONTRAST in the menu, and the ground and the sky turn black and dark blue in every place, so that things stand out by brightness and not by colour. It is there for anybody who finds colours hard to tell apart, or has a dim screen.
 

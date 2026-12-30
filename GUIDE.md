@@ -20,7 +20,7 @@ Every few steps the game asks the same question: which track? This guide is abou
 | The end of the first place | 1.6 | 0.9 |
 | The end of the second | 1.4 | 0.8 |
 | The end of the third | 1.3 | 0.7 |
-| Full speed, from the second lap | 1.1 | 0.6 |
+| Full speed, from the end of the first lap | 1.1 | 0.6 |
 | Full speed, with the bolt | 1.0 | 0.6 |
 
 Moving one track over takes an eighth of a second. So at full speed the rail gives you a whole second to use, and the train itself gives you about half of that. Watch the rails.
@@ -57,7 +57,7 @@ You see the second coin before you reach the first, so the second one tells you 
 
 ![A zigzag: the coins swap between two tracks](site/img/zigzag.png)
 
-About 35 coins come along in each place, so about 140 in a lap. If you catch a bit more than a third of them, that is a star every lap.
+About 35 coins come along in each place, so about 180 in a lap. If you catch a bit more than a quarter of them, that is a star every lap.
 
 ## Ramps
 
@@ -67,7 +67,7 @@ A flight is also the only way over a train. If a rail turns red while you are fl
 
 ## The bolt
 
-The bolt shows about seven times in a lap, and you can know where it will be:
+The bolt shows about eight times in a lap, and you can know where it will be:
 
 | You are on | The bolt is on |
 | --- | --- |
@@ -103,7 +103,7 @@ After a crash that uses a star, the track is swept clear. Use the moment to get 
 | The fourth | 21 |
 | Every place after that | 19 |
 
-The first lap takes about a minute and three quarters, and the second about a minute and a quarter. It reaches full speed in the second lap, and never goes faster than that. If you can live there, you can go on as long as you can keep your eyes open.
+The first lap takes about two minutes, and the second about a minute and a half. It reaches full speed in the fifth place, and never goes faster than that. If you can live there, you can go on as long as you can keep your eyes open.
 
 **The last few steps before every hundred are empty.** Nothing new appears from 91 on. Take a breath, and get to the middle.
 
@@ -125,8 +125,8 @@ The first lap takes about a minute and three quarters, and the second about a mi
 5. Fill up: three stars and 49.
 6. Run the whole of space at night.
 7. Go past 999, and see what the distance does.
-8. Start in every place, by day and by night. That is eight runs.
+8. Start in every place, by day and by night. That is ten runs.
 
 ## About this guide
 
-The guide was written with generative AI models, and the numbers come from [a program](tools/measure.mjs) that runs the cartridge and measures it. Four runs of a lap and a half went into the ones about what comes along. [How AI was used](AI-USE.md) has the rest, and [the manual](MANUAL.md) has the rules.
+The guide was written with generative AI models, and the numbers come from [a program](tools/measure.mjs) that runs the cartridge and measures it. Four runs of nearly a lap and a half went into the ones about what comes along. [How AI was used](AI-USE.md) has the rest, and [the manual](MANUAL.md) has the rules.

@@ -201,3 +201,17 @@ The code does not hold the manual's own address. It holds a shorter one that lea
 **Checked.** A program compared every dot of the page and every square of the code with what they should be. A code reader read the address off the picture of the screen.
 
 **Said, after trying it.** "Both work, how to play and QR code to manual."
+
+## 2026-12-31, continued: the mountain
+
+**Said.** "Can we add mountain?" And a report at the end of a run: a simple one in the game, and a QR code to a fuller one on the web, the way the Keepers games have it.
+
+**Came back.** The mountain, as test 13. A skier comes at you, a snowman stands on the track, and there is a log to jump. By day it is rock and snow. By night the northern lights are out and the snow is green with them. White snow was no good, because the rails are nearly white too.
+
+A place used to take three of the cartridge's sixteen parts, and four places had filled it. Now a place takes two. The pictures did not change; they were packed closer together. The report gets the part that is left over.
+
+**Mistakes.** The runner's first coat was orange, and on so small a figure it looked like bare skin. It is red now.
+
+Two lists in the program still had four entries for five places. So space lost its skyline and the skier hummed like a flying saucer. All the tests passed. A look at the new poster showed the empty sky. Now a test checks the skyline and the sound of every place, and the build stops if the list of sounds is too short.
+
+**Next.** The report.

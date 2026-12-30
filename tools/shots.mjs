@@ -41,13 +41,15 @@ scene('safari', { place: 1, bend: 10, lane: 0, fly: 70, things: [[AIR, 0, 26], [
 scene('safari-night', { place: 1, night: 1, bend: 14, lane: 1, things: [[LOW, 1, 40], [STILL, 0, 66], [COIN, 2, 104]] });
 scene('water', { place: 2, bend: 7, lane: 2, things: [[FAST, 1, 42], [LOW, 0, 80], [COIN, 2, 116]] });
 scene('water-night', { place: 2, night: 1, bend: 12, lane: 0, jump: 13, things: [[LOW, 0, 22], [STILL, 1, 50], [COIN, 2, 88]] });
-scene('space', { place: 3, bend: 10, lane: 1, things: [[FAST, 0, 42], [STILL, 2, 78], [COIN, 1, 116]] });
-scene('space-night', { place: 3, night: 1, bend: 5, lane: 2, things: [[BOLT, 1, 42], [LOW, 1, 80], [COIN, 2, 118]] });
+scene('space', { place: 4, bend: 10, lane: 1, things: [[FAST, 0, 42], [STILL, 2, 78], [COIN, 1, 116]] });
+scene('mountain', { place: 3, bend: 13, lane: 1, things: [[FAST, 0, 40], [STILL, 2, 78], [COIN, 1, 116]] });
+scene('mountain-night', { place: 3, night: 1, bend: 6, lane: 2, things: [[STILL, 1, 40], [LOW, 0, 78], [COIN, 2, 110]] });
+scene('space-night', { place: 4, night: 1, bend: 5, lane: 2, things: [[BOLT, 1, 42], [LOW, 1, 80], [COIN, 2, 118]] });
 scene('bolt', { place: 1, lane: 2, bend: 10, things: [[BOLT, 0, 42], [LOW, 0, 80]] });
 scene('double', { place: 0, lane: 1, bolt: 145, bend: 12, coins: 0x38, things: [[COIN, 1, 36], [COIN, 1, 70], [COIN, 1, 106]] });
 scene('ramp-air', { place: 0, lane: 1, bend: 10, things: [[RAMP, 1, 34], [AIR, 1, 70], [AIR, 1, 106]] });
 scene('ramp-track', { place: 0, lane: 1, bend: 10, things: [[RAMP, 1, 34], [COIN, 1, 70], [COIN, 1, 106]] });
-scene('zigzag', { place: 3, lane: 0, bend: 10, things: [[COIN, 0, 32], [COIN, 1, 60], [COIN, 0, 94], [COIN, 1, 130]] });
+scene('zigzag', { place: 4, lane: 0, bend: 10, things: [[COIN, 0, 32], [COIN, 1, 60], [COIN, 0, 94], [COIN, 1, 130]] });
 scene('contrast', { place: 2, lane: 2, bend: 10, plain: 1, things: [[LOW, 1, 40], [STILL, 0, 66], [COIN, 2, 104]] });
 c.poke('frame', 0); scene('warning', { place: 0, lane: 1, bend: 10, things: [] });
 c.poke('pending', 1); c.poke('runLane', 1); c.poke('gap', 250); for (let i = 0; i < 20 && c.peek('warn') !== 0x42; i++) go(1); go(1); c.save(out + 'warning.png');

@@ -125,7 +125,7 @@ def box_front():
 
 BLURB = ('You are running along a railway, and you cannot stop. There are three tracks. Something is coming on one of them, '
          'there is a coin on another, and the next bend hides the rest. Change tracks, jump, or trust the ramp?')
-POINTS = ['Four places by day and by night, and faster every lap',
+POINTS = ['Five places by day and by night, and faster every lap',
           'A red rail means a train, before you can see it',
           'Ramps: look for the shadows before you leap',
           'The lightning bolt: double coins, if you can handle the speed',

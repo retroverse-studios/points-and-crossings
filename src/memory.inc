@@ -15,6 +15,14 @@ L_DELAY = 16
 L_FINE  = 20                ; the nudge, and 2 if missile 0's rail shows behind it
 L_TOP   = 24
 L_PAGE2 = 28
+DRAWW   = SCW + 97          ; 2: where the code that draws the track is
+DRAWR   = SCR + 97
+STAGEW  = SCW + 99          ; places since the last lap began
+STAGER  = SCR + 99
+LAPW    = SCW + 100         ; laps done
+LAPR    = SCR + 100
+SEENW   = SCW + 101         ; the level when that was last counted
+SEENR   = SCR + 101
 
 ; What can be on the track
 COIN    = 1
@@ -37,8 +45,8 @@ HOLD    = 120               ; frames to hold the button to get back to the title
 S_OVER   = 4
 S_NAME   = 5
 S_DOUBLE = S_NAME+PLACES
-S_LAP    = S_DOUBLE+1       ; LAP 2 to LAP 9
-S_PLAY   = S_LAP+8          ; and the menu: PLAY, the places,
+S_LAP    = S_DOUBLE+1       ; LAP 2 to LAP 7
+S_PLAY   = S_LAP+6          ; and the menu: PLAY, the places,
 S_PLACE  = S_PLAY+1
 S_DAY    = S_PLACE+PLACES   ; DAY, NIGHT,
 S_SOUND  = S_DAY+2          ; SOUND, NO SOUND,
@@ -110,7 +118,7 @@ distLo   ds 1
 distHi   ds 1
 distSub  ds 1
 night    ds 1               ; 0 or 1
-place    ds 1               ; 0 city, 1 safari, 2 water, 3 space
+place    ds 1               ; 0 city, 1 safari, 2 water, 3 mountain, 4 space
 chosen   ds 1               ; the look a run starts with
 look     ds 1               ; the colours of the ground: place x 2 + night
 lookOld  ds 1               ; and what they were

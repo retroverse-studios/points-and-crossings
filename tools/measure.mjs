@@ -1,6 +1,6 @@
 // The numbers in the guide, measured on the cartridge. Needs `make` first.
 //   node tools/measure.mjs times          warnings, jumps and how long a place lasts
-//   node tools/measure.mjs things 1       what comes along in a lap and a half; the number rolls the dice
+//   node tools/measure.mjs things 1       what comes along in nearly a lap and a half; the number rolls the dice
 import { start, readSymbols } from '../tests/console.mjs';
 
 const root = decodeURI(new URL('..', import.meta.url).pathname);
@@ -48,7 +48,7 @@ if (what === 'things') {
   let last = -1, frames = 0, before = [0, 0, 0, 0], worth = 0;
   const add = (k) => (n[k] = (n[k] ?? 0) + 1);
   // Runs on the track where nothing is, so that it neither crashes nor picks anything up.
-  while (c.peek('level') < 6 && frames < 40000) {
+  while (c.peek('level') < 7 && frames < 40000) {
     const first = c.peek('kind') ? c.peek('where') : 0, second = c.peek('kind', 1) ? c.peek('where', 1) : first;
     on(c, [0, 1, 2].find((l) => l !== first && l !== second));
     c.go(1); frames++;

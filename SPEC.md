@@ -108,9 +108,10 @@ A place changes the pictures, the runner's clothes, the ground, the sky, the sky
 | City | Train | Person | Barrier |
 | Safari | Elephant | Zebra | Log |
 | Water | Speedboat | Octopus | Shark |
+| Mountain | Skier | Snowman | Log |
 | Space | Flying saucer | Alien | Barrier |
 
-On the water the runner is on skis, and the sailing boats are on the horizon.
+On the water the runner is on skis, and the sailing boats are on the horizon. On the mountain it is rock and snow by day. At night the northern lights are out, and the snow is green with them. Snow that is all white would hide the rails.
 
 A run changes from day to night at 50 and goes on to the next place at 100. Nothing new appears for the last few steps before that, so a train never turns into an elephant on its way.
 
@@ -147,10 +148,10 @@ Every pattern can be collected in full at top speed, and it is meant to be hard.
 | 2 | 1.56 | 2.34 |
 | 3 | 1.88 | 2.65 |
 | 4 | 2.19 | 2.96 |
-| 5, where LAP 2 begins | 2.50 | 3.00 |
-| 6 and after | 2.63 | 3.00 |
+| 5 | 2.50 | 3.00 |
+| 6 and after, where LAP 2 begins | 2.63 | 3.00 |
 
-So each place begins with a breath and ends faster than the one before, and 3 is the limit, or 3.5 with the bolt. Test 10 had limits of 3.25 and 4, and with more rolls of the dice about one train in 45 got through to a program with reactions of 0.4 seconds. The strip says the name of each new place, and LAP 2 to LAP 9 at every fourth.
+So each place begins with a breath and ends faster than the one before, and 3 is the limit, or 3.5 with the bolt. Test 10 had limits of 3.25 and 4, and with more rolls of the dice about one train in 45 got through to a program with reactions of 0.4 seconds. The strip says the name of each new place, and LAP 2 to LAP 7 at every fifth.
 
 **Distance** has three figures. After 999 it starts from nothing again, and at the end of the run all four figures take turns with the coins.
 
@@ -166,9 +167,7 @@ Test 10 had a separate title page with three rails that crossed. Michael took it
 
 **The strip** under the track is the menu on the title page. It shows the stars during a run, and GAME OVER at the end, by turns with the lap. Its 12 lines came out of the sky.
 
-**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The rules and the sounds share a bank, with room for music. The last bank has the words, HOW TO PLAY and its code, and is full.
-
-**Not yet:** mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
+**Room.** Each place takes two banks of 4K, one with the code for the left and the middle rail in red, and one for the right. The pictures and the bends fill every gap in them. Until test 12 it was three banks a place, and four places filled the cartridge. Now five places take ten banks, the game, the sky and the ground take three, and one is free. The rules and the sounds share a bank, with room for music. The last bank has the words, HOW TO PLAY and its code, and is full.
 
 ## 8. After the test
 

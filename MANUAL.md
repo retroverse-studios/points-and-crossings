@@ -13,7 +13,7 @@ One line of the menu shows under the track.
 | Line | What it does |
 | --- | --- |
 | PLAY | The button starts a run. It does that from the four lines below it too |
-| CITY, SAFARI, WATER, SPACE | Where the run starts |
+| CITY, SAFARI, WATER, MOUNTAIN, SPACE | Where the run starts |
 | DAY, NIGHT | When it starts |
 | SOUND, NO SOUND | |
 | COLOUR, CONTRAST | CONTRAST turns the ground and sky dark, so that everything else stands out |
@@ -48,6 +48,7 @@ In Stella the arrow keys are the stick and Space is the button. F2 is RESET and 
 | **City** | Train | Person | Barrier |
 | **Safari** | Elephant | Zebra | Log |
 | **Water** | Speedboat | Octopus | Shark |
+| **Mountain** | Skier | Snowman | Log |
 | **Space** | Flying saucer | Alien | Barrier |
 
 **A rail that flashes dark red and white has something fast on it.** It starts before you can see what is coming. Get off that track, or stay off it.
@@ -88,9 +89,9 @@ A coin can throw a false glint: a scrap of yellow on another rail, level with th
 
 - At **50** night falls, or day breaks if you started at night.
 - At **100** you come to the next place. The strip says where you are.
-- After four places you are back where you started, and the strip says LAP 2, then LAP 3 and so on.
+- After five places you are back where you started, and the strip says LAP 2, then LAP 3 and so on.
 
-Each place starts a little slower than the last one ended, so you can catch your breath, and faster than the last one started. In the second lap it gets as fast as it will go.
+Each place starts a little slower than the last one ended, so you can catch your breath, and faster than the last one started. By the end of the first lap it goes as fast as it ever will.
 
 ## Colours
 
@@ -100,7 +101,7 @@ If you find some colours hard to tell apart, or your screen is dim, choose CONTR
 
 ## The cartridge
 
-A 64K cartridge with 128 bytes of extra memory, the kind Stella calls EFSC. There is no processor in it. It is made for NTSC consoles, the kind sold in North America. This manual goes with test cartridge 12.
+A 64K cartridge with 128 bytes of extra memory, the kind Stella calls EFSC. There is no processor in it. It is made for NTSC consoles, the kind sold in North America. This manual goes with test cartridge 13.
 
 [The guide](GUIDE.md) has hints and tips, and the numbers behind the game.
 

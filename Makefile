@@ -19,15 +19,26 @@ $(GEN)/bank0.inc: tools/tables.py tools/how.py tools/qr.py
 INCLUDES := -Isrc -I$(GEN) -I$(DASM_INC)
 SHARED   := src/memory.inc src/switches.inc $(GEN)/bank0.inc
 
-TRACKS   := $(foreach p,0 1 2 3,$(foreach r,1 2 3,build/track$(p)$(r).bin))
+TRACKS   := $(foreach p,0 1 2 3 4,$(foreach h,0 1,build/track$(p)$(h).bin))
 
-# The track: a place, and one of the three ways of drawing.
-build/track%.bin: src/track.asm src/track.inc src/macros.inc $(SHARED)
-	@n=$*; set -x; dasm src/track.asm -DPLACE=$${n%?} -DRAILS=$${n#?} $(INCLUDES) -f3 -v0 -o$@ -lbuild/track$*.lst -sbuild/track$*.sym
+# The track: a place, and which of its two banks. Its drawing code comes in three ways.
+$(GEN)/track%.inc: src/track.inc $(GEN)/bank0.inc
+	sed 's/@/$*/g' $< > $@
+
+build/track%.bin: src/track.asm src/macros.inc $(GEN)/track1.inc $(GEN)/track2.inc $(GEN)/track3.inc $(SHARED)
+	@n=$*; set -x; dasm src/track.asm -DPLACE=$${n%?} -DHALF=$${n#?} $(INCLUDES) -f3 -v0 -o$@ -lbuild/track$*.lst -sbuild/track$*.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
 build/sky.bin: src/sky.asm src/top.inc src/macros.inc $(SHARED)
 	dasm src/sky.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/sky.lst -sbuild/sky.sym
+	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
+
+build/ground.bin: src/ground.asm $(SHARED)
+	dasm src/ground.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/ground.lst -sbuild/ground.sym
+	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
+
+build/spare.bin: src/spare.asm $(SHARED)
+	dasm src/spare.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/spare.lst -sbuild/spare.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
 build/rules.bin: src/rules.asm src/rules.inc src/shared.inc src/settings.inc $(SHARED)
@@ -42,15 +53,16 @@ build/game.bin: src/main.asm src/game.inc src/shared.inc $(SHARED)
 	dasm src/main.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/points.lst -sbuild/points.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-$(ROM): build/game.bin build/sky.bin $(TRACKS) build/rules.bin build/words.bin
-	cat build/game.bin build/sky.bin $(TRACKS) build/rules.bin build/words.bin > $@
+BANKS := build/game.bin build/sky.bin $(TRACKS) build/ground.bin build/spare.bin build/rules.bin build/words.bin
+$(ROM): $(BANKS)
+	cat $(BANKS) > $@
 
 run: $(ROM)
 	@echo "Space or F2 starts (Fn+F2 on a Mac laptop). Left and right change track. Up or space jumps."
 	stella -bs EFSC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet time-1 time-2 time-3 title how demo-1 demo-2 demo-3 demo-4 laps contrast stars bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 colours-0 colours-1 colours-2 colours-3 places-0 places-1 places-2 places-3 slow-1 slow-2 slow-3 slow-4 slow-5 slow-6 player-1 player-2 player-3 player-4 player-5 player-6 chance-1 chance-2 chance-3 chance-4
+PARTS := meet time-1 time-2 time-3 title how demo-1 demo-2 demo-3 demo-4 demo-5 laps contrast stars bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 things-4 colours-0 colours-1 colours-2 colours-3 colours-4 places-0 places-1 places-2 places-3 places-4 slow-1 slow-2 slow-3 slow-4 slow-5 slow-6 player-1 player-2 player-3 player-4 player-5 player-6 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)
