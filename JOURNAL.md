@@ -200,4 +200,4 @@ The code does not hold the manual's own address. It holds a shorter one that lea
 
 **Checked.** A program compared every dot of the page and every square of the code with what they should be. A code reader read the address off the picture of the screen.
 
-**Open.** Whether a phone reads the code from a television.
+**Said, after trying it.** "Both work, how to play and QR code to manual."
