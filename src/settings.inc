@@ -28,10 +28,19 @@ Switches SUBROUTINE
 .same
     rts
 
-; The start screen, in the place last chosen, with the track clear.
+; The title page, in the place last chosen.
 StartScreen SUBROUTINE
     lda #0
     sta state
+    sta stars
+    lda #$40
+    sta speedLo
+    lda #1
+    sta speed
+    sta lane
+; The place last chosen, with the track clear.
+StartPlace
+    lda #0
     sta pending
     sta runLeft
     sta jump
@@ -43,10 +52,5 @@ StartScreen SUBROUTINE
     sta kind+3
     lda #30
     sta gap
-    lda #$40
-    sta speedLo
-    lda #1
-    sta speed
-    sta lane
     lda chosen
     jmp Show

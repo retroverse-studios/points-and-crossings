@@ -24,8 +24,11 @@ Rules SUBROUTINE
 .appeared
     jsr PickRail
     jsr Sounds
+    lda state               ; the title page keeps quiet
+    beq .hush
     bit options
     bvc .heard
+.hush
     lda #0
     sta AUDV0
     sta AUDV1
@@ -72,17 +75,41 @@ ChooseStrip SUBROUTINE
     lda #S_OVER
     bne .strip
 .start
-    ; What the stick does here: left and right, then up and down.
-    lda frame
-    bmi .time
+    ; The line of the menu.
+    ldx wait
+    beq .play
+    dex
+    beq .place
+    dex
+    beq .time
+    lda options             ; bit 6 for the sound, bit 7 for the contrast
+    dex
+    beq .sound
+    asl
+    lda #S_COLOUR
+    adc #0
+    bne .menu
+.sound
+    asl
+    asl
+    lda #S_SOUND
+    adc #0
+    bne .menu
+.play
+    lda #S_PLAY
+    bne .menu
+.place
     lda place
     clc
-    adc #S_STICK
-    bne .strip
+    adc #S_PLACE
+    bne .menu
 .time
     lda night
     clc
     adc #S_DAY
+.menu
+    sta strip
+    rts
 .strip
     ldx bolt                ; say so when it starts
     cpx #BOLTTIME-40
@@ -140,21 +167,17 @@ Control SUBROUTINE
     sta held
     jmp Begin
 .noReset
-    lsr
-    bcs .noSelect
-.title
-    lda #3
-    sta state
-    lda #0
-    sta held                ; nothing counts as pressed until it is let go
-    sta wait
-    sta bolt
-    rts
-.noSelect
     ; What is pressed now, and was not last frame? Bits as in SWCHA (0 is
-    ; pressed), with the button put in bit 0.
+    ; pressed), with the button put in bit 0 and SELECT in bit 1.
+    lsr
+    lda #$0F
+    bcs .noSelect
+    lda #$0D
+.noSelect
+    sta tmp
     lda SWCHA
-    ora #$0F
+    and #$F0
+    ora tmp
     bit INPT4
     bmi .noButton
     and #$FE
@@ -164,10 +187,14 @@ Control SUBROUTINE
     and held                ; pressed now, not pressed then
     stx held
     sta tmp
-    lda state
-    beq .waiting
-    cmp #2
-    beq .crashed
+    ldy state
+    bne .started
+    jmp .waiting
+.started
+    and #2
+    bne .title
+    dey
+    bne .crashed
     ; Running. If the button that started the run is still down, two seconds of
     ; it go back to the title.
     lda wait
@@ -209,7 +236,7 @@ Control SUBROUTINE
     rts
 .crashed
     lda wait
-    beq .waiting
+    beq .over
     dec wait
     bne .still
     lda again
@@ -230,55 +257,78 @@ Control SUBROUTINE
     sta state
 .still
     rts
-.waiting
-    ; The start screen: left and right for the place, up and down for day or
-    ; night, and the button to go.
+.over
+    ; The button for another run, anything else for the title.
     lda tmp
+    beq .still
     lsr
-    bcc .noFire
+    bcs .begin
+.title
+    lda #0
+    sta wait
+    sta bolt
+    jmp StartScreen
+.begin
     jsr Begin
     inc wait                ; see how long it is held
     rts
-.noFire
-    ldx chosen
-    ldy #0                  ; show the name
-    asl tmp
-    bcc .notNext
+.waiting
+    ; The menu. Up and down go through it, left and right change the setting, and
+    ; the button starts a run from any line.
+    lsr tmp
+    bcs .begin
+    ldx wait
+    lda tmp                 ; everything is one bit further down now
+    and #$11                ; down, or SELECT
+    beq .notDown
     inx
-    inx
-    cpx #PLACES*2
-    bcc .pick
+    cpx #MENU
+    bcc .moved
     ldx #0
-    lda chosen
-    lsr
-    bcc .pick
-    inx
-    bne .pick
-.notNext
-    asl tmp
-    bcc .notBack
-    dex
-    dex
-    bpl .pick
-    txa
-    clc
-    adc #PLACES*2
-    tax
-    bpl .pick
-.notBack
+.moved
+    stx wait
+    rts
+.notDown
     lda tmp
-    and #$C0                ; what were up and down
+    and #$08
+    beq .notUp
+    dex
+    bpl .moved
+    ldx #MENU-1
+    bne .moved
+.notUp
+    lda tmp
+    and #$60
     beq .no
-    txa
-    eor #1
-    tax
-    ldy #$80                ; show DAY or NIGHT
-.pick
-    stx chosen
-    sty frame
-    jmp StartScreen
+    dex
+    bmi .choose             ; on PLAY it goes to the places, and changes them
+    beq .where
+    dex
+    beq .when
+    lda Setting-1,x
+    eor options
+    sta options
 .no
     rts
+.when
+    lda chosen
+    eor #1
+    sta chosen
+    jmp Show
+.choose
+    inc wait
+.where
+    asl tmp
+    asl tmp                 ; right?
+    lda chosen
+    bcs .next
+    adc #PLACES*2-3         ; back two is on six
+.next
+    adc #1                  ; and the carry is set only for right: two on
+    and #PLACES*2-1
+    sta chosen
+    jmp StartPlace
+Setting .byte $40,$80
 
 ; A = sound, X = how long
 Sound SUBROUTINE
@@ -290,8 +340,8 @@ Sound SUBROUTINE
 ; it to matter yet.
 Meet SUBROUTINE
     lda state
-    cmp #1
-    bne .none
+    cmp #2
+    bcs .none
     ldx #0
     lda kind,x
     beq .none
@@ -334,6 +384,8 @@ Meet SUBROUTINE
     cpy #4                  ; high enough to clear a barrier?
     bcs .none
 .crash
+    lda state               ; nobody gets hurt on the title page
+    beq .none
     lda #2
     sta state
     lda stars
@@ -469,12 +521,6 @@ Appear SUBROUTINE
     and #3
     tay
     lda Lanes,y
-    ldy state
-    bne .lane
-    cmp lane                ; nobody gets hurt on the start screen
-    bne .lane
-    eor #1                  ; the middle track becomes the left one
-.lane
     sta runLane
     lda rnd2
     and #15
@@ -492,8 +538,6 @@ Appear SUBROUTINE
     ; Never on your own track, and with a barrier behind it. Only one at a time.
     lda bolt
     bne .coinsThen
-    lda state
-    beq .coinsThen
     lda lane
     eor #2                  ; the far side
     cmp #3
@@ -555,10 +599,6 @@ Appear SUBROUTINE
     and #7
     tay
     lda Patterns,y
-    ldy state               ; straight ones only on the start screen, where
-    bne .pattern            ; the runner cannot pick them up
-    tya
-.pattern
     sta runMask
     asl
     bpl .coins

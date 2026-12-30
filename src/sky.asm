@@ -126,5 +126,6 @@ PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3, >Paint4, >Paint5, >Paint6, >Pa
 
     include "ground.inc"
     include "skies.inc"
+    include "title_tables.inc"
     ECHO "Sky and ground bank free:", [STUBS - *]d
     include "switches.inc"

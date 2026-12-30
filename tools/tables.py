@@ -7,7 +7,6 @@ the program only looks it up. The tests import this file as their model.
     python3 tools/tables.py build/gen
 """
 import json
-import math
 import sys
 from pathlib import Path
 
@@ -408,7 +407,7 @@ LETTERS = {
     'G': '.XXX X... X... X.XX X..X X..X .XXX', 'I': 'XXX .X. .X. .X. .X. .X. XXX',
     'M': 'X...X XX.XX X.X.X X.X.X X...X X...X X...X', 'O': '.XX. X..X X..X X..X X..X X..X .XX.',
     'P': 'XXX. X..X X..X XXX. X... X... X...', 'R': 'XXX. X..X X..X XXX. XX.. X.X. X..X',
-    'S': '.XXX X... X... .XX. ...X ...X XXX.', 'T': 'XXXXX ..X.. ..X.. ..X.. ..X.. ..X.. ..X..',
+    'S': '.XXX X... X... .XX. ...X ...X XXX.', 'T': 'XXX .X. .X. .X. .X. .X. .X.',
     'V': 'X...X X...X X...X X...X .X.X. .X.X. ..X..', 'W': 'X...X X...X X...X X.X.X X.X.X XX.XX X...X',
     'H': 'X..X X..X X..X XXXX X..X X..X X..X', 'N': 'X...X XX..X X.X.X X..XX X...X X...X X...X',
     '2': '.XX. X..X ...X ..X. .X.. X... XXXX', '3': 'XXX. ...X ...X .XX. ...X ...X XXX.',
@@ -416,7 +415,7 @@ LETTERS = {
     '6': '.XX. X... X... XXX. X..X X..X .XX.', '7': 'XXXX ...X ...X ..X. ..X. .X.. .X..',
     '8': '.XX. X..X X..X .XX. X..X X..X .XX.', '9': '.XX. X..X X..X .XXX ...X ...X .XX.',
     # The stick: left, right, and up or down.
-    '<': '...X ..XX .XXX XXXX .XXX ..XX ...X', '>': 'X... XX.. XXX. XXXX XXX. XX.. X...',
+    '<': '... ..X .XX XXX .XX ..X ...', '>': '... X.. XX. XXX XX. X.. ...',
     '|': '..X.. .XXX. XXXXX ..... XXXXX .XXX. ..X..',
     'Y': 'X...X X...X .X.X. ..X.. ..X.. ..X.. ..X..', ' ': '.. .. .. .. .. .. ..',
 }
@@ -435,15 +434,16 @@ def stars(n):
     return [('.' * left + t).ljust(48, '.') for t in row]
 
 
-MENU = ['PLAY', 'SOUND ON', 'SOUND OFF', 'COLOUR', 'CONTRAST']
+MENU = ['DAY', 'NIGHT', 'SOUND', 'NO SOUND', 'COLOUR', 'CONTRAST']
 
 
 def strips():
     """Each one's rows and its colour, in the order the game numbers them."""
     names = [p['name'].upper() for p in PLACES]
-    said = (['GAME OVER'] + names + ['DOUBLE'] + [f'< {n} >' for n in names] + ['| DAY |', '| NIGHT |']
-            + [f'LAP {n}' for n in range(2, 10)] + MENU)
-    return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said]
+    said = ['GAME OVER'] + names + ['DOUBLE'] + [f'LAP {n}' for n in range(2, 10)]
+    # The menu is yellow: something to do. Up and down go on, left and right change.
+    menu = ['| PLAY |'] + [f'< {n} >' if n != 'NO SOUND' and n != 'CONTRAST' else f'<{n}>' for n in names + MENU]
+    return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said] + [(words(t), 0x1E) for t in menu]
 
 
 # --- the places -------------------------------------------------------------
@@ -535,69 +535,35 @@ def playfield(s):
 
 
 # --- the title page ----------------------------------------------------------
-# Its name in blocks, then three rails that cross, with the runner and a train.
+# Its name in blocks. Under it is the game itself, playing on its own.
 BLOCKS = {
     'P': 'XXX X.X XXX X.. X..', 'O': 'XXX X.X X.X X.X XXX', 'I': 'X X X X X', 'N': 'XXX X.X X.X X.X X.X',
     'T': 'XXX .X. .X. .X. .X.', 'S': 'XXX X.. XXX ..X XXX', 'C': 'XXX X.. X.. X.. XXX', 'R': 'XXX X.X XX. X.X X.X',
     'G': 'XXX X.. X.X X.X XXX', '&': '.XX.. .XX.. XX..X X..X. XXX.X', ' ': '. . . . .',
 }
 TITLE = ['POINTS &', 'CROSSINGS']
-TITLE_ROW = 4              # lines to a row of blocks
-TITLE_TRAIN = BIG[2]
-TRAIN_FOOT = 19            # the line it stands on
-VIEW = 76                  # lines of track
-VIEW_TOP = 16              # dots from one rail to the next at the top
-VIEW_OUT = 38              # and at the bottom
+TITLE_GAP = 5              # the row of blocks with nothing in it
 
 
 def title(table):
-    rows = []
-    for text in TITLE:
+    """The name, in 40 lines, where a run has its score and its sky."""
+    rows, lines = [], []
+    for k, text in enumerate(TITLE):
+        if k:
+            lines += [len(rows)] * 2
+            rows.append('.' * 40)
         for r in range(5):
-            t = '.'.join(BLOCKS[ch].split()[r] for ch in text)
-            rows.append(t.center(40, '.'))
-        rows.append('.' * 40)
-    named = len(rows) - 1                   # rows of the name; then the town
-    rows += ['.' * 40] + ['..' + t[2:] for t in PLACES[0]['skyline']]
-    n = len(rows)
-    fields = [playfield(t) for t in rows][::-1]
+            lines += [len(rows)] * (4 - r % 2)
+            rows.append('.'.join(BLOCKS[ch].split()[r] for ch in text).center(40, '.'))
+    lines += [TITLE_GAP] * 2
+    fields = [playfield(t) for t in rows]
     g = '    ALIGN 256\n' + ''.join(table(f'Name{k}', [f[k] for f in fields]) for k in range(6))
-    lines = [r for r in range(n) for _ in range(TITLE_ROW)]             # line 0 is the last
-    g += table('NameRow', lines)
+    g += table('NameRow', lines[::-1])                                  # the last line first
     # White at the top, through gold, to red.
-    ramp_ = [0x0E, 0x1E, 0x1E, 0x1C, 0x1A, 0x2A, 0x28, 0x38, 0x36, 0x46, 0x44]
-    g += table('NameInk', [ramp_[(n - 1 - r) * len(ramp_) // named] if n - 1 - r < named else 0x84 for r in lines])
-    # The rails, from the top line down.
-    # They swap sides about a third of the way down.
-    def side(y):
-        t = y / (VIEW - 1)
-        return VIEW_TOP - (VIEW_TOP + VIEW_OUT) * (0.45 * t + 0.55 * t * t * (3 - 2 * t))
-    out_ = [round(side(y)) for y in range(VIEW)]
-    step = [out_[min(y + 1, VIEW - 1)] - out_[y] for y in range(VIEW)]
-    g += '    ALIGN 256\n' + table('ViewLeft', [nudge(-s) for s in step][::-1]) + table('ViewRight', [nudge(s) for s in step][::-1])
-    far = [round(1500 / (y + 5)) % 32 for y in range(VIEW)]
-    g += table('ViewFar', far[::-1])
-    def put(pic, foot):
-        """A picture from the top row down, two lines to a row, standing on a line."""
-        shape, ink = [0] * VIEW, [RAIL] * VIEW
-        for i, (t, colour) in enumerate(pic[::-1]):
-            for k in (0, 1):
-                y = foot - i * 2 - k
-                shape[y], ink[y] = bits(t), colour
-        return shape[::-1], ink[::-1]
-    clothes = PLACES[0]['clothes']
-    g += '    ALIGN 256\n'
-    for k, f in enumerate((RUN1, RUN2)):
-        shape, ink = put(list(zip(f.split(), clothes)), VIEW - 4)
-        g += table(f'ViewRun{k}', shape)
-    g += table('ViewClothes', ink)
-    c, scale, high = TITLE_TRAIN
-    shape, ink = put(train(c, high), TRAIN_FOOT)
-    g += '    ALIGN 256\n' + table('ViewTrain', shape) + table('ViewPaint', ink)
-    g += f'NAMELINES = {len(lines)}\nVIEWLINES = {VIEW}\nVIEWTOP = {VIEW_TOP}\nTRAINSIZE = {SCALE[scale] & 7 | 0x10}\n'
-    # Both stand on the rail to the right, one before the crossing and one after.
-    g += f'RUNX = {-out_[VIEW - 8] - 5}\nTRAINX = {out_[TRAIN_FOOT - 4] + 3 - c * scale // 2}\n'
-    return g
+    fade = [0x0E, 0x1E, 0x1E, 0x1C, 0x1A, 0x1A, 0x2A, 0x28, 0x38, 0x36, 0x46, 0x44]
+    n = len(lines)
+    g += table('NameInk', [fade[y * len(fade) // n] for y in range(n)][::-1])
+    return g + f'NAMELINES = {n}\n'
 
 
 def main(out):

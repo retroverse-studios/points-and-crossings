@@ -32,7 +32,7 @@ build/rules.bin: src/rules.asm src/rules.inc src/shared.inc src/settings.inc $(S
 	dasm src/rules.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/rules.lst -sbuild/rules.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-build/words.bin: src/words.asm src/words.inc src/title.inc src/shared.inc src/settings.inc src/macros.inc $(SHARED)
+build/words.bin: src/words.asm src/words.inc src/macros.inc $(SHARED)
 	dasm src/words.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/words.lst -sbuild/words.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
@@ -48,7 +48,7 @@ run: $(ROM)
 	stella -bs EFSC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet time-1 time-2 time-3 title laps contrast stars bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 colours-0 colours-1 colours-2 colours-3 places-0 places-1 places-2 places-3 menu slow-1 slow-2 slow-3 slow-4 player-1 player-2 player-3 player-4 player-5 player-6 chance-1 chance-2 chance-3 chance-4
+PARTS := meet time-1 time-2 time-3 title demo-1 demo-2 demo-3 demo-4 laps contrast stars bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 colours-0 colours-1 colours-2 colours-3 places-0 places-1 places-2 places-3 slow-1 slow-2 slow-3 slow-4 slow-5 slow-6 player-1 player-2 player-3 player-4 player-5 player-6 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)

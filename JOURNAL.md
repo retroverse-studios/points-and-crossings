@@ -157,3 +157,17 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Mistakes.** The first contrast setting had grey stripes, and grey legs vanished into them. The stripes are dark blue now. Measuring it also showed that the log on the safari was nearly invisible at night in full colour, and the shark weak on the water, so both have a light edge now. Going from the game to the title page made one frame a line too long. And one frame in 5,000 of the longest game ran out of time and would have made the picture jump: the new rules had used up what was spare. Two empty lines at the top of the screen are now time to think, and a test watches the margin.
 
 **Open.** The name goes on the title page, the web address and the QR code, and Michael has not said yet whether he likes it.
+
+## 2026-12-30, session 1 continued: the title page is the game
+
+**Said.** Keep the name: you cross the tracks and get points. The title page looks good, but the three rails cross and that never happens in the game. Could the title and the start screen be one, "kind of like a demo version", with the place in the menu? Or a page like Title Cart's, with sprites walking across?
+
+**The model's view.** Join them. The name fits where the score and the sky are, so nothing has to be cut off, and the menu is the strip at the bottom, one line at a time.
+
+**Decided.** That, with the runner playing alone.
+
+**Came back.** Test 11.
+
+**Mistakes.** The model had said that a program with ordinary reactions dodged every train at top speed, even with the bolt. That was true of the dice it had rolled. With more dice about one in 45 got through, so the top speed came down from 3.25 to 3, and 3.5 with the bolt. The demo's thinking first used memory that the score needed, and made a frame too long whenever a run started. Things at the very bottom of the track had always left a few dots over the words there; they are gone.
+
+**Said, while it was being built.** Time for a landing page, a manual, box art, a cartridge label, posters of the four places and of the things in them, and a strategy guide; then a card on the 2600 site and a cartridge in Switchbox.

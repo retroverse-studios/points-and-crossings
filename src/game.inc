@@ -35,16 +35,11 @@ Reset SUBROUTINE
     sta speedLo
     lda #$FF
     sta held
-    lda #3                  ; the title page first
-    sta state
     lda #8
     sta options
     lda #0
     sta CTRLPF
     sta SWACNT
-    lda #2
-    sta TIM64T
-    jmp ToTitle
 
 ; ---------------------------------------------------------------- one frame
 Frame SUBROUTINE
@@ -82,12 +77,6 @@ AfterPicture SUBROUTINE
     jsr Travel
     jmp ToGround
 AfterGround
-    lda state
-    cmp #3
-    bne .owait
-ToTitle
-    ldx #15                 ; the title page waits, and makes its own frames
-    jmp ToTrack
 .owait
     lda INTIM
     bne .owait
@@ -157,6 +146,12 @@ Travel SUBROUTINE
     bcc .same
     inx
 .same
+    cpx #>BOLTSPEED
+    bcc .allowed
+    cmp #<BOLTSPEED
+    bcc .allowed
+    lda #<BOLTSPEED
+.allowed
     sta tmp
     lda frame
     lsr
@@ -369,11 +364,128 @@ Travel SUBROUTINE
     lda #0
     sta kind+3
 .first
+    lda state
+    beq Demo
     rts
+
+; The title page plays itself. On every fourth frame: what is coming on each
+; track? Get off the track of anything that has to be gone round, jump what can be
+; jumped, and otherwise go after the coins, the ramps and the bolt.
+; It borrows what is worked out afresh before every picture.
+danger  = runPtr            ; how far off, for each track; 255 for nothing
+what    = runPtr+3
+wish    = runPtr+6          ; the track with something good on it
+prize   = runPtr+7
+prizeAt = picPtr
+Demo SUBROUTINE
+    lda frame
+    and #3
+    bne .done
+    lda fly                 ; nothing matters from up there
+    cmp #48
+    bcs .done
+    lda #$FF
+    sta danger
+    sta danger+1
+    sta danger+2
+    sta wish
+    ldx #3                  ; the nearest last
+.look
+    lda far,x
+    cmp #11
+    bcc .next
+    ldy where,x
+    lda kind,x
+    beq .next
+    cmp #FENCE
+    bcc .good
+    cmp #SLOW+1
+    bcs .good
+    sta what,y
+    lda far,x
+    sta danger,y
+    bcc .next
+.good
+    sta prize
+    lda far,x
+    cmp #24
+    bcc .next
+    sta prizeAt
+    sty wish
+.next
+    dex
+    bpl .look
+    lda pending
+    beq .decide
+    ldy runLane
+    lda #60
+    cmp danger,y
+    bcs .decide
+    sta danger,y
+    lda #TRAIN
+    sta what,y
+.decide
+    ldx lane
+    lda danger,x
+    cmp #75
+    bcs .free
+    ldy what,x
+    cpy #FENCE
+    beq .near
+    ; Go round it, to whichever side is clearer.
+    cpx #1
+    bne .middle
+    ldy #0
+    lda danger
+    cmp danger+2
+    bcs .go
+    ldy #2
+    bne .go
+.middle
+    ldy #1
+    lda danger+1
+    cmp danger,x
+    bcc .done
+.go
+    sty lane
+.done
+    rts
+.near
+    cmp #39
+    bcs .done
+.jump
+    lda jump
+    ora fly
+    bne .done
+    lda #JUMPTIME
+    sta jump
+    rts
+.free
+    ldy wish
+    bmi .done
+    cpx wish
+    beq .same
+    bcc .right
+    dex
+    dex
+.right
+    inx
+    lda danger,x
+    cmp #90
+    bcc .done
+    stx lane
+    rts
+.same
+    lda prize               ; one that floats
+    cmp #AIRCOIN
+    bne .done
+    lda prizeAt
+    jmp .near
+
 
 LEVELS = 5
 StartHi .byte 1,1,2,2,2
-StartLo .byte $90,$E0,$30,$80,$C0
+StartLo .byte $90,$E0,$30,$80,$A0
 BendPick .byte 0,3,6,10,10,14,17,20
 Height SUBROUTINE
     .byte 0,1,3,4,5,7,8,9,9,10,10,11,11,11,11,11,10,10,9,9,8,7,5,4,3,1,0

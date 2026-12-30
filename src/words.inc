@@ -10,12 +10,12 @@ Strip SUBROUTINE
 
 ; X = which words, A = their colour. It takes ten lines.
 Words SUBROUTINE
+    ldy #0
     sta WSYNC
     sta COLUP0
     sta COLUP1
-    nop
-    nop
-    sta tmp                 ; 13
+    sty GRP1                ; whatever was at the bottom of the track
+    sty.w GRP0              ; 13
     lda #0
     sta REFP0
     lda #3

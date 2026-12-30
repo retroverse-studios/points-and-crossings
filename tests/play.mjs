@@ -47,7 +47,7 @@ async function begun() {
   const c = await start('build/points.bin', 12);
   c.go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
   // The dice are rolled on every frame, so the wait decides the game.
-  c.go(20); c.go(3, 'fire'); c.go(3); c.go(13 * Number(process.argv[3] ?? 0)); c.go(3, 'fire'); c.go(3);
+  c.go(20); c.go(13 * Number(process.argv[3] ?? 0)); c.go(3, 'fire'); c.go(3);
   // The first line of the track. The city's sky starts above it.
   c.trackTop = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() + model.skyLines + 1;
   c.put = (...things) => {
@@ -93,14 +93,14 @@ if (part === 'meet') {
   check('but does no harm on another track', c.peek('state') === 1);
   c.put([AIRCOIN, 1, 50]); c.go(50);
   check('a coin in the air is out of reach on foot', c.peek('coins') === 0);
-  for (const speed of [[1, 0x40], [3, 0x40]]) {
+  for (const speed of [[1, 0x40], [3, 0]]) {
     again(); c.poke('speed', speed[0]); c.poke('speedLo', speed[1]);
     c.put([RAMP, 1, 50], [AIRCOIN, 1, 86], [AIRCOIN, 1, 122], [AIRCOIN, 1, 158]);
     let high = 0, frames = 0;
-    for (let f = 0; f < 200; f++) { c.go(1); high = Math.max(high, c.peek('height')); if (c.peek('height')) frames++; }
+    for (let f = 0; f < 250 / (speed[0] + speed[1] / 256); f++) { c.go(1); high = Math.max(high, c.peek('height')); if (c.peek('height')) frames++; }
     check(`a ramp throws you up to all three coins at speed ${speed[0]}`, c.peek('coins') === 3 && high === 17 && c.peek('height') === 0 && c.peek('state') === 1, `${c.peek('coins')} coins, ${high} rows up, ${frames} frames in the air`);
   }
-  for (const speed of [[1, 0x40], [3, 0x40]]) {
+  for (const speed of [[1, 0x40], [3, 0]]) {
     const set = () => { again(); c.poke('speed', speed[0]); c.poke('speedLo', speed[1]); c.put([RAMP, 1, 60], [COIN, 1, 96], [COIN, 1, 132], [COIN, 1, 168]); };
     // Long enough for all of these to go by, and not for the game to add more.
     const pass = Math.ceil(190 / (speed[0] + speed[1] / 256));
@@ -133,12 +133,12 @@ if (part === 'bolt') {
   const go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) { c.frame(); w.look(); } };
   // How far things move in 40 frames.
   const pace = () => { c.put([COIN, 0, 144]); c.poke('lane', 2); const z = c.peek('far'); go(20); return (z - c.peek('far')) / 20; };
-  for (const [speed, lo] of [[1, 0x40], [3, 0x40]]) {
+  for (const [speed, lo] of [[1, 0x40], [3, 0]]) {
     again(); const set = () => { c.poke('speed', speed); c.poke('speedLo', lo); };
     set(); const plain = pace();
     c.poke('lane', 1); go(20); set(); c.put([BOLT, 1, 30]); go(25); set();
     const taken = c.peek('bolt') > 100, fast = pace();
-    check(`the bolt makes you faster, from ${speed + lo / 256}`, taken && Math.abs(fast - plain - 0.75) < 0.1, `${plain} to ${fast} a frame`);
+    check(`the bolt makes you faster, from ${speed + lo / 256}`, taken && Math.abs(fast - Math.min(plain + 0.75, 3.5)) < 0.1, `${plain} to ${fast} a frame`);
   }
   again(); c.put([BOLT, 1, 30]); let n = 0; while (!c.peek('bolt') && n++ < 60) go(1);
   n = 0; while (c.peek('bolt') && n < 999) { if (n % 40 === 0) c.put(); go(1); n++; }
@@ -155,7 +155,7 @@ if (part === 'bolt') {
   let bolts = 0, mine = 0, fenced = 0, was = 0;
   again();
   for (let f = 0; f < 9000; f++) {
-    c.poke('distLo', 0x10); c.poke('speed', 3); c.poke('speedLo', 0x40); c.poke('bolt', 0);
+    c.poke('distLo', 0x10); c.poke('speed', 3); c.poke('speedLo', 0); c.poke('bolt', 0);
     if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
     c.press(...(f % 60 < 2 ? [['left', 'right'][random(2)]] : [])); const lane = c.peek('lane'); c.frame(); w.look();
     const last = [3, 2, 1, 0].find((i) => c.peek('kind', i)) ?? 0, now = c.peek('kind', last) === BOLT;
@@ -172,40 +172,66 @@ if (part === 'title') {
   const c = await start('build/points.bin', 12);
   c.frame();                                     // the first one is a part
   const w = watcher(c), go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) { c.frame(); w.look(); } }, tap = (b, ...more) => { go(3, b, ...more); go(3, ...more); };
-  const state = () => c.peek('state'), opt = (bit) => (c.peek('options') >> bit) & 1;
+  const state = () => c.peek('state'), opt = (bit) => (c.peek('options') >> bit) & 1, line = () => c.peek('wait'), look = () => c.peek('look');
   go(30);
-  check('the cartridge starts on the title page', state() === 3);
-  tap('down'); const one = c.peek('wait'); tap('down'); const two = c.peek('wait'); tap('down'); const round = c.peek('wait'); tap('up'); const back = c.peek('wait');
-  check('the stick moves down the menu, and round', [one, two, round, back].join() === '1,2,0,2');
-  tap('fire'); const a = opt(7); tap('left'); const b = opt(7);
-  check('the button and the stick change the contrast', a === 1 && b === 0);
+  check('the cartridge starts on the title page, in the city by day', state() === 0 && look() === 0 && line() === 0);
+  const seen = []; for (let i = 0; i < 6; i++) { tap(i === 2 ? 'select' : 'down'); seen.push(line()); } tap('up'); seen.push(line()); tap('up'); seen.push(line());
+  check('down, or SELECT, goes through the menu and round, and up goes back', seen.join() === '1,2,3,4,0,1,0,4', seen.join());
+  tap('right'); const a = opt(7); tap('left'); const b = opt(7);
+  check('left and right change the contrast', a === 1 && b === 0);
   go(3, 'mono'); const m = opt(7); go(3); const n = opt(7);
   check('so does the colour switch', m === 1 && n === 0);
-  go(3, 'mono'); tap('fire', 'mono'); const over = opt(7); go(20, 'mono');
+  go(3, 'mono'); tap('right', 'mono'); const over = opt(7); go(20, 'mono');
   check('and the menu can change it back with the switch left where it is', over === 0 && opt(7) === 0); go(3);
-  tap('up'); tap('fire');
-  check('the sound can be turned off', opt(6) === 1);
-  tap('select'); tap('select');
-  check('SELECT moves down the menu', c.peek('wait') === 0);
-  tap('left'); const still = state(); tap('fire');
-  check('PLAY goes to the start screen', still === 3 && state() === 0);
-  tap('fire'); check('and the button starts a run', state() === 1);
+  tap('up'); tap('right');
+  check('the sound can be turned off', opt(6) === 1 && line() === 3);
+  tap('up'); tap('left'); const night = look(); tap('right');
+  check('day and night change', night === 1 && look() === 0);
+  tap('up'); const places = []; for (const d of ['right', 'right', 'right', 'right', 'left', 'left', 'left']) { tap(d); places.push(look()); }
+  check('right and left change the place, and round', places.join() === '2,4,6,0,6,4,2', places.join());
+  tap('down'); tap('right'); tap('up'); tap('right'); const kept = look(); tap('up'); tap('left');
+  check('the time of day stays as it was, and on PLAY the stick goes to the places', kept === 5 && line() === 1 && look() === 3, `${kept} ${line()} ${look()}`);
+  tap('fire'); check('the button starts a run there, from any line', state() === 1 && look() === 3);
   let noise = 0;
-  for (let f = 0; f < 600; f++) { if (state() === 2) { c.poke('state', 1); c.poke('kind', 0); } go(1, ...(f % 40 < 2 ? ['up'] : [])); if (c.sound[0x19] || c.sound[0x1a]) noise++; }
-  check('nothing is heard with the sound off', noise === 0);
-  tap('select'); check('SELECT goes back to the title', state() === 3);
-  tap('down'); tap('fire'); tap('up'); tap('fire'); go(3, 'fire'); go(60, 'fire'); go(3);
-  check('holding the button for one second does nothing', state() === 1 && opt(6) === 0);
+  const quiet = (n) => { noise = 0; for (let f = 0; f < n; f++) { if (state() === 2) { c.poke('state', 1); c.poke('kind', 0); } go(1, ...(state() && f % 40 < 2 ? ['up'] : [])); if (c.sound[0x19] || c.sound[0x1a]) noise++; } return noise === 0; };
+  check('nothing is heard with the sound off', quiet(600));
+  tap('select'); check('SELECT goes back to the title', state() === 0 && line() === 0 && look() === 3);
+  tap('up'); tap('up'); tap('left'); check('the title page makes no sound', opt(6) === 0 && quiet(600));
+  go(3, 'fire'); go(60, 'fire'); go(3);
+  check('holding the button for one second does nothing', state() !== 0);
   c.poke('state', 2); c.poke('wait', 0); c.poke('again', 0); go(3); go(140, 'fire');
-  check('holding it for two goes back to the title', state() === 3); const w0 = state(); go(60, 'fire');
-  check('and stays there', state() === 3 && w0 === 3);
+  check('holding it for two goes back to the title', state() === 0); go(60, 'fire');
+  check('and stays there', state() === 0);
   go(3); go(3, 'reset'); go(3);
   check('RESET starts a run from the title', state() === 1);
-  // From the middle of a crowded run and back again, at every moment of a frame's work.
   let odd = 0;
-  for (let k = 0; k < 25; k++) { go(41 + k); tap('select'); if (state() !== 3) odd++; go(k); tap('fire'); if (state() !== 0 || c.peek('kind')) odd++; tap('fire'); if (state() !== 1) odd++; }
+  for (let k = 0; k < 25; k++) { go(41 + k); if (state() === 1) { tap('select'); if (state() !== 0) odd++; } go(k); tap('fire'); if (state() !== 1) odd++; }
   check('to the title and back, over and over', odd === 0);
   check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
+}
+
+// --- The title page plays itself ------------------------------------------------
+if (part === 'demo') {
+  const c = await start('build/points.bin', 12);
+  c.go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
+  c.frame(); c.go(20 + 37 * Number(process.argv[3] ?? 0)); toPlace(c, Number(process.argv[3] ?? 0) % 4); c.press();
+  c.poke('rnd', 1 + random(255)); c.poke('rnd2', random(256));   // other dice for each
+  const w = watcher(c), did = { coins: 0, ramps: 0, bolts: 0, jumps: 0, moves: 0 };
+  let hits = 0, struck = 0, before = null; const how = {}, now = () => ({ coins: c.peek('coins') + c.peek('stars'), ramps: c.peek('fly') > 0, bolts: c.peek('bolt') > 0, jumps: c.peek('jump') > 0, moves: c.peek('lane') });
+  for (let f = 0; f < FRAMES; f++) {
+    before = now(); c.frame(); w.look(); const a = now();
+    for (const k of ['ramps', 'bolts', 'jumps']) if (a[k] && !before[k]) did[k]++;
+    if (a.coins !== before.coins) did.coins++;
+    if (a.moves !== before.moves) did.moves++;
+    // The game lets the runner off here, so look for what would have been a crash.
+    const kind = c.peek('kind'), z = c.peek('far'), h = c.peek('height');
+    const on = [FENCE, TRAIN, SLOW].includes(kind) && z >= 11 && z < (kind === TRAIN ? 17 : 19) && Math.abs([41, 76, 111][c.peek('where')] - c.peek('runX')) < 14 && h < (kind === FENCE ? 4 : 12);
+    if (on && !struck) { hits++; how[NAMES[kind]] = (how[NAMES[kind]] ?? 0) + 1; }
+    struck = on;
+  }
+  check('the title page plays well on its own', did.coins > 15 && did.jumps > 3 && did.ramps > 1 && did.moves > 10 && c.peek('state') === 0, JSON.stringify(did));
+  check('and does not run through things', hits <= 1, `${hits} hits in ${Math.round(FRAMES / 60)} seconds ${JSON.stringify(how)}`);
+  check('every frame of it is 262 lines', w.ok(), JSON.stringify(w.seen));
 }
 
 // --- Places, laps and speed ---------------------------------------------------
@@ -217,7 +243,7 @@ if (part === 'laps') {
   for (let n = 0; n < 11; n++) {
     // The last few steps of a place, so that it does not take all day.
     c.poke('distLo', 0x97); const grown = 2 / 256 * 97;
-    const v = Math.min(3.25, before + grown); c.poke('speed', Math.floor(v)); c.poke('speedLo', Math.round((v % 1) * 256));
+    const v = Math.min(3, before + grown); c.poke('speed', Math.floor(v)); c.poke('speedLo', Math.round((v % 1) * 256));
     for (let f = 0; f < 200; f++) {
       if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
       const was = speed(); c.press(); c.frame(); w.look();
@@ -225,14 +251,14 @@ if (part === 'laps') {
       if (level > n) { if (s > 3 && c.peek('bolt') === 0 && c.peek('state') === 1) said.add(s); if (c.peek('distLo') === 6) break; }
     }
     const lap = (n + 1) % 4 === 0;
-    const want = lap ? 5 + 4 + 1 + 4 + 2 + (n + 1) / 4 - 1 : 5 + (n + 1) % 4;
+    const want = lap ? 5 + 4 + 1 + (n + 1) / 4 - 1 : 5 + (n + 1) % 4;
     if (lap) laps.add([...said].join());
     if ([...said].join() !== String(want)) { wrong++; console.log('    place', n + 1, 'said', [...said].join(), 'and not', want); }
   }
   const f = (a) => a.map((x) => x.toFixed(2)).join(' ');
-  check('each place starts faster than the last one did, until it cannot', starts.every((x, i) => !i || x > starts[i - 1] || x === 2.75), f(starts));
+  check('each place starts faster than the last one did, until it cannot', starts.every((x, i) => !i || x > starts[i - 1] || x === 2.625), f(starts));
   check('and slower than the last one ended', ends.every((x, i) => starts[i + 1] < x), f(ends));
-  check('it never goes over the top speed', Math.max(...ends, ...starts) <= 3.26 && Math.max(...ends) > 3.2);
+  check('it never goes over the top speed', Math.max(...ends, ...starts) <= 3.01 && Math.max(...ends) > 2.95);
   check('a new place says its name, and every fourth one is a lap', wrong === 0 && laps.size === 2);
   // The far end: more than a thousand.
   c.poke('distHi', 0x12); c.poke('distLo', 0x34); c.poke('coins', 0x07); c.poke('state', 2); c.poke('wait', 0); c.poke('again', 0);
@@ -258,7 +284,7 @@ if (part === 'contrast') {
       c.put([kind, 2, far]); c.go(4);
       const feet = model.rowOf[far], pic = model.pictures[p][NAMES[kind]][model.sizeOf[feet]], mid = model.centre + model.spread[feet];
       let best = 0;
-      for (let r = 1; r < pic.rows.length; r++) { const y = c.trackTop + 2 + (64 - feet - r) * 2 - 1; const g = light(c.pixels[y * c.width + 150]); for (let x = mid - pic.half; x < mid + pic.half; x++) best = Math.max(best, ratio(light(c.pixels[y * c.width + x]), g)); }
+      for (let r = 0; r < pic.rows.length; r++) { const y = c.trackTop + 2 + (64 - feet - r) * 2 - 1; const g = light(c.pixels[y * c.width + 150]); for (let x = mid - pic.half; x < mid + pic.half; x++) best = Math.max(best, ratio(light(c.pixels[y * c.width + x]), g)); }
       const name = plain ? 'contrast' : 'colour'; if (!(worst[name]?.[0] <= best)) worst[name] = [best, `${NAMES[kind]} in the ${model.places[p]}${night ? ' at night' : ''}`];
     }
   }
@@ -281,13 +307,20 @@ if (part === 'time') {
     if (!first) return;
     first = false;
     const phase = ticks > 40 ? 'above' : 'below', left = ticks * 64 - (clock - set) / 3;
-    if (c.peek('state') !== 3) least[phase] = Math.min(least[phase], left);
+    least[phase] = Math.min(least[phase], left);
   });
-  // As fast as it gets, late in a run, in every place.
+  // As fast as it gets, late in a run, in every place; and the title page, with the
+  // stick going every way at once.
   for (let f = 0; f < FRAMES * 1.6; f++) {
+    if (f > FRAMES) {
+      if (c.peek('state')) { c.press(); c.frame(); c.press('select'); c.frame(); c.poke('rnd', 1 + random(255)); }
+      if (f % 7 === 0) c.press(...['left', 'right', 'up', 'down', 'select', 'mono'].filter(() => random(4) === 0));
+      c.frame();
+      continue;
+    }
     if (f % 9 === 0) c.press(...['left', 'right', 'up'].filter(() => random(4) === 0));
     if (c.peek('state') === 2 && random(3)) { c.poke('state', 1); c.poke('kind', 0); c.poke('wait', 0); }
-    if (f % 50 === 0) { c.poke('level', random(12)); c.poke('speed', 3); c.poke('speedLo', 0x40); c.poke('distHi', 0x10 + random(16)); }
+    if (f % 50 === 0) { c.poke('level', random(12)); c.poke('speed', 3); c.poke('speedLo', 0); c.poke('distHi', 0x10 + random(16)); }
     if (f % 97 === 0) { c.poke('bolt', random(2) ? 149 : 0); c.poke('options', [8, 0x48, 0x88][random(3)]); }
     if (f % 211 === 0) c.poke('distLo', [0x98, 0x48][random(2)]);
     c.frame();
@@ -302,7 +335,7 @@ if (part === 'ramps') {
   const after = { [COIN]: 0, [AIRCOIN]: 0 };
   let was = 0;
   for (let f = 0; f < 9000; f++) {
-    c.poke('speed', 3); c.poke('speedLo', 0x40);
+    c.poke('speed', 3); c.poke('speedLo', 0);
     c.frame();
     const last = [3, 2, 1, 0].find((i) => c.peek('kind', i)) ?? 0, ramp = c.peek('kind', last) === RAMP && c.peek('far', last) > 140;
     if (ramp && !was) after[c.peek('runKind')]++;
@@ -319,7 +352,7 @@ if (part === 'coins') {
   const runs = [];
   let was = 0, run = null;
   for (let f = 0; f < 9000; f++) {
-    c.poke('speed', 3); c.poke('speedLo', 0x40); c.poke('distLo', 0x10); c.poke('coins', 0);
+    c.poke('speed', 3); c.poke('speedLo', 0); c.poke('distLo', 0x10); c.poke('coins', 0);
     if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
     c.frame();
     const last = [3, 2, 1, 0].find((i) => c.peek('kind', i)) ?? 0, far = c.peek('far', last), kind = c.peek('kind', last);
@@ -339,7 +372,7 @@ if (part === 'coins') {
 if (part === 'patterns') {
   const c = await begun();
   const again = () => { c.go(3, 'reset'); c.go(3); };
-  for (const [speed, lo, name] of [[1, 0x40, 'the slowest'], [3, 0x40, 'the fastest']]) {
+  for (const [speed, lo, name] of [[1, 0x40, 'the slowest'], [3, 0, 'the fastest']]) {
     const step = speed + lo / 256;
     for (const [mask, start, lanes, what] of [[1, 0, '01010', 'a zigzag'], [0x81, 0, '01210', 'a sweep']]) {
       again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put(); c.go(2);   // two frames for the speed to count
@@ -413,8 +446,8 @@ if (part === 'stars') {
   check('and it stays that way until you do something', c.peek('state') === 2 && shows(4));
   go(3, 'fire'); go(3);
   check('then a new run starts with no stars', c.peek('state') === 1 && c.peek('stars') === 0 && c.peek('coins') === 0 && shows(0));
-  c.poke('state', 2); c.poke('wait', 0); go(3); go(3, 'left'); go(3);
-  for (let i = 0; i < model.places.length; i++) { check(`the start screen says ${model.places[c.peek('place')].toUpperCase()}`, (c.poke('frame', 0), go(3), shows(10 + c.peek('place')))); go(3, 'right'); go(3); }
+  c.poke('state', 2); c.poke('wait', 0); go(3); go(3, 'left'); go(3); check('then the stick goes to the title, on PLAY', c.peek('state') === 0 && c.peek('wait') === 0 && shows(18));
+  for (let i = 0; i < model.places.length; i++) { go(3, 'right'); go(3); check(`the menu says ${model.places[c.peek('place')].toUpperCase()}`, (c.poke('frame', 0), go(3), shows(19 + c.peek('place')))); }
   check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
 }
 
@@ -536,7 +569,7 @@ if (part === 'slow') {
   let hit = 0, trains = 0, before = 0, fences = 0, soonest = 999;
   for (let f = 0; f < FRAMES; f++) {
     // Always at full speed, which is the hardest it gets.
-    c.poke('speed', 3); c.poke('speedLo', 0x40);
+    c.poke('speed', 3); c.poke('speedLo', 0);
     if (bolted) c.poke('bolt', 100);
     if (c.peek('state') === 2) { if (c.peek('kind') === TRAIN) hit++; else fences++; c.poke('state', 1); c.put(); c.poke('gap', 30); past.length = 0; }
     const kinds = [0, 1, 2, 3].map((i) => ({ kind: c.peek('kind', i), where: c.peek('where', i), far: c.peek('far', i) }));
@@ -581,32 +614,12 @@ if (part === 'places') {
   check('a new run starts where this one did, with its skyline', c.peek('look') === from * 2 && c.peek('place') === from && town().length > 0 && c.peek('nightAt') > 0);
 }
 
-// --- The start screen -------------------------------------------------------
-if (part === 'menu') {
-  const c = await start('build/points.bin', 12);
-  const go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
-  const w = watcher(c), tap = (b) => { go(3, b); go(3); }, look = () => c.peek('look');
-  go(20); tap('fire'); go(60);
-  check('the game waits in the city by day', c.peek('state') === 0 && look() === 0);
-  const seen = [];
-  for (const b of ['right', 'right', 'right', 'left', 'left', 'up', 'down', 'up']) { tap(b); seen.push(look()); }
-  check('right and left change the place, up and down the time of day', seen.join() === '2,4,6,4,2,3,2,3', seen.join());
-  let harmed = 0, passed = 0;
-  for (let f = 0; f < 1500; f++) { c.press(...(f % 211 === 0 ? ['right'] : [])); c.frame(); w.look(); if (c.peek('state') !== 0) harmed++; if (c.peek('kind')) passed++; for (let i = 0; i < 4; i++) if (c.peek('kind', i) && c.peek('where', i) === c.peek('lane')) harmed++; }
-  check('things go by on the other tracks and nobody is hurt', harmed === 0 && passed > 500);
-  check('every frame of the start screen is 262 lines', w.ok(), JSON.stringify(w.seen));
-  const chosen = look(); tap('fire');
-  check('the button starts a run there', c.peek('state') === 1 && look() === chosen);
-  c.poke('state', 2); c.poke('wait', 0); go(3); tap('left');
-  check('after a crash the stick goes back to the start screen', c.peek('state') === 0 && look() === (chosen + 6) % 8);
-}
-
 // --- A player who looks ahead ---------------------------------------------
 if (part === 'player') {
   const c = await begun();
   toPlace(c, Number(process.argv[3] ?? 0) % model.places.length);
   // From 5 on, the player is in the third lap, where it is as fast as it gets.
-  const later = Number(process.argv[3] ?? 0) > 4, lap3 = () => { if (later) { c.poke('level', 8); c.poke('speed', 2); c.poke('speedLo', 0xc0); } };
+  const later = Number(process.argv[3] ?? 0) > 4, lap3 = () => { if (later) { c.poke('level', 8); c.poke('speed', 2); c.poke('speedLo', 0xa0); } };
   lap3();
   let best = 0, runs = 0, frames = 0, coins = 0, deaths = {};
   const w = watcher(c);

@@ -7,7 +7,7 @@
 ;   banks 2 to 4    the track in the first place, drawn three ways
 ;   banks 5 to 13   the same for the other three
 ;   bank 14         the rules, and the sounds
-;   bank 15         words, and the title page
+;   bank 15         words
 STUBS = $FFA6
     IFNCONST Top
 Top = 0

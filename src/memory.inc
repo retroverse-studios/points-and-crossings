@@ -29,17 +29,21 @@ BOLTTIME = 150              ; five seconds
 STARPRICE = $50             ; coins for a star
 CLEAR   = 12                ; high enough to go over anything
 JUMPTIME = 26
-TOPSPEED = $0340            ; it never gets faster than this, but for the bolt
+TOPSPEED = $0300            ; it never gets faster than this, but for the bolt
+BOLTSPEED = $0380           ; and with it, not faster than this
 HOLD    = 120               ; frames to hold the button to get back to the title
 
 ; What the strip at the bottom can say: 0 to 3 stars, and then
 S_OVER   = 4
 S_NAME   = 5
 S_DOUBLE = S_NAME+PLACES
-S_STICK  = S_DOUBLE+1       ; the names again, with arrows
-S_DAY    = S_STICK+PLACES
-S_LAP    = S_DAY+2          ; LAP 2 to LAP 9
-S_MENU   = S_LAP+8
+S_LAP    = S_DOUBLE+1       ; LAP 2 to LAP 9
+S_PLAY   = S_LAP+8          ; and the menu: PLAY, the places,
+S_PLACE  = S_PLAY+1
+S_DAY    = S_PLACE+PLACES   ; DAY, NIGHT,
+S_SOUND  = S_DAY+2          ; SOUND, NO SOUND,
+S_COLOUR = S_SOUND+2        ; COLOUR, CONTRAST
+MENU     = 5                ; lines in it
 
     SEG.U VARS
     ORG $80
@@ -63,7 +67,7 @@ tmp2     ds 1
 skyline  ds 18
 ; The game
 frame    ds 1
-state    ds 1               ; 0 waiting, 1 running, 2 crashed, 3 the title page
+state    ds 1               ; 0 the title, 1 running, 2 crashed
 held     ds 1               ; stick and button last frame
 runX     ds 1
 lane     ds 1               ; 0 left, 1 middle, 2 right
@@ -113,7 +117,7 @@ nightAt  ds 1               ; rows above this have changed over
 snd      ds 1               ; which sound
 sndTime  ds 1
 wait     ds 1               ; after a crash; or how long the button is held; or
-                            ; the line of the menu on the title page
+                            ; the line of the menu
 level    ds 1               ; places gone through in this run
 options  ds 1               ; bit 7 more contrast, bit 6 no sound, bit 3 the switch
 rails    ds 1               ; which track missile 1 draws: 1 left, 2 middle, 3 right

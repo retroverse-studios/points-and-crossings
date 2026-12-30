@@ -9,6 +9,20 @@ Top SUBROUTINE
     sta WSYNC
     sta VBLANK              ; line 1
     sta COLUBK
+    ldx state
+    bne .score
+    ; On the title page the name is here instead.
+    lda #1
+    sta VDELP1
+    lda mirror
+    sta REFP0
+    lda #RAIL
+    sta COLUP0
+    sta COLUP1
+    lda #$15
+    sta NUSIZ0
+    jmp .black              ; X is 0, black
+.score
     lda #1
     sta VDELP0
     sta VDELP1
@@ -82,6 +96,7 @@ ScoreRow
     lda (skyPtr),y
     tax
     ; Put the runner in place.
+.black
     sta WSYNC
     sta HMOVE
     stx COLUBK
@@ -173,6 +188,8 @@ ScoreRow
     nop
     nop
     sta HMP1
+    ldx state
+    beq Name
 Sky
     sta WSYNC
     sta HMOVE
@@ -205,6 +222,7 @@ Town
     bpl Town
 
     ; The horizon: one line.
+Horizon
     sta WSYNC
     sta HMOVE
     lda #0
@@ -226,6 +244,31 @@ Town
     ldy #64
     ldx bank
     jmp ToTrack
+
+    ; The name: 40 lines.
+Name
+    ldy #NAMELINES-1
+NameLine
+    sta WSYNC
+    lda NameInk,y
+    sta COLUPF
+    ldx NameRow,y           ; 11
+    lda Name0,x
+    sta PF0                 ; 18
+    lda Name1,x
+    sta PF1
+    lda Name2,x
+    sta PF2                 ; 32
+    lda Name3,x
+    sta PF0                 ; 39
+    lda Name4,x
+    sta PF1
+    lda Name5,x
+    sta PF2                 ; 53
+    dey
+    bpl NameLine
+    SAMEPAGE NameLine
+    jmp Horizon
 
 TownRow
     .byte 12,12,12,12,12,12, 6,6,6,6,6,6, 0,0,0,0,0,0
