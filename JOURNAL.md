@@ -85,3 +85,13 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Drawn.** Michael said yes to a sheet of things to dodge, before any more code: [`look/sheet-1.png`](look/sheet-1.png). It has twenty of them in five places, each 8 dots wide with one colour on a row, shown far, nearer and close. None of them is in the game yet.
 
 **The model's view of the sheet.** Clearest: elephant, zebra, bicycle, flying saucer, alien, sailing boat, snowman and pine tree. Weakest: the coach from the side, still a red block; the lion, which could be a dog; the giraffe, whose neck is lost in the distance; and the ramp, which looks like steps.
+
+**Said, about the sheet.** Put a person in place of the horses and coaches. The ramp looks like stairs and that is fine. "Perhaps add a ramp to all levels and get coins in the air above the track (or is that too hard to show)." And an octopus on the water, now that every place has a ramp.
+
+**Came back.** A second sheet, [`look/sheet-2.png`](look/sheet-2.png), and test 4: the city, a safari and space, each by day and by night. The start screen is the place itself, and the stick changes it, so nobody has to run to nightfall to see it. Every place has ramps that throw you up to coins in the air.
+
+**Showing height.** A coin drawn higher up the screen only looks further away. A black shadow on the track under it fixes that, and coin, gap and shadow are one picture, so it cost nothing in the drawing code.
+
+**The room.** Two kinds of traffic and the ramps needed twice the space for pictures. The sky had been built into every drawing bank, so it moved to a bank of its own, and the cartridge went to 64K.
+
+**Mistakes on the way.** The first person had an umbrella and looked like somebody in a sombrero, as the coach had. Safari coins were the same yellow as the ground. On the start screen the traffic appeared and never moved, which a test caught.

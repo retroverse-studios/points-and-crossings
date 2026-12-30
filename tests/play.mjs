@@ -2,13 +2,14 @@
 // side by side, or `node tests/play.mjs meet` for one of them. The long parts
 // take a number, which decides how the dice fall. For `rails` it is which of
 // the three ways of drawing to look at, and for `things` and
-// `colours` it is the era.
+// `colours` it is the place.
 import fs from 'node:fs';
 import { start, readSymbols } from './console.mjs';
 
 readSymbols('build/points.sym');
 const model = JSON.parse(fs.readFileSync('build/gen/model.json', 'utf8'));
-const COIN = 1, FENCE = 2, TRAIN = 3;
+const COIN = 1, FENCE = 2, TRAIN = 3, SLOW = 4, RAMP = 5, AIRCOIN = 6;
+const NAMES = { [COIN]: 'coin', [FENCE]: 'fence', [TRAIN]: 'fast', [SLOW]: 'slow', [RAMP]: 'ramp', [AIRCOIN]: 'coin' };
 let failed = 0;
 const check = (name, ok, more = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${more ? ': ' + more : ''}`); if (!ok) failed++; };
 const part = process.argv[2] ?? 'meet';
@@ -33,26 +34,29 @@ function watcher(c) {
       told.add(c.lines);
       const four = (n) => [0, 1, 2, 3].map((i) => c.peek(n, i)).join();
       console.log(`    odd frame, ${c.lines} lines:`, names.map((n) => n + ' ' + four(n)).join('; '),
-        ['state', 'event', 'bendNow', 'runX', 'jump', 'speed', 'speedLo', 'night', 'nightAt', 'distHi', 'distLo', 'coins', 'turned', 'runLeft', 'pending', 'delay', 'top', 'end'].map((n) => n + ' ' + c.peek(n)).join(', '));
+        ['state', 'event', 'bendNow', 'runX', 'jump', 'fly', 'place', 'speed', 'speedLo', 'night', 'nightAt', 'distHi', 'distLo', 'coins', 'turned', 'runLeft', 'pending', 'delay', 'top', 'end'].map((n) => n + ' ' + c.peek(n)).join(', '));
     },
     ok: () => Object.keys(seen).length === 1 && seen[262] > 0,
   };
 }
 
-// Puts the game in an era, by day.
-const toEra = (c, n) => { c.poke('era', n); c.poke('look', n * 2); c.poke('lookOld', n * 2); c.poke('distHi', n * 2); c.poke('night', 0); c.poke('nightAt', 0); c.poke('townNew', 1); };
+// Puts the game in a place, by day or night.
+const toPlace = (c, p, night = 0) => { const look = p * 2 + night; for (const n of ['look', 'lookOld', 'chosen']) c.poke(n, look); c.poke('place', p); c.poke('night', night); c.poke('nightAt', 0); c.poke('townNew', 1); };
 
 async function begun() {
   const c = await start('build/points.bin', 12);
   c.go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
   // The dice are rolled on every frame, so the wait decides the game.
   c.go(20 + 13 * Number(process.argv[3] ?? 0)); c.go(3, 'fire'); c.go(3);
+  // The first line of the track: the city's sky starts 48 lines above it.
+  c.trackTop = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() + 48;
   c.put = (...things) => {
     for (let i = 0; i < 4; i++) {
       const [k, w, f] = things[i] ?? [0, 0, 0];
       c.poke('kind', k, i); c.poke('where', w, i); c.poke('far', f, i);
     }
     c.poke('pending', 0);
+    c.poke('runLeft', 0);
     c.poke('gap', 250);
   };
   return c;
@@ -81,6 +85,29 @@ if (part === 'meet') {
   check('a train cannot be jumped', c.peek('state') === 2);
   c.go(3, 'reset'); c.go(2);
   check('RESET starts again at once', c.peek('state') === 1);
+  // Slow things, ramps, and coins in the air.
+  c.put([SLOW, 1, 50]); c.go(12); c.go(3, 'up'); c.go(30);
+  check('somebody on the track cannot be jumped', c.peek('state') === 2);
+  const again = () => { c.go(3, 'reset'); c.go(3); };
+  again(); c.put([SLOW, 0, 50]); c.go(50);
+  check('but does no harm on another track', c.peek('state') === 1);
+  c.put([AIRCOIN, 1, 50]); c.go(50);
+  check('a coin in the air is out of reach on foot', c.peek('coins') === 0);
+  for (const speed of [[1, 0x40], [2, 0xc0]]) {
+    again(); c.poke('speed', speed[0]); c.poke('speedLo', speed[1]);
+    c.put([RAMP, 1, 50], [AIRCOIN, 1, 86], [AIRCOIN, 1, 122], [AIRCOIN, 1, 158]);
+    let high = 0, frames = 0;
+    for (let f = 0; f < 200; f++) { c.go(1); high = Math.max(high, c.peek('height')); if (c.peek('height')) frames++; }
+    check(`a ramp throws you up to all three coins at speed ${speed[0]}`, c.peek('coins') === 3 && high === 17 && c.peek('height') === 0 && c.peek('state') === 1, `${c.peek('coins')} coins, ${high} rows up, ${frames} frames in the air`);
+  }
+  again(); c.put([RAMP, 0, 50]); c.go(50);
+  check('a ramp on another track does nothing', c.peek('fly') === 0);
+  for (const [kind, name] of [[TRAIN, 'train'], [SLOW, 'person']]) {
+    again(); c.put([RAMP, 1, 40], [kind, 1, 110]); c.go(110);
+    check(`you can fly over a ${name}`, c.peek('state') === 1 && c.peek('kind') === 0);
+  }
+  again(); c.put([RAMP, 1, 40]); c.go(30); c.go(2, 'left'); c.go(8);
+  check('you can change track in the air', c.peek('lane') === 0 && c.peek('fly') > 0);
 }
 
 // --- The rails, on every line, in every bend ------------------------------
@@ -110,41 +137,67 @@ if (part === 'rails') {
   check(`the rails are where the model says, in all 21 bends, drawn the way ${c.peek('rails')}`, wrong === 0 && c.peek('rails') === Number(process.argv[3] ?? 3), `${looked} places, ${wrong} wrong`);
 }
 
-// --- Coins, barriers and trains stand on their tracks ----------------------
+// --- Everything looks like its picture, and stands on its track -------------
 if (part === 'things') {
   const c = await begun();
-  const era = Number(process.argv[3] ?? 0);
-  toEra(c, era); c.go(70);
+  const place = Number(process.argv[3] ?? 0);
+  toPlace(c, place); c.go(70);
   let wrong = 0, looked = 0, worst = 0;
-  const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
-  for (const bend of [0, 5, 10, 15, 20]) for (const kind of [COIN, FENCE, TRAIN]) for (const where of [0, 1, 2]) for (const far of [30, 45, 70, 100, 140]) {
+  const TRACK = c.trackTop;
+  // What each colour number looks like, from what is seen where it should be.
+  const seenAs = new Map();
+  for (const bend of [0, 5, 10, 15, 20]) for (const kind of [COIN, FENCE, TRAIN, SLOW, RAMP, AIRCOIN]) for (const where of [0, 1, 2]) for (const far of [24, 30, 45, 70, 100, 140]) {
     c.poke('state', 2); c.poke('wait', 200);            // after a crash nothing moves
     c.poke('runX', where === 0 ? 111 : 41); c.poke('lane', where === 0 ? 2 : 0);
     c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20);
     c.put([kind, where, far]);
     c.go(4);
-    const row = model.rowOf[c.peek('far')], high = model.high[kind - 1][model.sizeOf[row]];
-    const x = model.centre + model.bend[bend][row] + (where - 1) * model.spread[row];
-    // Look across it near the top, where all of them are solid, and find the
-    // middle of what is there.
-    const line = top + 51 + (64 - row) * 2 - Math.floor(high * 1.6);
-    const at = (n) => c.pixels[line * c.width + n], ground = at(12);
-    let a = x, b = x;
-    while (a > 8 && (at(a - 1) !== ground || at(a - 2) !== ground)) a--;
-    while (b < 158 && (at(b + 1) !== ground || at(b + 2) !== ground)) b++;
-    const off = Math.abs((a + b + 1) / 2 - x);
-    looked++; worst = Math.max(worst, at(x) === ground && at(x - 1) === ground ? 99 : off);
-    if (off > 3 || (at(x) === ground && at(x - 1) === ground)) { wrong++; if (wrong < 8) console.log('    kind', kind, 'track', where, 'far', far, 'bend', bend - 10, 'from', a, 'to', b, 'not round', x); }
+    const row = model.rowOf[far], size = model.sizeOf[row], pic = model.pictures[place][NAMES[kind]][size];
+    const lift = kind === AIRCOIN ? model.lift[size] : 0;
+    const mid = model.centre + model.bend[bend][row] + (where - 1) * model.spread[row];
+    // Try the picture a little to each side, and see where it fits best.
+    let best = [99999, 0], dots = 0;
+    for (let dx = -3; dx <= 3; dx++) {
+      let bad = 0; dots = 0;
+      const colours = new Map();
+      pic.rows.forEach(([shape, colour], up) => {
+        const y = TRACK + (64 - (row + lift + up)) * 2 + 1;
+        if (y < TRACK || y >= TRACK + 128) return;
+        [...shape].forEach((ch, col) => {
+          if (ch !== 'X') return;
+          for (let d = 0; d < pic.scale; d++) {
+            const x = mid - pic.half + dx + col * pic.scale + d;
+            if (x < 9 || x > 159) continue;
+            dots++;
+            const v = c.pixels[y * c.width + x] & 0xffffff;
+            if (!colours.has(colour)) colours.set(colour, new Map());
+            colours.get(colour).set(v, (colours.get(colour).get(v) ?? 0) + 1);
+          }
+        });
+      });
+      // Each colour number should look the same everywhere, and like nothing else.
+      const used = new Set();
+      for (const [colour, m] of colours) {
+        const total = [...m.values()].reduce((a, b) => a + b, 0), [v, n] = [...m].sort((a, b) => b[1] - a[1])[0];
+        bad += total - n;
+        if (seenAs.has(colour) && seenAs.get(colour) !== v) bad += n;
+        used.add(v);
+      }
+      if (bad < best[0] || (bad === best[0] && Math.abs(dx) < Math.abs(best[1]))) best = [bad, dx, colours];
+    }
+    looked++; worst = Math.max(worst, Math.abs(best[1]));
+    for (const [colour, m] of best[2] ?? []) if (!seenAs.has(colour) && m.size === 1) seenAs.set(colour, [...m.keys()][0]);
+    if (best[0] > dots * 0.12 || !dots) { wrong++; if (wrong < 8) console.log('    ', NAMES[kind], kind, 'track', where, 'far', far, 'bend', bend - 10, `${best[0]} of ${dots} dots wrong`); }
   }
-  check(`things stand on their tracks: ${model.eras[era]}`, wrong === 0, `${looked} looked at, ${wrong} wrong, worst ${worst} dots out`);
+  check(`everything looks like its picture and stands on its track: ${model.places[place]}`, wrong === 0 && seenAs.size > 8, `${looked} looked at, ${wrong} wrong, worst ${worst} dots out`);
 }
 
 // --- No stray colours beside a train ---------------------------------------
 if (part === 'colours') {
   const c = await begun();
-  const era = Number(process.argv[3] ?? 0);
-  toEra(c, era); c.go(70);
-  const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
+  const place = Number(process.argv[3] ?? 0);
+  toPlace(c, place); c.go(70);
+  const top = c.trackTop - 49;
   let wrong = 0, looked = 0;
   for (const bend of [0, 5, 10, 15, 20]) for (const where of [0, 1, 2]) for (const far of [40, 60, 90, 130]) {
     // The runner is on the train's track, behind it, and out of the way.
@@ -152,7 +205,7 @@ if (part === 'colours') {
     c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20);
     c.put([TRAIN, where, far]); c.go(4);
     const line = (row) => top + 51 + (64 - row) * 2;
-    const feet = model.rowOf[far], high = model.high[TRAIN - 1][model.sizeOf[feet]];
+    const feet = model.rowOf[far], high = model.pictures[place].fast[model.sizeOf[feet]].rows.length;
     const steel = c.pixels[line(62) * c.width + model.centre + model.bend[bend][62]];
     for (let row = feet + 1; row < Math.min(feet + high, 60); row++) for (const lane of [0, 1, 2]) {
       if (lane === where) continue;
@@ -165,7 +218,7 @@ if (part === 'colours') {
       if (!seen.includes(steel)) { wrong++; if (wrong < 8) console.log('    train on', where, 'far', far, 'bend', bend - 10, 'row', row, 'rail', lane, seen.map((v) => (v & 0xffffff).toString(16)).join()); }
     }
   }
-  check(`the other two rails keep their colour beside a train: ${model.eras[era]}`, wrong === 0 && looked > 300, `${looked} places, ${wrong} wrong`);
+  check(`the other two rails keep their colour beside a train: ${model.places[place]}`, wrong === 0 && looked > 300, `${looked} places, ${wrong} wrong`);
 }
 
 // --- Somebody with ordinary reactions --------------------------------------
@@ -184,7 +237,7 @@ if (part === 'slow') {
     const flashing = train ? train.where : c.peek('pending') ? c.peek('runLane') : -1;
     if (train && !before) trains++;
     before = train ? 1 : 0;
-    past.push({ flashing, fence: kinds.find((t) => t.kind === FENCE && t.far > 17) });
+    past.push({ flashing, fence: kinds.find((t) => (t.kind === FENCE || t.kind === SLOW) && t.far > 17) });
     const then = past.length > 24 ? past.shift() : null;
     const buttons = [], lane = c.peek('lane');
     if (then && f % 12 < 2) {
@@ -193,37 +246,58 @@ if (part === 'slow') {
     }
     c.press(...buttons); c.frame();
   }
-  check('trains at full speed can be dodged with ordinary reactions', hit === 0 && trains > 15, `${trains} trains, ${hit} hits, ${fences} barriers hit`);
+  check('trains at full speed can be dodged with ordinary reactions', hit === 0 && trains > 15, `${trains} trains, ${hit} hits, ${fences} other things hit`);
 }
 
-// --- One era gives way to the next -----------------------------------------
-if (part === 'eras') {
+// --- One place gives way to the next ---------------------------------------
+if (part === 'places') {
   const c = await begun();
   const w = watcher(c);
-  const seen = [];
-  // Along a clear track, but with things put on it by the game as usual. The
-  // runner cannot be stopped: a crash is undone at once.
-  c.poke('distHi', 1); c.poke('distLo', 0x80); c.poke('era', 0); c.poke('look', 1); c.poke('lookOld', 1); c.poke('night', 1);
-  let before = c.peek('era'), crowded = 0, spawned = 0;
-  const town = () => Array.from({ length: 18 }, (_, i) => c.peek('skyline', i)).join();
-  for (let f = 0; f < 1100; f++) {
+  const from = Number(process.argv[3] ?? 0);
+  toPlace(c, from); c.poke('distHi', 0); c.poke('distLo', 0x30);
+  const seen = [], town = () => Array.from({ length: 18 }, (_, i) => c.peek('skyline', i)).join();
+  const before = town();
+  let look = from * 2, crowded = 0, spawned = 0, f = 0;
+  for (; f < 4000 && !(c.peek('distHi') === 1 && c.peek('distLo') === 0x10); f++) {
+    // The runner cannot be stopped: a crash is undone at once.
     if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
     c.press(...(f % 31 === 0 ? ['left'] : f % 47 === 0 ? ['right'] : [])); c.frame(); w.look();
-    const things = [0, 1, 2, 3].filter((i) => c.peek('kind', i)).length, era = c.peek('era');
-    if (things && f < 250) spawned++;
-    if (era !== before) { seen.push(era); if (things) crowded++; before = era; }
+    const things = [0, 1, 2, 3].filter((i) => c.peek('kind', i)).length;
+    if (things) spawned++;
+    if (c.peek('look') !== look) { look = c.peek('look'); seen.push(`${look} at ${c.peek('distHi')}${c.peek('distLo').toString(16).padStart(2, '0')}`); if (things && c.peek('distLo') === 0) crowded++; }
   }
-  check('at 200 the horses give way to today', seen.join() === '1' && spawned > 0, `eras seen ${seen.join()}, now at ${c.peek('distHi')},${c.peek('distLo').toString(16)}`);
-  check('nothing is on the track when they do', crowded === 0);
+  const next = (from + 1) % 3;
+  check(`from the ${model.places[from]}, night falls at 50 and the ${model.places[next]} comes at 100`, seen.join() === `${from * 2 + 1} at 050,${next * 2} at 100` && spawned > 50, seen.join());
+  check('nothing is on the track when the place changes', crowded === 0);
   check('every frame of the change is 262 lines', w.ok(), JSON.stringify(w.seen));
-  const today = town();
   c.go(3, 'reset'); c.go(4);
-  check('a new run starts with the horses, and their skyline', c.peek('era') === 0 && c.peek('look') === 0 && town() !== today);
+  check('a new run starts where this one did, with its skyline', c.peek('look') === from * 2 && c.peek('place') === from && town().length > 0 && c.peek('nightAt') > 0);
+}
+
+// --- The start screen -------------------------------------------------------
+if (part === 'menu') {
+  const c = await start('build/points.bin', 12);
+  const go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
+  const w = watcher(c), tap = (b) => { go(3, b); go(3); }, look = () => c.peek('look');
+  go(60);
+  check('the game waits in the city by day', c.peek('state') === 0 && look() === 0);
+  const seen = [];
+  for (const b of ['right', 'right', 'right', 'left', 'left', 'up', 'down', 'up']) { tap(b); seen.push(look()); }
+  check('right and left change the place, up and down the time of day', seen.join() === '2,4,0,4,2,3,2,3', seen.join());
+  let harmed = 0, passed = 0;
+  for (let f = 0; f < 1500; f++) { c.press(...(f % 211 === 0 ? ['right'] : [])); c.frame(); w.look(); if (c.peek('state') !== 0) harmed++; if (c.peek('kind')) passed++; for (let i = 0; i < 4; i++) if (c.peek('kind', i) && c.peek('where', i) === c.peek('lane')) harmed++; }
+  check('things go by on the other tracks and nobody is hurt', harmed === 0 && passed > 500);
+  check('every frame of the start screen is 262 lines', w.ok(), JSON.stringify(w.seen));
+  const chosen = look(); tap('fire');
+  check('the button starts a run there', c.peek('state') === 1 && look() === chosen);
+  c.poke('state', 2); c.poke('wait', 0); go(3); tap('left');
+  check('after a crash the stick goes back to the start screen', c.peek('state') === 0 && look() === (chosen + 4) % 6);
 }
 
 // --- A player who looks ahead ---------------------------------------------
 if (part === 'player') {
   const c = await begun();
+  toPlace(c, Number(process.argv[3] ?? 0) % 3);
   let best = 0, runs = 0, frames = 0, coins = 0, deaths = {};
   const w = watcher(c);
   while (frames < FRAMES) {
@@ -231,11 +305,11 @@ if (part === 'player') {
     if (c.peek('state') === 2) { runs++; const k = c.peek('kind') + ',' + c.peek('kind', 1); deaths[k] = (deaths[k] ?? 0) + 1; c.go(50); c.go(2, 'fire'); c.go(2); frames += 54; }
     const lane = c.peek('lane'), step = c.peek('speed') + c.peek('speedLo') / 256;
     const things = [0, 1, 2, 3].map((i) => ({ kind: c.peek('kind', i), where: c.peek('where', i), far: c.peek('far', i) })).filter((t) => t.kind && t.far > 17);
-    const mine = things.find((t) => t.where === lane && t.kind !== COIN && t.far < 80);
+    const mine = c.peek('fly') > 40 ? null : things.find((t) => t.where === lane && ![COIN, AIRCOIN, RAMP].includes(t.kind) && t.far < 80);
     if (frames % 4 === 0) {
-      if (mine?.kind === TRAIN) buttons.push(lane === 0 ? 'right' : lane === 2 ? 'left' : random(2) ? 'left' : 'right');
+      if (mine?.kind === TRAIN || mine?.kind === SLOW) buttons.push(lane === 0 ? 'right' : lane === 2 ? 'left' : random(2) ? 'left' : 'right');
       else {
-        const coin = things.find((t) => t.kind === COIN);
+        const coin = things.find((t) => t.kind === COIN || t.kind === RAMP);
         if (coin && coin.where !== lane && coin === things[0]) buttons.push(coin.where > lane ? 'right' : 'left');
       }
     }
@@ -252,6 +326,7 @@ if (part === 'player') {
 // --- Any buttons at all ----------------------------------------------------
 if (part === 'chance') {
   const c = await begun();
+  toPlace(c, Number(process.argv[3] ?? 0) % 3, 1);
   const w = watcher(c);
   const names = ['left', 'right', 'up', 'down', 'fire'];
   for (let i = 0; i < FRAMES; i++) {

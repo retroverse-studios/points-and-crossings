@@ -10,10 +10,11 @@ LISTR   = SCR + 65
 L_PTR   = 0                 ; four of each
 L_SIZE  = 4
 L_END   = 8
-L_RAIL  = 12
+L_PAGE  = 12
 L_DELAY = 16
-L_FINE  = 20
+L_FINE  = 20                ; the nudge, and 2 if missile 0's rail shows behind it
 L_TOP   = 24
+L_PAGE2 = 28
 
     SEG.U VARS
     ORG $80
@@ -42,6 +43,8 @@ held     ds 1               ; stick and button last frame
 runX     ds 1
 lane     ds 1               ; 0 left, 1 middle, 2 right
 jump     ds 1               ; counts down while in the air
+fly      ds 1               ; how much of the flight from a ramp is left
+height   ds 1               ; rows off the ground
 stride   ds 1
 mirror   ds 1               ; 8 when the runner is drawn the other way round
 speed    ds 1
@@ -57,10 +60,11 @@ gap      ds 1               ; until the next thing appears
 pending  ds 1               ; a train is on its way
 runLeft  ds 1               ; coins still to come in this run
 runLane  ds 1
-kind     ds 4               ; 0 none, 1 coin, 2 barrier, 3 train
+sign     ds 1               ; which way the track bends
+runKind  ds 1               ; coins on the track, or in the air
+kind     ds 4               ; 0 none, or as named in game.inc
 where    ds 4               ; which track
 far      ds 4               ; how far away
-count    ds 1
 rnd      ds 1
 rnd2     ds 1
 coins    ds 1
@@ -68,8 +72,9 @@ distLo   ds 1
 distHi   ds 1
 distSub  ds 1
 night    ds 1               ; 0 or 1
-era      ds 1               ; 0 horses, 1 today
-look     ds 1               ; the colours of the ground: era x 2 + night
+place    ds 1               ; 0 city, 1 safari, 2 space
+chosen   ds 1               ; the look a run starts with
+look     ds 1               ; the colours of the ground: place x 2 + night
 lookOld  ds 1               ; and what they were
 townNew  ds 1               ; the skyline has to change
 nightAt  ds 1               ; rows above this have changed over
@@ -77,6 +82,7 @@ snd      ds 1               ; which sound
 sndTime  ds 1
 wait     ds 1
 rails    ds 1               ; which track missile 1 draws: 1 left, 2 middle, 3 right
+bank     ds 1               ; that draws the track this time
 warn     ds 1               ; the colour of that rail
     ECHO "Memory used:", [* - $80]d, "of 128"
 

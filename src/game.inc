@@ -2,8 +2,12 @@
 
 FIRSTX  = 20                ; the furthest left player 1 can be put
 COIN    = 1
-FENCE   = 2
-TRAIN   = 3
+FENCE   = 2                 ; can be jumped
+TRAIN   = 3                 ; or an elephant, or a flying saucer: comes at you
+SLOW    = 4                 ; stands on the track: a person, a zebra, an alien
+RAMP    = 5
+AIRCOIN = 6
+CLEAR   = 12                ; high enough to go over anything
 CROWD   = 3                 ; rows needed between two things, one above another
 
 Reset SUBROUTINE
@@ -60,6 +64,12 @@ Frame SUBROUTINE
     jsr Meet
     jsr Appear
     jsr PickRail
+    lda place               ; three banks for each place, from bank 2
+    asl
+    adc place
+    adc rails
+    adc #1
+    sta bank
     jsr PlaceThings
     jsr PlaceRails
     jsr Pointers
@@ -67,14 +77,7 @@ Frame SUBROUTINE
 .vwait
     lda INTIM
     bne .vwait
-    ldx rails
-    lda era
-    beq .bank
-    inx
-    inx
-    inx
-.bank
-    jmp ToPicture
+    jmp ToTop
 
 AfterPicture SUBROUTINE
     sta WSYNC               ; so the wait always ends at the same place in a line
@@ -111,17 +114,15 @@ Begin SUBROUTINE                       ; a new run
     sta distHi
     sta distSub
     sta jump
+    sta fly
+    sta sndTime
     sta pending
     sta runLeft
-    sta night
-    sta nightAt
-    sta look
-    sta era
-    sta sndTime
-    lda #1
-    sta townNew
-    lda #0
-    sta speedLo
+    lda chosen
+    cmp look
+    beq .here
+    jsr Show
+.here
     lda #1
     sta state
     sta lane
@@ -133,6 +134,21 @@ Begin SUBROUTINE                       ; a new run
     sta gap
     lda #10
     sta bendTo
+    rts
+
+; Go to the place and time of day in A. The new colours come down the track.
+Show SUBROUTINE
+    ldx look
+    stx lookOld
+    sta look
+    lsr
+    sta place
+    lda #0
+    rol
+    sta night
+    lda #65
+    sta nightAt
+    sta townNew
     rts
 
 Control SUBROUTINE
@@ -175,6 +191,7 @@ Control SUBROUTINE
     dec lane
 .notLeft
     lda jump
+    ora fly
     bne .inAir
     lda tmp
     and #$11                ; up, or the button
@@ -192,10 +209,58 @@ Control SUBROUTINE
     dec wait
     rts
 .waiting
+    ; The start screen: left and right for the place, up and down for day or
+    ; night, and the button to go.
     lda tmp
-    and #1
-    beq .no
+    lsr
+    bcc .noFire
     jmp Begin
+.noFire
+    ldx chosen
+    asl tmp
+    bcc .notNext
+    inx
+    inx
+    cpx #PLACES*2
+    bcc .pick
+    txa
+    sbc #PLACES*2           ; the carry is set
+    tax
+    bpl .pick
+.notNext
+    asl tmp
+    bcc .notBack
+    dex
+    dex
+    bpl .pick
+    txa
+    clc
+    adc #PLACES*2
+    tax
+    bpl .pick
+.notBack
+    lda tmp
+    and #$C0                ; what were up and down
+    beq .no
+    txa
+    eor #1
+    tax
+.pick
+    stx chosen
+    lda #0
+    sta state
+    sta pending
+    sta runLeft
+    sta kind
+    sta kind+1
+    sta kind+2
+    sta kind+3
+    lda #30
+    sta gap
+    lda #1
+    sta lane
+    txa
+    jmp Show
 .no
     rts
 
@@ -228,10 +293,29 @@ Travel SUBROUTINE
 .setX
     sta runX
 .there
-    lda jump
+    ; How high: a flight goes by how far, a jump by how long.
+    lda fly
+    beq .noFlight
+    sec
+    sbc step
+    bcs .flying
+    lda #0
+.flying
+    sta fly
+    lsr
+    lsr
+    tax
+    lda FlyHeight,x
+    jmp .high
+.noFlight
+    ldx jump
     beq .ground
-    dec jump
+    dex
+    stx jump
 .ground
+    lda Height,x
+.high
+    sta height
     lda state
     cmp #2
     bne .move
@@ -320,7 +404,7 @@ Travel SUBROUTINE
 .town
     lda state
     bne .play
-    rts
+    jmp .moved              ; the start screen: things move, but nothing counts
 .play
     ; How far, and faster with it.
     lda distSub
@@ -354,27 +438,26 @@ Travel SUBROUTINE
     bcc .fastest
     inc speed
 .fastest
-    ; Day turns to night, and back, every hundred. Every second time it is
-    ; another era.
-    lda distLo
-    bne .moved
+    ; Day turns to night, or night to day, half way through a place. At every
+    ; hundred it turns back, in the next place.
     lda look
-    sta lookOld
-    lda distHi
-    and #3
-    sta look
-    lsr
-    cmp era
-    sta era
-    beq .sameEra
-    inc townNew
-.sameEra
-    lda look
-    and #1
-    sta night
-    lda #65
-    sta nightAt
+    ldx distLo
+    beq .nextPlace
+    cpx #$50
     bne .moved
+    eor #1
+    jsr Show
+    jmp .moved
+.nextPlace
+    eor #1
+    clc
+    adc #2
+    cmp #PLACES*2
+    bcc .go
+    sbc #PLACES*2
+.go
+    jsr Show
+    jmp .moved
 .sameDist
     sta distSub
 .moved
@@ -436,20 +519,20 @@ Travel SUBROUTINE
 Meet SUBROUTINE
     lda state
     cmp #1
-    bne .miss
+    bne .none
     ldx #0
     lda kind,x
-    beq .miss
+    beq .none
     lda far,x
     cmp #RUNNER_Z+3
-    bcs .miss
+    bcs .none
     cmp #RUNNER_Z-5
-    bcc .miss
+    bcc .none
     ldy kind,x
     cpy #TRAIN
     bne .close
     cmp #RUNNER_Z+1         ; a train has to be right on top of you
-    bcs .miss
+    bcs .none
 .close
     ; On the same track? By where the runner is, not where they are going.
     ldy where,x
@@ -461,15 +544,19 @@ Meet SUBROUTINE
     adc #1
 .pos
     cmp #14
-    bcs .miss
-    ldy jump
-    lda Height,y
-    tay
+    bcs .none
+    ldy height
     lda kind,x
     cmp #COIN
     beq .coin
-    cmp #TRAIN
-    beq .crash
+    cmp #AIRCOIN
+    beq .airCoin
+    cmp #RAMP
+    beq .ramp
+    cpy #CLEAR
+    bcs .none
+    cmp #FENCE
+    bne .crash
     cpy #4                  ; high enough to clear a barrier?
     bcs .miss
 .crash
@@ -479,9 +566,27 @@ Meet SUBROUTINE
     sta wait
     lda #0
     sta jump
+    sta fly
+    sta height
     lda #3
     ldx #40
     jmp Sound
+.none
+    rts
+.ramp
+    cpy #6                  ; above it already
+    bcs .miss
+    lda fly
+    bne .miss
+    sta jump
+    lda #FLIGHT
+    sta fly
+    lda #4
+    ldx #24
+    jmp Sound
+.airCoin
+    cpy #8
+    bcc .miss
 .coin
     lda #0
     sta kind,x              ; the list closes up on the next frame
@@ -505,25 +610,21 @@ JUMPTIME = 26
 Height SUBROUTINE
     .byte 0,1,3,4,5,7,8,9,9,10,10,11,11,11,11,11,10,10,9,9,8,7,5,4,3,1,0
 
-; The skyline of this era.
+; The skyline of this place.
 NewTown SUBROUTINE
+    ldx place
+    ldy TownEnd,x
+    ldx #17
+.copy
+    lda Skylines,y
+    sta skyline,x
+    dey
+    dex
+    bpl .copy
     lda #0
     sta townNew
-    ldx #17
-    lda era
-    bne .second
-.first
-    lda Skyline0,x
-    sta skyline,x
-    dex
-    bpl .first
     rts
-.second
-    lda Skyline1,x
-    sta skyline,x
-    dex
-    bpl .second
-    rts
+TownEnd .byte 17,35,53
 
 ; Turning right moves the town left by a block, and the other way about.
 TownLeft SUBROUTINE
@@ -582,8 +683,8 @@ TownRight SUBROUTINE
 ; ------------------------------------------------------ what comes along
 Appear SUBROUTINE
     lda state
-    cmp #1
-    bne .out
+    cmp #2                  ; on the start screen things go by as well
+    beq .out
     lda gap
     sec
     sbc step
@@ -621,11 +722,10 @@ Appear SUBROUTINE
     sta gap
     rts
 .noTrain
-    ; Leave the track clear when one era gives way to the next, so that no
-    ; coach turns into a train on its way.
-    lda distHi
-    lsr
-    bcc .carryOn
+    ; Leave the track clear when one place gives way to the next, so that no
+    ; train turns into an elephant on its way.
+    lda state
+    beq .carryOn
     lda distLo
     cmp #$91
     bcc .carryOn
@@ -644,37 +744,60 @@ Appear SUBROUTINE
     and #3
     tay
     lda Lanes,y
+    ldy state
+    bne .lane
+    cmp lane                ; nobody gets hurt on the start screen
+    bne .lane
+    eor #1                  ; the middle track becomes the left one
+.lane
     sta runLane
     lda rnd2
     and #7
-    cmp #3
-    bcc .newCoins
-    cmp #5
-    bcc .barrier
+    tay
+    lda Choices,y
+    cmp #TRAIN
+    bne .notFast
     inc pending             ; leave the track clear ahead of a train
     lda #90
     sta gap
     rts
-.barrier
-    lda #FENCE
+.notFast
+    cmp #COIN
+    beq .newCoins
+    cmp #RAMP
+    bne .one
+    lda #3                  ; and three coins in the air after it
+    sta runLeft
+    lda #AIRCOIN
+    sta runKind
+    lda #36
+    sta gap
+    lda #RAMP
+    bne .put
+.one
+    ldy #48
+    sty gap
+.put
     sta kind,x
     lda runLane
     sta where,x
-    lda #48
-    sta gap
     rts
 .newCoins
-    adc #3
+    sta runKind
+    lda rnd
+    and #3
+    adc #2                  ; the carry is set: 3 to 6
     sta runLeft
 .coins
+    ldy #36
     dec runLeft
-    lda #COIN
-    sta kind,x
-    lda runLane
-    sta where,x
-    lda #40
-    sta gap
-    rts
+    bne .more
+    ldy #56                 ; time to land
+.more
+    sty gap
+    lda runKind
+    bne .put
+Choices .byte COIN,RAMP,SLOW,TRAIN,FENCE,TRAIN,COIN,RAMP
 Lanes .byte 0,1,2,1
 
 ; Which rail should missile 1 draw? It takes the colour of trains and coins,
@@ -682,8 +805,8 @@ Lanes .byte 0,1,2,1
 ; train is on its way its rail flashes, before the train can be seen.
 PickRail SUBROUTINE
     lda state
-    cmp #1
-    bne .plain
+    cmp #2
+    beq .plain
     ldx #0
 .look
     lda kind,x
@@ -701,8 +824,7 @@ PickRail SUBROUTINE
     iny
     sty rails
 .plain
-    ldy era
-    lda RailOf,y
+    lda #RAIL
     sta warn
     rts
 .train
@@ -719,41 +841,38 @@ PickRail SUBROUTINE
 
 ; ----------------------------------------------- what to draw, and where
 PlaceThings SUBROUTINE
-    ldy #0                  ; how many to draw
-    sty tmp2                ; the top of the one before
-    dey
-    sty event
-    sty end
-    iny
-    sty top
-    lda #0
-    sta count
+    ldx #0
+    stx tmp2                ; the top of the one before
+    stx top
+    dex
+    stx event
+    stx end
+    lda bendNow             ; how far the track bends, for every row
+    sec
+    sbc #10
+    sta sign
+    bcs .bent
+    eor #$FF
+    adc #1
+.bent
+    tay
+    lda BendLo,y
+    sta picPtr
+    lda BendHi,y
+    sta picPtr+1
     ldx #0
 .thing
     lda kind,x
-    bne .is
-    inx
-    cpx #4
-    bne .thing
-    rts
-.hidden
-.skip
-    ldx tmp
-    inx
-    cpx #4
-    bne .thing
-    rts
-.is
-    stx tmp
+    beq .next
     lda far,x
     cmp #FAR_Z+1
-    bcs .skip
+    bcs .next
     tay
     lda RowOf,y
     sta fine                ; the row it stands on
     bmi .low
     cmp tmp2                ; room above the one before?
-    bcc .skip
+    bcc .next
 .low
     tay
     bpl .onScreen
@@ -765,23 +884,37 @@ PlaceThings SUBROUTINE
     clc
     adc KindAt-1,y
     tay                     ; which picture
+    lda fine
+    clc
+    adc PicHigh,y
+    beq .next
+    bpl .seen
+.next
+    inx
+    cpx #4
+    bne .thing
+    rts
+.seen
+    stx tmp
     ldx event
     inx                     ; which place in the list
+    stx event
+    sta LISTW+L_TOP,x
+    adc #CROWD              ; the carry is a borrow at most: see .low
+    sta tmp2
     lda PicPtr,y
     sec
     sbc fine
     sta LISTW+L_PTR,x
     lda PicSize,y
     sta LISTW+L_SIZE,x
-    lda fine
+    lda PicPage,y
+    sta LISTW+L_PAGE,x
     clc
-    adc PicHigh,y
-    beq .hidden
-    bmi .hidden
-    sta LISTW+L_TOP,x
-    clc
-    adc #CROWD
-    sta tmp2
+    adc #2                  ; the colours are two pages on
+    sta LISTW+L_PAGE2,x
+    lda PicHalf,y
+    sta skyPtr              ; borrowed until the picture starts
     lda fine
     beq .never
     bmi .never
@@ -791,83 +924,65 @@ PlaceThings SUBROUTINE
 .never
     lda #$FF
     sta LISTW+L_END,x
-    lda PicHalf,y
-    sta skyPtr              ; borrowed until the picture starts
     ; Across: the middle, the bend, the track, less half its width.
-    lda bendNow
-    sec
-    sbc #10
-    php
-    bcs .pos
-    eor #$FF
-    adc #1
-.pos
-    tay
-    lda BendLo,y
-    sta picPtr
-    lda BendHi,y
-    sta picPtr+1
+    ldx tmp
+    lda where,x
+    tax
     ldy delay
     lda (picPtr),y
-    plp
-    bcs .right
+    bit sign
+    bpl .right
     eor #$FF
+    clc
     adc #1
 .right
     clc
-    adc #CENTRE
+    adc #CENTRE-FIRSTX
     sec
     sbc skyPtr
-    sta skyPtr
-    stx event
-    ldx tmp
-    lda where,x
-    ldx event
-    cmp #1
+    dex
     beq .middle
-    bcs .rightLane
-    lda skyPtr
-    sec
-    sbc Spread,y
-    sta skyPtr
-    lda rails               ; missile 0 draws the left rail, but for 1
-    cmp #1
-    beq .middle
-    lda #0
-    beq .laneDone
-.rightLane
-    lda skyPtr
+    bmi .leftLane
     clc
     adc Spread,y
-    sta skyPtr
-    lda rails               ; and then it draws the right one
-    cmp #1
-    bne .middle
-    lda #0
+    ldx #0                  ; missile 0 draws the right rail
+    ldy rails               ; when missile 1 has the left one
+    dey
     beq .laneDone
-.middle
-    lda #2
-.laneDone
-    sta LISTW+L_RAIL,x
-    lda skyPtr
+    bne .middle
+.leftLane
     sec
-    sbc #FIRSTX
+    sbc Spread,y
+    ldx #0                  ; and otherwise the left one
+    ldy rails
+    dey
+    bne .laneDone
+.middle
+    ldx #2                  ; its rail shows behind this
+.laneDone
+    stx skyPtr
     ldy #$FF
+    cmp #75                 ; five steps at once
+    bcc .near
+    sbc #75
+    ldy #4
+.near
     sec
 .div
     iny
     sbc #15
     bcs .div
     adc #15                 ; what is left, 0 to 14
-    stx event
     tax
     lda FineOf,x
+    ora skyPtr
     ldx event
     sta LISTW+L_FINE,x
     tya
     sta LISTW+L_DELAY,x
-    jmp .skip
-KindAt  .byte 0,7,14
+    ldx tmp
+    jmp .next
+KindAt  .byte 0,7,14,21,28,35
 FineOf  .byte $70,$60,$50,$40,$30,$20,$10,$00,$F0,$E0,$D0,$C0,$B0,$A0,$90
 
 ; The three rails at the horizon.
@@ -947,7 +1062,7 @@ Place SUBROUTINE                       ; object X at A
 ; --------------------------------------------------- everything it reads
 Pointers SUBROUTINE
     ldx #10
-    lda #>Digits
+    lda #>DIGITS_AT
 .hi
     sta digit+1,x
     dex
@@ -980,10 +1095,6 @@ Pointers SUBROUTINE
     sta turnPtr
     lda TurnHi,x
     sta turnPtr+1
-    lda #>Pics
-    sta picPtr+1
-    lda #>PicColours
-    sta picCol+1
 
     ; The runner: which picture, how high.
     lda #0
@@ -993,7 +1104,7 @@ Pointers SUBROUTINE
     cmp #2
     beq .pose
     dey
-    lda jump
+    lda height
     bne .pose
     lda stride
     lsr
@@ -1014,8 +1125,7 @@ Pointers SUBROUTINE
     lda #8
     sta mirror
 .pose
-    ldx jump
-    lda Height,x
+    lda height
     clc
     adc #FEET
     sta tmp
@@ -1026,11 +1136,11 @@ Pointers SUBROUTINE
     lda FrameHi,y
     sbc #0
     sta runPtr+1
-    lda #<[RunnerColour+COLOUR0]
+    lda #<[COLOURS_AT+COLOUR0]
     sec
     sbc tmp
     sta colB
-    lda #>[RunnerColour+COLOUR0]
+    lda #>[COLOURS_AT+COLOUR0]
     sbc #0
     sta colB+1
     lda rails
@@ -1047,9 +1157,9 @@ Pointers SUBROUTINE
     sta colA+1
     rts
 .rail
-    lda #<[RunnerColour+COLOUR0+16]
+    lda #<[COLOURS_AT+COLOUR0+16]
     sta colA
-    lda #>[RunnerColour+COLOUR0+16]
+    lda #>[COLOURS_AT+COLOUR0+16]
     sta colA+1
     rts
 .railRight                  ; the same the other way about
@@ -1060,9 +1170,9 @@ Pointers SUBROUTINE
     lda runX
     cmp #CENTRE-5
     bcs .hidden
-    lda #<[RunnerColour+COLOUR0+16]
+    lda #<[COLOURS_AT+COLOUR0+16]
     sta colB
-    lda #>[RunnerColour+COLOUR0+16]
+    lda #>[COLOURS_AT+COLOUR0+16]
     sta colB+1
 .hidden
     rts
@@ -1079,18 +1189,18 @@ TwoDigits SUBROUTINE
     asl
     sta digit+2,x
     rts
-FrameLo .byte <[Runner+FRAME0],<[Runner+FRAME1],<[Runner+FRAME2],<[Runner+FRAME3]
-FrameHi .byte >[Runner+FRAME0],>[Runner+FRAME1],>[Runner+FRAME2],>[Runner+FRAME3]
+FrameLo .byte <[RUNNER_AT+FRAME0],<[RUNNER_AT+FRAME1],<[RUNNER_AT+FRAME2],<[RUNNER_AT+FRAME3]
+FrameHi .byte >[RUNNER_AT+FRAME0],>[RUNNER_AT+FRAME1],>[RUNNER_AT+FRAME2],>[RUNNER_AT+FRAME3]
 TurnLo SUBROUTINE
 N SET 0
     REPEAT 21
-    .byte <[Turn0+N]
+    .byte <[TURN_AT+N]
 N SET N+65
     REPEND
 TurnHi SUBROUTINE
 N SET 0
     REPEAT 21
-    .byte >[Turn0+N]
+    .byte >[TURN_AT+N]
 N SET N+65
     REPEND
 
@@ -1104,6 +1214,8 @@ Sounds SUBROUTINE
     beq .coin
     cpx #2
     beq .hop
+    cpx #4
+    beq .launch
     ; A crash: a noise that falls and fades.
     lsr
     lsr
@@ -1134,6 +1246,13 @@ Sounds SUBROUTINE
     lda #4
     sta AUDV0
     bne .second
+.launch                     ; up and up
+    sta AUDF0
+    lda #12
+    sta AUDC0
+    lda #6
+    sta AUDV0
+    bne .second
 .quiet
     sta AUDV0
 .second
@@ -1149,7 +1268,7 @@ Sounds SUBROUTINE
     inx
     cpx #4
     bne .look
-    ldy jump
+    ldy height
     bne .hush
     lda stride
     and #$0F
@@ -1170,35 +1289,22 @@ Sounds SUBROUTINE
     lsr
     eor #$0F
     sta AUDV1
-    lda era
-    bne .engine
-    ; Hooves: two quick knocks and a gap, louder as they come.
-    lda frame
-    and #15
-    lsr
-    cmp #1
-    beq .knock
-    cmp #3
-    beq .knock
-    lda #0
-    sta AUDV1
-    rts
-.knock
-    adc #7                  ; the second a little lower
-    sta AUDF1
-    lda #12
-    sta AUDC1
-    rts
-.engine
-    lda #3
+    ldx place
+    lda EngineC,x
     sta AUDC1
     lda frame
-    and #4
-    lsr
-    lsr
-    adc #12
+    and EngineBeat,x
+    beq .up
+    lda #1
+.up
+    clc
+    adc EngineF,x
     sta AUDF1
     rts
+; A train, heavy feet, a hum.
+EngineC    .byte 3, 8, 4
+EngineF    .byte 12, 28, 20
+EngineBeat .byte 4, 8, 2
 .hush
     lda #0
     sta AUDV1

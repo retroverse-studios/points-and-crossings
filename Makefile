@@ -17,36 +17,34 @@ $(GEN)/bank0.inc: tools/tables.py
 INCLUDES := -Isrc -I$(GEN) -I$(DASM_INC)
 SHARED   := src/memory.inc src/switches.inc $(GEN)/bank0.inc
 
-PICTURES := build/picture01.bin build/picture02.bin build/picture03.bin \
-            build/picture11.bin build/picture12.bin build/picture13.bin
+TRACKS   := $(foreach p,0 1 2,$(foreach r,1 2 3,build/track$(p)$(r).bin))
+SPARE    := $(foreach n,1 2 3 4 5,build/spare.bin)
 
-# The picture: an era, 0 or 1, and one of the three ways of drawing. They hold
-# the same tables at the same addresses.
-build/picture%.bin: src/picture.asm src/picture.inc $(SHARED)
-	@n=$*; set -x; dasm src/picture.asm -DERA=$${n%?} -DRAILS=$${n#?} $(INCLUDES) -f3 -v0 -o$@ -lbuild/picture$*.lst -sbuild/picture$*.sym
+# The track: a place, and one of the three ways of drawing.
+build/track%.bin: src/track.asm src/track.inc src/macros.inc $(SHARED)
+	@n=$*; set -x; dasm src/track.asm -DPLACE=$${n%?} -DRAILS=$${n#?} $(INCLUDES) -f3 -v0 -o$@ -lbuild/track$*.lst -sbuild/track$*.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-build/ground.bin: src/ground.asm $(SHARED)
-	dasm src/ground.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/ground.lst -sbuild/ground.sym
+build/sky.bin: src/sky.asm src/top.inc src/macros.inc $(SHARED)
+	dasm src/sky.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/sky.lst -sbuild/sky.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-# The game needs to know where some of those tables are.
-$(GEN)/picture_addresses.inc: $(PICTURES) tools/addresses.py
-	python3 tools/addresses.py $@
+build/spare.bin: src/spare.asm $(SHARED)
+	dasm src/spare.asm $(INCLUDES) -f3 -v0 -o$@
 
-build/game.bin: src/main.asm src/game.inc $(SHARED) $(GEN)/picture_addresses.inc
+build/game.bin: src/main.asm src/game.inc $(SHARED)
 	dasm src/main.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/points.lst -sbuild/points.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-$(ROM): build/game.bin $(PICTURES) build/ground.bin
-	cat $^ > $@
+$(ROM): build/game.bin build/sky.bin $(TRACKS) build/spare.bin
+	cat build/game.bin build/sky.bin $(TRACKS) $(SPARE) > $@
 
 run: $(ROM)
 	@echo "Space or F2 starts (Fn+F2 on a Mac laptop). Left and right change track. Up or space jumps."
-	stella -bs F4SC $(ROM)
+	stella -bs EFSC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet rails-1 rails-2 rails-3 things-0 things-1 colours-0 colours-1 eras slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
+PARTS := meet rails-1 rails-2 rails-3 things-0 things-1 things-2 colours-0 colours-1 colours-2 places-0 places-1 places-2 menu slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)

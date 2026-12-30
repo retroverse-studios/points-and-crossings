@@ -37,7 +37,7 @@ Every console switch the finished game uses will also be reachable from the joys
 
 ## 3. The machine
 
-- An ordinary 32K cartridge with 128 bytes of extra memory (F4 with a Superchip). No helper processor.
+- An ordinary 64K cartridge with 128 bytes of extra memory (EF with a Superchip). No helper processor.
 - NTSC, 262 lines on every frame.
 - **Nothing flickers.** If two things cannot be drawn on the same lines, the nearer one is drawn and the other waits until there is room.
 
@@ -67,7 +67,7 @@ Every console switch the finished game uses will also be reachable from the joys
 - **Missile 0 goes with the runner.** It draws a rail to one side, and its colour is changed twice on each line: once for the rail and once for the runner.
 - **The ball** has a colour of its own.
 
-Which object draws which rail is built into the drawing code, so there are three versions of it, each in its own 4K. The game picks one on every frame:
+Which object draws which rail is built into the drawing code, so there are three versions of it for each place, each in its own 4K. The game picks one on every frame:
 
 | Train on | Missile 1 | Ball | Missile 0 |
 |---|---|---|---|
@@ -86,30 +86,38 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free, in bytes: 610 in the game's bank, 218 in each picture bank, 2,705 in the ground's bank, and 25 of memory for the stack and anything new.
+- Free, in bytes: 285 in the game's bank, 1,386 in the bank for the sky and the ground, and 20 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
 - A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
 
+- The coins stop counting at 99, and a good run now gets there in about 300.
+- The second coin in the air appears late, when there is room to draw it above the first.
 - On some bends a rail wobbles by one dot from row to row, because its two nudges are rounded separately.
 
 Trains are drawn from the front only. Michael says that is fine.
 
-## 7. The eras
+## 7. The places
 
-An era changes the pictures, the runner's clothes, the ground, the sky, the skyline and the sounds. Sizes, speeds and rules stay the same. They are all in `ERAS` in `tools/tables.py`.
+The horses and coaches of test 3 are gone. From the front a coach was a red block 8 dots wide, and it was not different enough. Bold shapes read better than true ones, and anything that stands on the track is now seen from the side.
 
-| Distance | Era | Time | On the track |
+A place changes the pictures, the runner's clothes, the ground, the sky, the skyline and the sounds. Sizes, speeds and rules stay the same. They are all in `PLACES` in `tools/tables.py`.
+
+| Place | Comes at you, with a red rail | Stands on the track | To jump |
 |---|---|---|---|
-| 0 | Horses and coaches | Day | Coaches, wooden fences |
-| 100 | | Night | |
-| 200 | Today | Day | Trains, barriers |
-| 300 | | Night | |
-| 400 | Horses again | Day | |
+| City | Train | Person | Barrier |
+| Safari | Elephant | Zebra | Log |
+| Space | Flying saucer | Alien | Barrier |
 
-Nothing new appears for the last few steps before 200 and 400, so a coach never turns into a train on its way.
+**The start screen** is the place itself, with things going by on the other tracks. Left and right change the place, up and down change day to night, and fire starts. A run changes from day to night at 50 and goes on to the next place at 100. Nothing new appears for the last few steps before that, so a train never turns into an elephant on its way.
 
-Each era takes three banks of 4K. A 32K cartridge holds two eras, and a 64K one would hold four. The pictures of two horses side by side were too small to read, so a coach has one horse, between its wheels.
+**Ramps** are in every place. A ramp throws the runner 17 rows up, where a jump goes 11, and the flight is measured by distance, so it covers the same ground at any speed. Three coins in the air come after it. High up, the runner clears anything.
+
+**A coin in the air** is one tall picture: a coin, empty rows, and a shadow on the track. The shadow is what shows that it is floating. Without it the coin would look like one further away.
+
+**Room.** Each place takes three banks of 4K. The game and the sky take two more, and 64K is sixteen banks. So one more place fits as things are. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends.
+
+**Next:** water (sailing boat, speedboat, shark, octopus) and mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
 
 ## 8. After the test
 
@@ -118,7 +126,7 @@ In the order I would try them, if the answer is yes:
 1. Running on the roofs of trains, reached by a ramp or a jump. The view would have to rise.
 2. Things side by side, using player 0 above the runner.
 3. Points: a lever on the track that sends a train, or you, onto another line. That would give the name a second meaning, and no game found so far does it.
-4. A title screen, options, music, and a report by QR code at the end.
+4. A title, music, and a report by QR code at the end.
 
 ## 9. Ideas for variety
 

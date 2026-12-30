@@ -1,14 +1,15 @@
 ; The same bytes in every bank, so the program can step from one to another.
-; Each jump is only ever taken in the bank where its label exists.
+; Each jump is only ever taken to a bank where its label exists. Touching $FFE0
+; to $FFEF changes bank, so nothing may be kept there.
 ;
-;   bank 0         the game
-;   banks 1 to 3   the picture in the first era, drawn three ways
-;   banks 4 to 6   the picture in the second
-;   bank 7         the colours of the ground
-    IFNCONST Picture
-Picture = 0
-    ENDIF
-    IFNCONST PaintGround
+;   bank 0          the game
+;   bank 1          the sky, and the colours of the ground
+;   banks 2 to 4    the track in the first place, drawn three ways
+;   banks 5 to 10   the same for the second and third
+;   the rest        spare
+STUBS = $FFB8
+    IFNCONST Top
+Top = 0
 PaintGround = 0
     ENDIF
     IFNCONST AfterPicture
@@ -16,25 +17,32 @@ AfterPicture = 0
 AfterGround = 0
 Reset = 0
     ENDIF
-    IF * > $FFD4
-    ECHO "This bank is too full by", [* - $FFD4]d
+    IF * > STUBS
+    ECHO "This bank is too full by", [* - STUBS]d
     ERR
     ENDIF
-    ORG $FFD4
-ToPicture                   ; X = the bank
-    sta $FFF4,x
-    jmp Picture
+    ORG STUBS
+ToTop
+    sta $FFE1
+    jmp Top
+ToTrack                     ; X = the bank
+    sta $FFE0,x
+    jmp ROW_AT
 ToGame
-    sta $FFF4
+    lda $FFE0               ; this form is how some emulators know the cartridge
     jmp AfterPicture
 ToGround
-    sta $FFFB
+    sta $FFE1
     jmp PaintGround
 FromGround
-    sta $FFF4
+    lda $FFE0
     jmp AfterGround
 Start
-    sta $FFF4
+    sta $FFE0
     jmp Reset
-    ORG $FFFA
-    .word Start, Start, Start
+    IF * > $FFE0
+    ERR
+    ENDIF
+    ORG $FFF8
+    .byte "EFSC"            ; and this is how the others do
+    .word Start, Start

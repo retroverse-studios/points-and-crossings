@@ -1,8 +1,9 @@
-; Bank 7: the colours of the ground.
+; Bank 1: the top of the picture, and the colours of the ground.
 ;
+; The ground is coloured while nothing is being drawn.
 ; Each row knows how far away it is. Add how far we have run, and one bit of
 ; the answer says which of the two colours it is. New colours, for night or for
-; another era, come down the track from the horizon.
+; another place, come down the track from the horizon.
 
     processor 6502
     include "vcs.h"
@@ -34,6 +35,10 @@
     SEG CODE
     ORG $F000
     ds 256,0
+    include "digits.inc"
+    include "macros.inc"
+    include "top.inc"
+
 newLook = picPtr            ; borrowed: the picture sets them again
 oldLook = picCol
 
@@ -94,9 +99,14 @@ Paint2 SUBROUTINE
     BANDS 2
 Paint3 SUBROUTINE
     BANDS 3
-PaintLo .byte <Paint0, <Paint1, <Paint2, <Paint3
-PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3
+Paint4 SUBROUTINE
+    BANDS 4
+Paint5 SUBROUTINE
+    BANDS 5
+PaintLo .byte <Paint0, <Paint1, <Paint2, <Paint3, <Paint4, <Paint5
+PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3, >Paint4, >Paint5
 
     include "ground.inc"
-    ECHO "Ground bank free:", [$FFD4 - *]d
+    include "skies.inc"
+    ECHO "Sky and ground bank free:", [STUBS - *]d
     include "switches.inc"

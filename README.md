@@ -1,46 +1,57 @@
 # Points & Crossings
 
-A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right. You run along them, change tracks, pick up coins, jump the barriers and keep out of the way of the trains.
+A running game for the Atari 2600. Three railway tracks run into the screen and bend left and right, through a city, a safari and outer space. You run along them, change tracks, pick up coins, jump the barriers, fly off the ramps and keep out of the way of trains, elephants and flying saucers.
 
 *Points* are what a railway calls its switches, and *crossings* are where one track goes over another. They are also what you score and what you do.
 
-![A coach coming down the left track in the age of horses](shots/coach.png)
-![A train coming down the left track, the runner on the right](shots/train.png)
-![Jumping a barrier](shots/jump.png)
-![Night coming down the track from the horizon](shots/nightfall.png)
+![The city: somebody on the middle track, and the left rail red](shots/city.png)
+![Safari: coins in the air after a ramp, each over its shadow](shots/safari.png)
+![Space: a flying saucer on the left track](shots/space.png)
 
-**Status, 2026-12-30:** the third test cartridge can be played, with two eras: horses and coaches, then today. It asks one question: does running into the screen feel fast and smooth on this machine? The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** the fourth test cartridge can be played. It has three places, by day and by night, and ramps with coins in the air. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-3.bin`](cart/points-and-crossings-test-3.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-4.bin`](cart/points-and-crossings-test-4.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
+| Left, right, before you start | Choose the place: city, safari or space |
+| Up, down, before you start | Choose day or night |
 | Fire (space) | Starts, and starts again after a crash |
 | Left, right | One track over |
 | Up, or fire | Jumps |
+| Left, right, up or down after a crash | Back to choosing |
 | RESET (F2, or Fn+F2 on a Mac laptop) | Starts again at any time |
 
-Pick up the coins. Jump the fences and barriers, or go round them. Go round the coaches and trains: they cannot be jumped, and they come faster than anything else. The numbers at the top are coins, then distance.
+Pick up the coins. Jump the fences, or go round them. Go round everything else. The numbers at the top are coins, then distance.
 
-**Red rails.** A rail that flashes red has a coach or a train coming on it. Get off it.
+| Place | Comes at you | Stands on the track |
+|---|---|---|
+| City | Trains | People |
+| Safari | Elephants | Zebras |
+| Space | Flying saucers | Aliens |
+
+**Red rails.** A rail that flashes red has something fast coming on it. Get off it.
+
+**Ramps.** Run onto one and it throws you into the air, high enough for the coins floating above the track, and high enough to clear anything. Each of those coins has a shadow on the track under it.
 
 **Decoys.** A coin can throw a false glint on another rail, level with itself. The glint is worth nothing. Look for the coin.
 
-**The eras.** You start in the age of horses and coaches. Night falls at 100. At 200 it is morning, and today: trains, and a town. At 300 night falls again, and at 400 you are back with the horses. It keeps getting faster all the way.
+**On the way.** Night falls after 50, and at 100 you are in the next place. If you start at night, it is the other way about. It keeps getting faster all the way.
 
 ## How it is built
 
-An ordinary 32K cartridge with a Superchip, which is 128 bytes of extra memory. There is no helper processor in it. It needs [dasm](https://dasm-assembler.github.io/) and Python 3 to build, and Node for the tests.
+An ordinary 64K cartridge with a Superchip, which is 128 bytes of extra memory. There is no helper processor in it. It needs [dasm](https://dasm-assembler.github.io/) and Python 3 to build, and Node for the tests.
 
     make
     npm install
     make -j8 test
 
-- `src/game.inc` runs the game and `src/picture.inc` draws it. The drawing is built three times for each era, one for each track a train can be on. `src/ground.asm` colours the ground.
+- `src/game.inc` runs the game. `src/top.inc` draws the score and the sky, and `src/track.inc` draws the track. The track is built three times for each place, one for each track a train can be on. `src/sky.asm` colours the ground.
 - `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there.
 - `tests/play.mjs` plays the cartridge and checks it.
+- `look/` has the sheets of things to dodge that the places were chosen from.
 
 ## Who made this, and how
 

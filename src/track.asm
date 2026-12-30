@@ -1,4 +1,4 @@
-; The picture: three times over, for each era.
+; The track: three times over, for each place.
 ;
 ; Missile 1 has the colour of player 1, which draws the trains and coins. So
 ; missile 1 should draw the rail that the train is on, where it is hidden or
@@ -8,6 +8,8 @@
 ;   1         left        middle     right
 ;   2         middle      right      left
 ;   3         right       middle     left
+;
+; The tables are at the same addresses in all of these banks.
 
     processor 6502
     include "vcs.h"
@@ -17,18 +19,22 @@
     SEG CODE
     ORG $F000
     ds 256,0
-    include "digits.inc"
-    include "picture.inc"
-    IF * > TABLES
-    ECHO "The drawing code is too long by", [* - TABLES]d
+    include "spread.inc"
+    include "macros.inc"
+    include "track.inc"
+    IF * > TURN_AT
+    ECHO "The drawing code is too long by", [* - TURN_AT]d
     ERR
     ENDIF
-    ORG TABLES              ; the same place in all three banks
+    ORG TURN_AT
     include "bends.inc"
-    IF ERA = 0
-    include "era0.inc"
-    ELSE
-    include "era1.inc"
+    IF PLACE = 0
+    include "place0.inc"
     ENDIF
-    ECHO "Picture", [ERA]d, [RAILS]d, "free:", [$FFD4 - *]d
+    IF PLACE = 1
+    include "place1.inc"
+    ENDIF
+    IF PLACE = 2
+    include "place2.inc"
+    ENDIF
     include "switches.inc"
