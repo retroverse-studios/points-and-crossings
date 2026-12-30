@@ -24,7 +24,7 @@ The idea of bending a road by nudging its edges a little on each line comes from
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
 - I check the work by playing it. I do not review the code line by line; the automated checks do that job.
-- The automated checks are being written with the test cartridge.
+- A program plays the cartridge in an emulator, from the joystick. It collects a coin, jumps a barrier, dodges a train and crashes on purpose. It compares the rails with the plan in all 21 bends, and the place of coins, barriers and trains on each track. Then it plays eight long games, four looking ahead and four pressing buttons at random, and checks that all of their frames have 262 lines.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/points-and-crossings/issues) or send a pull request.
 

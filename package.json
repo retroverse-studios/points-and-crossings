@@ -1,0 +1,8 @@
+{
+  "name": "points-and-crossings",
+  "private": true,
+  "type": "module",
+  "description": "Plays the cartridge without a window, to check it.",
+  "scripts": { "test": "make -j8 test" },
+  "dependencies": { "6502.ts": "1.1.4" }
+}

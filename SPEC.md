@@ -48,13 +48,14 @@ Every console switch the finished game uses will also be reachable from the joys
 | Lines | What |
 |---|---|
 | 14 | Coins and distance |
-| 30 | Sky |
+| 29 | Sky |
 | 18 | Skyline, in playfield blocks |
+| 1 | The horizon |
 | 130 | The track, 65 rows of two lines |
 
 **The rails.** One line for each track. The left one is missile 0, the middle one the ball, the right one missile 1. Every two lines each gets a sideways nudge, which is the sum of two numbers: one that spreads the tracks apart as they get closer, always the same, and one that bends all three together. There are 21 bends, from hard left to hard right, and the game moves through them one at a time.
 
-**The speed.** The ground is bands of two colours. Each row knows how far away it is. Adding how far you have run says which colour it is this frame. The bands are worked out before the picture is drawn and kept in the extra memory.
+**The speed.** The ground is bands of two colours. Each row knows how far away it is. Adding how far you have run says which colour it is this frame. The bands are worked out before the picture is drawn and kept in the extra memory. The far rows hardly change, so half of them are worked out on one frame and half on the next.
 
 **The runner** is player 0, 8 dots wide at double width, 16 rows tall, with a colour on every row.
 
@@ -70,7 +71,20 @@ Every console switch the finished game uses will also be reachable from the joys
 
 A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runner's feet are at 110. All sizes and positions come from this, in `tools/tables.py`, and the program only looks them up.
 
-## 6. After the test
+## 6. As built, 2026-12-30
+
+- Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
+- The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
+- A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
+- Free: 375 bytes in the game's half of the cartridge, 230 in the picture's half, and 31 bytes of memory for the stack and anything new.
+
+**Known faults**
+
+- The right rail takes the colours of a train or coin beside it. It is easy to see next to a train.
+- On some bends a rail wobbles by one dot from row to row, because its two nudges are rounded separately.
+- A train that hits you is drawn from the front only. It has no sides and no carriages.
+
+## 7. After the test
 
 In the order I would try them, if the answer is yes:
 
@@ -79,7 +93,7 @@ In the order I would try them, if the answer is yes:
 3. Points: a lever on the track that sends a train, or you, onto another line. That would give the name a second meaning, and no game found so far does it.
 4. A title screen, options, music, and a report by QR code at the end.
 
-## 7. Ideas for variety
+## 8. Ideas for variety
 
 Michael's, 2026-12-30, with what each would cost on this machine. Nothing here is agreed yet.
 
@@ -91,5 +105,7 @@ Michael's, 2026-12-30, with what each would cost on this machine. Nothing here i
 | Rain, snow | Higher | The three rails use the objects that would draw the drops. A grey sky, sound, and a runner who slides a little when changing tracks could stand in |
 | Trains, cars, bikes, other runners | Low | New pictures and a speed for each |
 | A mixture, one kind to a track | Low | The model's favourite: a train is slow and wide, a car quicker, a bike narrow enough to jump. Each track then plays differently, and choosing a track is choosing a risk |
+| Eras | Low | A stage for each: horses and coaches, steam, today's trains and cars, the future. The rules stay the same; the pictures, colours and sounds change |
+| Horses | Low | They belong to the first era. A horse could jump the barriers as you do |
 
 The test cartridge keeps its pictures, colours and speeds as tables, so that these can be added without changing the drawing code.

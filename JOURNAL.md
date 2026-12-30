@@ -27,4 +27,22 @@ The model's advice was to go into the screen. Side scrolling moves the 2600's ba
 
 **Asked, while the first files were being written.** What is it going to be called? And should there be "different tracks: train, cars, bike, runners, mixture (one train, one car, one bike) or something? Seasons of the year? Day/night? Different weather conditions, rain, fog, clear?"
 
-**Came back.** The name above, for Michael to keep or change. Yes to the ideas: colours are nearly free on this machine, so day, night and seasons cost little. Fog is cheap and changes how the game plays. Rain is the hard one, because the rails use up the objects that would draw it. Of the kinds of track, the model liked the mixture best, because each track would then play differently. They are in section 7 of the spec, with costs. The test cartridge stays on its one question.
+**Came back.** The name above, for Michael to keep or change. Yes to the ideas: colours are nearly free on this machine, so day, night and seasons cost little. Fog is cheap and changes how the game plays. Rain is the hard one, because the rails use up the objects that would draw it. Of the kinds of track, the model liked the mixture best, because each track would then play differently. They are in the spec, with costs. The test cartridge stays on its one question.
+
+**Asked.** "Perhaps horses, perhaps different eras (if possible). Not sure, just looking to add some simple variety."
+
+**Came back.** Eras fit well: a stage for each, from horses to steam to today to the future, with the same rules and new pictures, colours and sounds. Added to the spec.
+
+**The test cartridge, the same day.** It plays: three tracks that bend, a town that slides the other way, a runner who jumps, coins, barriers, trains, sounds, and more speed as you go. Night falls after a hundred, and it comes down the track from the horizon. That was not planned. The colours are worked out a few rows at a time, so letting the new ones start at the top cost almost nothing.
+
+**How it got there.**
+
+1. The first picture already had the tracks, the bands, the town and the runner. It was also blue, because the test for day or night was the wrong way round, and the runner stood off to one side.
+2. Working out the ground took too long, and frames came out up to 220 lines too long. The far half of the ground hardly moves, so it is now done in two turns.
+3. The runner is drawn in a mirror for half their steps. The same switch turned the score round, so the numbers jumped about. It is now set after the score.
+4. The left rail shares its colour with the runner, so the colour is changed twice on every line. When those changes were moved a little later, to stop the rail turning red at the runner's cap, one line in the middle of the picture ran over, and only when a coin or a train had just ended. The long games in the test found it.
+5. One frame in several thousand was nearly twice as long as it should be. It was the frame on which the town moved, when there was also a lot to do. The town now moves only on the frames with less ground to work out.
+
+**Mistakes in the tests.** The first check of the rails was right that they were one dot out. The first check of the coins was wrong: it looked one line above them.
+
+**Not yet known.** Whether it feels fast, whether there is time to see what is coming, and whether the right rail's stray colours matter. Those are for Michael to say.
