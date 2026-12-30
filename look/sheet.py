@@ -3,7 +3,7 @@
 Every picture is 8 dots wide with one colour on each row. The console can
 draw a dot 1, 2 or 4 units wide, so each is shown far, nearer and close.
 
-    node look/palette.mjs && python3 look/sheet.py look/sheet-1.png
+    node look/palette.mjs && python3 look/sheet.py look/sheet-2.png
 """
 import json
 import sys
@@ -33,8 +33,8 @@ ART = {
     'Train': [('.XXXXXX.', 0x06, 2), ('XXXXXXXX', 0x44, 2), ('.XX..XX.', 0x9C, 6), ('XXXXXXXX', 0x44, 4), ('XXXXXXXX', 0x1C, 3),
               ('XX....XX', 0x0E, 3), ('XXXXXXXX', 0x42, 3)],
     'Car': [('..XXXX..', 0x84, 2), ('.XX..XX.', 0x84, 4), ('XXXXXXXX', 0x86, 3), ('X.XXXX.X', 0x86, 2), ('XXXXXXXX', 0x86, 2), ('XX....XX', 0x00, 3)],
-    'Coach, from the side': [('.X......', 0x3C, 1), ('.X.XXXX.', 0x42, 1), ('XX.XXXXX', 0x42, 2), ('XX.X.X.X', 0x42, 3), ('XXXXXXXX', 0x42, 3),
-                             ('X.XXXXXX', 0x42, 1), ('.X.X..X.', 0x22, 1), ('X.X.XX.X', 0x22, 3), ('.X.X..X.', 0x22, 1)],
+    'Person': [('...XX...', 0x22, 2), ('...XX...', 0x3C, 3), ('..XXXX..', 0x56, 2), ('.XXXXXX.', 0x56, 4), ('.X.XX.X.', 0x56, 3),
+               ('.X.XX.XX', 0x04, 1), ('...XX.XX', 0x04, 3), ('..XXX...', 0x02, 2), ('..X.X...', 0x02, 2), ('.XX.XX..', 0x02, 2)],
     'Flying saucer': [('...XX...', 0x9E, 1), ('..XXXX..', 0x9C, 3), ('.XXXXXX.', 0x0A, 2), ('XXXXXXXX', 0x0E, 2), ('X.X..X.X', 0x1E, 2),
                       ('XXXXXXXX', 0x08, 1), ('..XXXX..', 0x06, 1)],
     'Alien': [('X......X', 0xCA, 1), ('.X....X.', 0xCA, 1), ('..XXXX..', 0xCA, 2), ('.XXXXXX.', 0xCA, 2), ('XX.XX.XX', 0xCA, 3), ('XXXXXXXX', 0xCA, 3),
@@ -48,7 +48,10 @@ ART = {
     'Speedboat': [('..XXXX..', 0x9C, 2), ('.XXXXXX.', 0x0E, 1), ('XXXXXXXX', 0x0E, 2), ('XXXXXXXX', 0x46, 2), ('.XXXXXX.', 0x0E, 2), ('..XXXX..', 0x0E, 2),
                   ('XX.XX.XX', 0x9E, 2)],
     'Shark': [('....X...', 0x06, 2), ('...XX...', 0x06, 2), ('..XXX...', 0x06, 3), ('.XXXX...', 0x06, 3), ('XXXXXXX.', 0x9E, 1)],
-    'Ramp, to jump from': [('......XX', 0x2C, 2), ('....XXXX', 0x2C, 2), ('..XXXXXX', 0x2A, 2), ('XXXXXXXX', 0x28, 2)],
+    'Octopus': [('..XXXX..', 0x46, 2), ('.XXXXXX.', 0x46, 3), ('.X.XX.X.', 0x46, 3), ('.XXXXXX.', 0x46, 3), ('..XXXX..', 0x44, 2),
+                ('XXXXXXXX', 0x44, 3), ('X.X..X.X', 0x44, 3), ('X.X..X.X', 0x44, 1), ('.X.XX.X.', 0x44, 2)],
+    'ramp': [('......XX', 0x2E, 3), ('....XXXX', 0x2C, 3), ('..XXXXXX', 0x2A, 3), ('XXXXXXXX', 0x28, 3)],
+    'coin': [('..XXXX..', 0x1E, 2), ('.XXXXXX.', 0x1E, 2), ('.XX..XX.', 0x1C, 3), ('.XXXXXX.', 0x1A, 2), ('..XXXX..', 0x1A, 2)],
     'Skier': [('...XX...', 0x44, 2), ('...XX...', 0x3C, 2), ('..XXXX..', 0x56, 2), ('.XXXXXX.', 0x56, 2), ('X.XXXX.X', 0x56, 3), ('X..XX..X', 0x02, 3),
               ('X.X..X.X', 0x02, 4), ('..X..X..', 0x46, 4)],
     'Snowman': [('..XXXX..', 0x00, 1), ('..XXXX..', 0x00, 2), ('.XXXXXX.', 0x00, 1), ('..X.X...', 0x0E, 2), ('..XXXX..', 0x0E, 2), ('.XXXXX..', 0x46, 2),
@@ -59,9 +62,9 @@ ART = {
 }
 PLACES = [
     ('SAFARI', (0x2E, 0x18, 0x1A), ['Elephant', 'Lion', 'Zebra', 'Giraffe']),
-    ('CITY AND COUNTRY', (0x9C, 0xD6, 0xDA), ['Train', 'Car', 'Bicycle', 'Coach, from the side']),
+    ('CITY AND COUNTRY', (0x9C, 0xD6, 0xDA), ['Train', 'Car', 'Bicycle', 'Person']),
     ('SPACE', (0x00, 0x50, 0x52), ['Flying saucer', 'Alien', 'Rocket', 'Space rock']),
-    ('WATER', (0x9E, 0x94, 0x96), ['Sailing boat', 'Speedboat', 'Shark', 'Ramp, to jump from']),
+    ('WATER', (0x9E, 0x94, 0x96), ['Sailing boat', 'Speedboat', 'Shark', 'Octopus']),
     ('MOUNTAINS', (0x9A, 0x9E, 0xAE), ['Skier', 'Snowman', 'Pine tree', 'Fallen log']),
 ]
 
@@ -85,21 +88,22 @@ def main(out):
     def font(n):
         return ImageFont.truetype('/System/Library/Fonts/Helvetica.ttc', n)
     tall = H * SY + LABEL
-    sheet = Image.new('RGB', (4 * W * SX + 50, len(PLACES) * (tall + HEAD) + 10), (16, 16, 18))
+    sheet = Image.new('RGB', (4 * W * SX + 60 + W * SX, len(PLACES) * (tall + HEAD) + 10), (16, 16, 18))
     d = ImageDraw.Draw(sheet)
     number = 0
     for p, (place, (sky, dark, light), names) in enumerate(PLACES):
         y0 = p * (tall + HEAD) + 8
         d.text((10, y0 + 4), place, font=font(24), fill=(255, 255, 255))
-        for k, name in enumerate(names):
-            number += 1
+        for k, name in enumerate(names + ['Ramp, and coins in the air']):
+            number += name in names
             px = Image.new('RGB', (W, H))
             q = px.load()
             for y in range(H):                          # sky, then bands that widen
                 c = sky if y < 8 else dark if (y < 11 or 14 <= y < 19 or 27 <= y < 42) else light
                 for x in range(W):
                     q[x, y] = rgb(c)
-            for size, wide, left, foot in ((0.25, 1, 5, 20), (0.5, 2, 18, 36), (1, 4, 42, 62)):
+
+            def draw(name, size, wide, left, foot):
                 art = rows_of(name, size)
                 for r, (dots, c) in enumerate(art):
                     for col, ch in enumerate(dots):
@@ -107,9 +111,18 @@ def main(out):
                             for dx in range(wide):
                                 for dy in range(2):
                                     q[left + col * wide + dx, foot - (len(art) - r) * 2 + dy] = rgb(c)
+            if name in names:
+                for size, wide, left, foot in ((0.25, 1, 5, 20), (0.5, 2, 18, 36), (1, 4, 42, 62)):
+                    draw(name, size, wide, left, foot)
+            else:                                       # the ramp, then coins, each over its own shadow
+                draw('ramp', 1, 4, 4, 62)
+                for size, wide, left, foot, lift in ((0.8, 4, 42, 61, 26), (0.3, 1, 16, 24, 6)):
+                    draw('coin', size, wide, left, foot - lift)
+                    for x in range(2 * wide, 6 * wide):
+                        q[left + x, foot - 1] = q[left + x, foot] = rgb(0x00)
             x0 = 10 + k * (W * SX + 10)
             sheet.paste(px.resize((W * SX, H * SY), Image.NEAREST), (x0, y0 + HEAD - 4))
-            d.text((x0 + 4, y0 + HEAD + H * SY), f'{number}  {name}', font=font(21), fill=(225, 225, 225))
+            d.text((x0 + 4, y0 + HEAD + H * SY), f'{number}  {name}' if name in names else name, font=font(21), fill=(225, 225, 225))
     sheet.save(out)
     print(sheet.size)
 
