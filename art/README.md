@@ -13,6 +13,13 @@ Twelve pictures by another model, `juggernautXL_v9`, came first. They had fine s
 
 The clothes are the ones the runner wears in the city, and the train is the city's.
 
+## For the trailer
+
+The same model painted these two, at 1344 by 768, each picked from two. Their words end the same way.
+
+- `safari.png`, seed 2: Three parallel railway tracks run straight towards us across a golden African savanna at sunset. A huge grey elephant with raised trunk and wide ears charges straight at us along the middle track, kicking up dust. An adult runner seen from behind, wearing a white sun hat, green shirt and dark green shorts, leaps sideways off the middle track. Flat topped acacia trees, orange sky. Wide view, low camera. (It painted one track, not three. The elephant fills it.)
+- `space.png`, seed 1: Three parallel railway tracks run straight to a vanishing point across the purple surface of an alien planet, under a black starry sky with one huge ringed planet. An astronaut in a white space suit, seen from behind, runs away from us along the middle track. A silver flying saucer with a blue glass dome and yellow lights races towards us just above the left track. Wide view, low camera.
+
 ## The rest is the cartridge's own
 
 - The name, and the things to dodge on the box, are drawn dot by dot from [`tools/tables.py`](../tools/tables.py), the tables the cartridge is built from.
