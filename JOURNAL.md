@@ -183,3 +183,9 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Mistakes.** The first picture for the back of the box said "Get off the red rail" under a rail that was white: the rail flashes, and the picture was taken at the wrong moment.
 
 **Said, while it was being built.** Can there be a trailer, too, in the Trailerwright style?
+
+**Came back.** A trailer of 52 seconds. A program played the game for it, twelve times over, stepping off each train's track as late as it dared. It never crashed. The run in the film has six lightning bolts, three stars and one elephant.
+
+**Mistakes.** The model said that the web address worked. It had read the answer for a different spelling, without the last s. The page is published and waits for its address.
+
+**Open.** Whether the trailer is good enough for the page. Michael has not seen it yet. After that, HOW TO PLAY in the cartridge, with a QR code to the manual.
