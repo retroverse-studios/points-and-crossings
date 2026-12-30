@@ -68,6 +68,10 @@ distLo   ds 1
 distHi   ds 1
 distSub  ds 1
 night    ds 1               ; 0 or 1
+era      ds 1               ; 0 horses, 1 today
+look     ds 1               ; the colours of the ground: era x 2 + night
+lookOld  ds 1               ; and what they were
+townNew  ds 1               ; the skyline has to change
 nightAt  ds 1               ; rows above this have changed over
 snd      ds 1               ; which sound
 sndTime  ds 1

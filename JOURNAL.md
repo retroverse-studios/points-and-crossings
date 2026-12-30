@@ -61,3 +61,15 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 
 - The extra work made some frames too long again. The score is now worked out in halves, on alternate frames.
 - When a coin was picked up, a new thing could take its place in the list, out of order. It made one long frame in 40,000, and that is how it was found.
+
+## 2026-12-30, session 1 continued: horses and coaches
+
+**Said.** "Trains are fair now, try the horses and coaches era."
+
+**While it was being built,** Michael was not sure the extra drawing routines were worth it, as he could still see stray colours, except beside the train. "Perhaps we leave the stray colours, and in the manual call them shadow decoys or something, so pretend part of the game?"
+
+**Decided.** The stray colours stay, and they are decoys: a coin throws a false glint on another rail. The three drawing routines stay too, for another reason. They are what lets a train's own rail flash red, and that is what made the trains fair.
+
+**Came back.** A run now starts in the country, with a church and trees on the skyline, coaches, wooden fences, hooves, and a runner in a flat cap. Night falls at 100. At 200 it is today, and at 400 the horses are back. Each era has banks of its own, so the cartridge is 32K.
+
+**The coach took three tries.** Two horses side by side looked like a hut on stilts. One grey horse with the coach behind it looked like somebody in a sombrero. A chestnut horse between two wheels reads as a coach.

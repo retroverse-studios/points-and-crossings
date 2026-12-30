@@ -1,7 +1,8 @@
 // Plays the cartridge and checks it. Run `make -j8 test` to run the parts
 // side by side, or `node tests/play.mjs meet` for one of them. The long parts
 // take a number, which decides how the dice fall. For `rails` it is which of
-// the three ways of drawing to look at.
+// the three ways of drawing to look at, and for `things` and
+// `colours` it is the era.
 import fs from 'node:fs';
 import { start, readSymbols } from './console.mjs';
 
@@ -25,6 +26,7 @@ function watcher(c) {
     look() {
       // Whatever is in the list has to be in order, nearest first.
       const far = [0, 1, 2, 3].filter((i) => c.peek('kind', i)).map((i) => c.peek('far', i));
+      if (far[0] < 20 && far[1] < 20) seen['two at once'] = (seen['two at once'] ?? 0) + 1;
       if (far.some((f, i) => i && f <= far[i - 1])) seen['out of order'] = (seen['out of order'] ?? 0) + 1;
       seen[c.lines] = (seen[c.lines] ?? 0) + 1;
       if (c.lines === 262 || told.has(c.lines) || told.size > 3) return;
@@ -36,6 +38,9 @@ function watcher(c) {
     ok: () => Object.keys(seen).length === 1 && seen[262] > 0,
   };
 }
+
+// Puts the game in an era, by day.
+const toEra = (c, n) => { c.poke('era', n); c.poke('look', n * 2); c.poke('lookOld', n * 2); c.poke('distHi', n * 2); c.poke('night', 0); c.poke('nightAt', 0); c.poke('townNew', 1); };
 
 async function begun() {
   const c = await start('build/points.bin', 12);
@@ -108,6 +113,8 @@ if (part === 'rails') {
 // --- Coins, barriers and trains stand on their tracks ----------------------
 if (part === 'things') {
   const c = await begun();
+  const era = Number(process.argv[3] ?? 0);
+  toEra(c, era); c.go(70);
   let wrong = 0, looked = 0, worst = 0;
   const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
   for (const bend of [0, 5, 10, 15, 20]) for (const kind of [COIN, FENCE, TRAIN]) for (const where of [0, 1, 2]) for (const far of [30, 45, 70, 100, 140]) {
@@ -129,12 +136,14 @@ if (part === 'things') {
     looked++; worst = Math.max(worst, at(x) === ground && at(x - 1) === ground ? 99 : off);
     if (off > 3 || (at(x) === ground && at(x - 1) === ground)) { wrong++; if (wrong < 8) console.log('    kind', kind, 'track', where, 'far', far, 'bend', bend - 10, 'from', a, 'to', b, 'not round', x); }
   }
-  check('things stand on their tracks', wrong === 0, `${looked} looked at, ${wrong} wrong, worst ${worst} dots out`);
+  check(`things stand on their tracks: ${model.eras[era]}`, wrong === 0, `${looked} looked at, ${wrong} wrong, worst ${worst} dots out`);
 }
 
 // --- No stray colours beside a train ---------------------------------------
 if (part === 'colours') {
   const c = await begun();
+  const era = Number(process.argv[3] ?? 0);
+  toEra(c, era); c.go(70);
   const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
   let wrong = 0, looked = 0;
   for (const bend of [0, 5, 10, 15, 20]) for (const where of [0, 1, 2]) for (const far of [40, 60, 90, 130]) {
@@ -156,7 +165,7 @@ if (part === 'colours') {
       if (!seen.includes(steel)) { wrong++; if (wrong < 8) console.log('    train on', where, 'far', far, 'bend', bend - 10, 'row', row, 'rail', lane, seen.map((v) => (v & 0xffffff).toString(16)).join()); }
     }
   }
-  check('the other two rails keep their colour beside a train', wrong === 0 && looked > 300, `${looked} places, ${wrong} wrong`);
+  check(`the other two rails keep their colour beside a train: ${model.eras[era]}`, wrong === 0 && looked > 300, `${looked} places, ${wrong} wrong`);
 }
 
 // --- Somebody with ordinary reactions --------------------------------------
@@ -185,6 +194,31 @@ if (part === 'slow') {
     c.press(...buttons); c.frame();
   }
   check('trains at full speed can be dodged with ordinary reactions', hit === 0 && trains > 15, `${trains} trains, ${hit} hits, ${fences} barriers hit`);
+}
+
+// --- One era gives way to the next -----------------------------------------
+if (part === 'eras') {
+  const c = await begun();
+  const w = watcher(c);
+  const seen = [];
+  // Along a clear track, but with things put on it by the game as usual. The
+  // runner cannot be stopped: a crash is undone at once.
+  c.poke('distHi', 1); c.poke('distLo', 0x80); c.poke('era', 0); c.poke('look', 1); c.poke('lookOld', 1); c.poke('night', 1);
+  let before = c.peek('era'), crowded = 0, spawned = 0;
+  const town = () => Array.from({ length: 18 }, (_, i) => c.peek('skyline', i)).join();
+  for (let f = 0; f < 1100; f++) {
+    if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
+    c.press(...(f % 31 === 0 ? ['left'] : f % 47 === 0 ? ['right'] : [])); c.frame(); w.look();
+    const things = [0, 1, 2, 3].filter((i) => c.peek('kind', i)).length, era = c.peek('era');
+    if (things && f < 250) spawned++;
+    if (era !== before) { seen.push(era); if (things) crowded++; before = era; }
+  }
+  check('at 200 the horses give way to today', seen.join() === '1' && spawned > 0, `eras seen ${seen.join()}, now at ${c.peek('distHi')},${c.peek('distLo').toString(16)}`);
+  check('nothing is on the track when they do', crowded === 0);
+  check('every frame of the change is 262 lines', w.ok(), JSON.stringify(w.seen));
+  const today = town();
+  c.go(3, 'reset'); c.go(4);
+  check('a new run starts with the horses, and their skyline', c.peek('era') === 0 && c.peek('look') === 0 && town() !== today);
 }
 
 // --- A player who looks ahead ---------------------------------------------

@@ -431,6 +431,5 @@ Another                     ; three rows to move player 1 and make it ready
 
 SkyLo   .byte <Sky0, <Sky1
 SkyHi   .byte >Sky0, >Sky1
-SkyInk  .byte $90, $02
 TownRow
     .byte 12,12,12,12,12,12, 6,6,6,6,6,6, 0,0,0,0,0,0

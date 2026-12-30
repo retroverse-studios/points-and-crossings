@@ -23,12 +23,7 @@ Reset SUBROUTINE
     sta rnd
     lda #$5A
     sta rnd2
-    ldx #17
-.town
-    lda SkylineInit,x
-    sta skyline,x
-    dex
-    bpl .town
+    jsr NewTown
     lda #10
     sta bendNow
     sta bendTo
@@ -62,6 +57,7 @@ Frame SUBROUTINE
     jsr Random
     inc frame
     jsr Control
+    jsr Meet
     jsr Appear
     jsr PickRail
     jsr PlaceThings
@@ -72,6 +68,12 @@ Frame SUBROUTINE
     lda INTIM
     bne .vwait
     ldx rails
+    lda era
+    beq .bank
+    inx
+    inx
+    inx
+.bank
     jmp ToPicture
 
 AfterPicture SUBROUTINE
@@ -79,7 +81,8 @@ AfterPicture SUBROUTINE
     lda #36
     sta TIM64T
     jsr Travel
-    jsr Ground_
+    jmp ToGround
+AfterGround
 .owait
     lda INTIM
     bne .owait
@@ -112,7 +115,12 @@ Begin SUBROUTINE                       ; a new run
     sta runLeft
     sta night
     sta nightAt
+    sta look
+    sta era
     sta sndTime
+    lda #1
+    sta townNew
+    lda #0
     sta speedLo
     lda #1
     sta state
@@ -290,6 +298,11 @@ Travel SUBROUTINE
     lda frame               ; only on frames when the ground has less to do
     lsr
     bcc .town
+    lda townNew
+    beq .sameTown
+    jsr NewTown
+    jmp .town
+.sameTown
     lda turned
     bmi .goneLeft
     cmp #48
@@ -341,11 +354,23 @@ Travel SUBROUTINE
     bcc .fastest
     inc speed
 .fastest
-    ; Day turns to night, and back, every hundred.
+    ; Day turns to night, and back, every hundred. Every second time it is
+    ; another era.
     lda distLo
     bne .moved
-    lda night
-    eor #1
+    lda look
+    sta lookOld
+    lda distHi
+    and #3
+    sta look
+    lsr
+    cmp era
+    sta era
+    beq .sameEra
+    inc townNew
+.sameEra
+    lda look
+    and #1
     sta night
     lda #65
     sta nightAt
@@ -404,11 +429,15 @@ Travel SUBROUTINE
     lda #0
     sta kind+3
 .first
-    ; Has the runner met it?
-    ldx #0
-    jsr Meet
-    ldx #1
+    rts
+
+; Has the runner met the nearest thing? The next one is always too far behind
+; it to matter yet.
 Meet SUBROUTINE
+    lda state
+    cmp #1
+    bne .miss
+    ldx #0
     lda kind,x
     beq .miss
     lda far,x
@@ -475,6 +504,26 @@ BendPick .byte 0,3,6,10,10,14,17,20
 JUMPTIME = 26
 Height SUBROUTINE
     .byte 0,1,3,4,5,7,8,9,9,10,10,11,11,11,11,11,10,10,9,9,8,7,5,4,3,1,0
+
+; The skyline of this era.
+NewTown SUBROUTINE
+    lda #0
+    sta townNew
+    ldx #17
+    lda era
+    bne .second
+.first
+    lda Skyline0,x
+    sta skyline,x
+    dex
+    bpl .first
+    rts
+.second
+    lda Skyline1,x
+    sta skyline,x
+    dex
+    bpl .second
+    rts
 
 ; Turning right moves the town left by a block, and the other way about.
 TownLeft SUBROUTINE
@@ -572,6 +621,20 @@ Appear SUBROUTINE
     sta gap
     rts
 .noTrain
+    ; Leave the track clear when one era gives way to the next, so that no
+    ; coach turns into a train on its way.
+    lda distHi
+    lsr
+    bcc .carryOn
+    lda distLo
+    cmp #$91
+    bcc .carryOn
+    lda #1
+    sta gap
+    lda #0
+    sta runLeft
+    rts
+.carryOn
     lda runLeft
     bne .coins
     lda rnd
@@ -638,7 +701,8 @@ PickRail SUBROUTINE
     iny
     sty rails
 .plain
-    lda #RAIL
+    ldy era
+    lda RailOf,y
     sta warn
     rts
 .train
@@ -646,14 +710,11 @@ PickRail SUBROUTINE
 .flash
     iny
     sty rails
-    lda #RAIL
-    sta warn
     lda frame
     and #8
-    beq .done
+    beq .plain
     lda #$46
     sta warn
-.done
     rts
 
 ; ----------------------------------------------- what to draw, and where
@@ -1033,78 +1094,6 @@ N SET 0
 N SET N+65
     REPEND
 
-; ------------------------------------------------------------- the ground
-; Each row knows how far away it is. Add how far we have run, and one bit of
-; the answer says which of the two colours it is. The new colours come down
-; the track from the horizon when day turns to night.
-    MAC BAND                ; the row X + {2}, in the colours of {1}
-    lda Ground+{2},x
-    adc tmp
-    and #32
-    bne .two
-    lda BandA{1}+{2},x
-    bcc .put
-.two
-    lda BandB{1}+{2},x
-.put
-    sta BANDW+{2},x
-    ENDM
-    MAC BANDS               ; five rows
-    BAND {1},0
-    BAND {1},1
-    BAND {1},2
-    BAND {1},3
-    BAND {1},4
-    ENDM
-
-Ground_ SUBROUTINE
-    lda cam
-    asl
-    ldy stepLo
-    bpl .whole
-    ora #1
-.whole
-    and #63
-    sta tmp                 ; under 64, so the sums below never carry
-    ; The far rows hardly change, so they take turns: half on each frame.
-    ldx #60
-    lda frame
-    lsr
-    bcc .five
-    ldx #55
-.five
-    lda night
-    cpx nightAt
-    bcs .new                ; this row has changed over
-    eor #1
-.new
-    clc
-    and #1
-    bne .dark
-    BANDS 0
-    jmp .step
-.dark
-    BANDS 1
-.step
-    cpx #30
-    bcs .farOnes
-    txa
-    sbc #4                  ; the carry is clear: 5
-    tax
-    bcc .done
-    jmp .five
-.farOnes
-    txa
-    sbc #10
-    cmp #30
-    bcs .set
-    lda #25
-.set
-    tax
-    jmp .five
-.done
-    rts
-
 ; -------------------------------------------------------------- the sounds
 Sounds SUBROUTINE
     lda sndTime
@@ -1181,6 +1170,26 @@ Sounds SUBROUTINE
     lsr
     eor #$0F
     sta AUDV1
+    lda era
+    bne .engine
+    ; Hooves: two quick knocks and a gap, louder as they come.
+    lda frame
+    and #15
+    lsr
+    cmp #1
+    beq .knock
+    cmp #3
+    beq .knock
+    lda #0
+    sta AUDV1
+    rts
+.knock
+    adc #7                  ; the second a little lower
+    sta AUDF1
+    lda #12
+    sta AUDC1
+    rts
+.engine
     lda #3
     sta AUDC1
     lda frame

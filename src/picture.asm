@@ -1,4 +1,4 @@
-; Banks 1, 2 and 3: the picture, three times over.
+; The picture: three times over, for each era.
 ;
 ; Missile 1 has the colour of player 1, which draws the trains and coins. So
 ; missile 1 should draw the rail that the train is on, where it is hidden or
@@ -24,7 +24,11 @@
     ERR
     ENDIF
     ORG TABLES              ; the same place in all three banks
-    include "bank1.inc"
-    include "bank1pics.inc"
-    ECHO "Picture bank", [RAILS]d, "free:", [$FFE0 - *]d
+    include "bends.inc"
+    IF ERA = 0
+    include "era0.inc"
+    ELSE
+    include "era1.inc"
+    ENDIF
+    ECHO "Picture", [ERA]d, [RAILS]d, "free:", [$FFD4 - *]d
     include "switches.inc"

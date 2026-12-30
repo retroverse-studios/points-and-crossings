@@ -37,7 +37,7 @@ Every console switch the finished game uses will also be reachable from the joys
 
 ## 3. The machine
 
-- An ordinary 16K cartridge with 128 bytes of extra memory (F6 with a Superchip). No helper processor.
+- An ordinary 32K cartridge with 128 bytes of extra memory (F4 with a Superchip). No helper processor.
 - NTSC, 262 lines on every frame.
 - **Nothing flickers.** If two things cannot be drawn on the same lines, the nearer one is drawn and the other waits until there is room.
 
@@ -75,6 +75,8 @@ Which object draws which rail is built into the drawing code, so there are three
 | Middle | middle | right | left |
 | Right | right | middle | left |
 
+**Decoys.** Some colour still gets onto the wrong rail: a coin's, when it is not the nearest thing or a train is about, and a little of the runner's. Michael's decision is to keep it and make it part of the game. A coin throws a false glint on another rail, and the player learns to look for the coin. The manual should say so.
+
 ## 5. Distance
 
 A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runner's feet are at 110. All sizes and positions come from this, in `tools/tables.py`, and the program only looks them up.
@@ -84,18 +86,32 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free: 211 bytes in the game's quarter of the cartridge, 230 in each of the others, and 29 bytes of memory for the stack and anything new.
+- Free, in bytes: 610 in the game's bank, 218 in each picture bank, 2,705 in the ground's bank, and 25 of memory for the stack and anything new.
 - A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
 
-- A rail beside the runner's head can take a little of their colours, when they are on the left track or in the air.
-- A coin can still colour a rail for a few lines, when a train is coming on another track.
 - On some bends a rail wobbles by one dot from row to row, because its two nudges are rounded separately.
 
 Trains are drawn from the front only. Michael says that is fine.
 
-## 7. After the test
+## 7. The eras
+
+An era changes the pictures, the runner's clothes, the ground, the sky, the skyline and the sounds. Sizes, speeds and rules stay the same. They are all in `ERAS` in `tools/tables.py`.
+
+| Distance | Era | Time | On the track |
+|---|---|---|---|
+| 0 | Horses and coaches | Day | Coaches, wooden fences |
+| 100 | | Night | |
+| 200 | Today | Day | Trains, barriers |
+| 300 | | Night | |
+| 400 | Horses again | Day | |
+
+Nothing new appears for the last few steps before 200 and 400, so a coach never turns into a train on its way.
+
+Each era takes three banks of 4K. A 32K cartridge holds two eras, and a 64K one would hold four. The pictures of two horses side by side were too small to read, so a coach has one horse, between its wheels.
+
+## 8. After the test
 
 In the order I would try them, if the answer is yes:
 
@@ -104,7 +120,7 @@ In the order I would try them, if the answer is yes:
 3. Points: a lever on the track that sends a train, or you, onto another line. That would give the name a second meaning, and no game found so far does it.
 4. A title screen, options, music, and a report by QR code at the end.
 
-## 8. Ideas for variety
+## 9. Ideas for variety
 
 Michael's, 2026-12-30, with what each would cost on this machine. Nothing here is agreed yet.
 

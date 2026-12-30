@@ -6,13 +6,13 @@ Points & Crossings is made with the help of generative AI models. This page says
 
 - **The search.** Looked for games like this one on the 2600.
 - **The plan.** Suggested the name and how the picture could be drawn, and wrote [`SPEC.md`](SPEC.md).
-- **The cartridge.** Wrote the 6502 assembly code and the Python program that makes its tables, drew the runner, the coins, the barriers and the trains as dots, and chose the colours and sounds.
+- **The cartridge.** Wrote the 6502 assembly code and the Python program that makes its tables, drew the runner, the coins, the barriers, the trains and the coaches as dots, and chose the colours and sounds.
 - **The tests.** Wrote the program that plays the cartridge and checks it.
 - **The documents.** Wrote the README, the journal and this page.
 
 ## What I did
 
-I had the idea: a fast running and collecting game, first from the side, then into the screen along three tracks. I asked whether it had been done and whether it could work on this console. I asked for the track to curve the way Enduro's road does, and which way of drawing would suit it best. I agreed to the plan for a test cartridge, and asked for the project to be public with a journal from its first day. I played the first test cartridge, said it felt good and the speed was about right, and asked about the stray colours on the rails and the trains that were hard to dodge. The second one comes from that.
+I had the idea: a fast running and collecting game, first from the side, then into the screen along three tracks. I asked whether it had been done and whether it could work on this console. I asked for the track to curve the way Enduro's road does, and which way of drawing would suit it best. I agreed to the plan for a test cartridge, and asked for the project to be public with a journal from its first day. I played the first test cartridge, said it felt good and the speed was about right, and asked about the stray colours on the rails and the trains that were hard to dodge. The second one comes from that. I thought of the eras, and asked for horses and coaches first. When some stray colours were left on the rails, I said to keep them and make them part of the game: they are the decoys.
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The experts are the people named below, and many others like them.
 

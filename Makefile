@@ -17,28 +17,36 @@ $(GEN)/bank0.inc: tools/tables.py
 INCLUDES := -Isrc -I$(GEN) -I$(DASM_INC)
 SHARED   := src/memory.inc src/switches.inc $(GEN)/bank0.inc
 
-# The three ways of drawing. They hold the same tables at the same addresses.
+PICTURES := build/picture01.bin build/picture02.bin build/picture03.bin \
+            build/picture11.bin build/picture12.bin build/picture13.bin
+
+# The picture: an era, 0 or 1, and one of the three ways of drawing. They hold
+# the same tables at the same addresses.
 build/picture%.bin: src/picture.asm src/picture.inc $(SHARED)
-	dasm src/picture.asm -DRAILS=$* $(INCLUDES) -f3 -v0 -o$@ -lbuild/picture$*.lst -sbuild/picture$*.sym
+	@n=$*; set -x; dasm src/picture.asm -DERA=$${n%?} -DRAILS=$${n#?} $(INCLUDES) -f3 -v0 -o$@ -lbuild/picture$*.lst -sbuild/picture$*.sym
+	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
+
+build/ground.bin: src/ground.asm $(SHARED)
+	dasm src/ground.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/ground.lst -sbuild/ground.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
 # The game needs to know where some of those tables are.
-$(GEN)/picture_addresses.inc: build/picture1.bin build/picture2.bin build/picture3.bin tools/addresses.py
+$(GEN)/picture_addresses.inc: $(PICTURES) tools/addresses.py
 	python3 tools/addresses.py $@
 
 build/game.bin: src/main.asm src/game.inc $(SHARED) $(GEN)/picture_addresses.inc
 	dasm src/main.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/points.lst -sbuild/points.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-$(ROM): build/game.bin build/picture1.bin build/picture2.bin build/picture3.bin
+$(ROM): build/game.bin $(PICTURES) build/ground.bin
 	cat $^ > $@
 
 run: $(ROM)
 	@echo "Space or F2 starts (Fn+F2 on a Mac laptop). Left and right change track. Up or space jumps."
-	stella -bs F6SC $(ROM)
+	stella -bs F4SC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet rails-1 rails-2 rails-3 things colours slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
+PARTS := meet rails-1 rails-2 rails-3 things-0 things-1 colours-0 colours-1 eras slow-1 slow-2 player-1 player-2 player-3 player-4 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)
