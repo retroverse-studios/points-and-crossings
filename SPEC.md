@@ -43,11 +43,11 @@ Every console switch the finished game uses will also be reachable from the joys
 
 ## 4. The picture
 
-192 lines, from the top:
+190 lines, from the top:
 
 | Lines | What |
 |---|---|
-| 14 | Coins and distance |
+| 12 | Coins and distance |
 | 17 | Sky |
 | 18 | Skyline, in playfield blocks |
 | 1 | The horizon |
@@ -64,7 +64,7 @@ Every console switch the finished game uses will also be reachable from the joys
 
 **Shared colours.** A missile has the colour of its player, so a rail can take on colours that are not its own. This is a rule of the console, and careful timing only gets round part of it.
 
-- **Missile 1 goes with the trains and coins.** So it draws the rail that the train is on. Behind the train nobody sees it, and in front of the train it flashes red as a warning. With no train about, it draws the rail under the nearest thing.
+- **Missile 1 goes with the trains and coins.** So it draws the rail that the train is on. Behind the train nobody sees it, and in front of the train it flashes dark red and white as a warning, so that it shows without telling red from green. With no train about, it draws the rail under the nearest thing.
 - **Missile 0 goes with the runner.** It draws a rail to one side, and its colour is changed twice on each line: once for the rail and once for the runner.
 - **The ball** has a colour of its own.
 
@@ -87,7 +87,7 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free, in bytes: 4 in the game's bank, 233 in the bank for the sky and the ground, 3,524 in the bank for the sounds, and 13 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
+- Free, in bytes: 933 in the game's bank, 574 in the bank for the sky and the ground, 2,371 in the bank for the rules and the sounds, 14 in the bank for words and the title page, and 11 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
 - A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
@@ -137,11 +137,32 @@ Every pattern can be collected in full at top speed, and it is meant to be hard.
 
 **Stars.** Fifty coins make a star, a second chance, and the count starts from nothing. Three stars at most: with three, the coins wait at 49. A crash with a star spends it. The runner lies there for the same moment, the track clears, and the run goes on at the same speed and distance. A crash without one ends the run.
 
-**The lightning bolt** adds three quarters of a step a frame to the speed for five seconds, so 2.75 becomes 3.5 at the most, and coins count double. The strip says DOUBLE as it starts and the score flashes until it ends. It is always on a track the runner is not on, with a barrier behind it, and it comes about once in 15 seconds at full speed. A crash ends it. It is one blue, so that it is not taken for a coin, and drawn in the narrowest dots, so that it is tall and thin.
+**The lightning bolt** adds three quarters of a step a frame to the speed for five seconds, so 3.25 becomes 4 at the most, and coins count double. The strip says DOUBLE as it starts and the score flashes until it ends. It is always on a track the runner is not on, with a barrier behind it, and it comes about once in 15 seconds at full speed. A crash ends it. It is one blue, so that it is not taken for a coin, and drawn in the narrowest dots, so that it is tall and thin.
 
-**The strip** under the track shows the name of the place on the start screen, the stars during a run, and GAME OVER at the end. Its 12 lines came out of the sky.
+**Speed, places and laps.** Steps a frame, at the start and the end of each place:
 
-**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The game's own bank is full: the next new rule has to move something out of it first. The sounds have a bank of their own, with room for music. One bank is spare.
+| Place in the run | Starts | Ends |
+|---|---|---|
+| 1 | 1.25 | 2.02 |
+| 2 | 1.56 | 2.34 |
+| 3 | 1.88 | 2.65 |
+| 4 | 2.19 | 2.96 |
+| 5, where LAP 2 begins | 2.50 | 3.25 |
+| 6 and after | 2.75 | 3.25 |
+
+So each place begins with a breath and ends faster than the one before, and 3.25 is the limit. A program with reactions of 0.4 seconds dodges every train there, with the bolt as well. The strip says the name of each new place, and LAP 2 to LAP 9 at every fourth.
+
+**Distance** has three figures. After 999 it starts from nothing again, and at the end of the run all four figures take turns with the coins.
+
+**The title page** has the name in playfield blocks, three rails that cross, and a menu: PLAY, SOUND ON or OFF, COLOUR or CONTRAST. It has its own drawing code in the bank for words. HOW TO PLAY, with a QR code to the manual, comes when the manual has an address.
+
+**Contrast** paints the sky black and the ground black and dark blue, in every place. The things keep their colours. Each has some part at least four times as bright as the ground, and in full colour some have less than twice. The colour switch does the same, by being moved.
+
+**The switches.** RESET starts a run. SELECT goes to the title page, and so does holding the button for two seconds as a run starts. Every switch can be done from the joystick.
+
+**The strip** under the track shows the name of the place on the start screen with arrows for left and right, by turns with DAY or NIGHT and arrows for up and down. It shows the stars during a run, and GAME OVER at the end, by turns with the lap. Its 12 lines came out of the sky.
+
+**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The rules and the sounds share a bank, with room for music. The last bank has the words and the title page, and is full.
 
 **Not yet:** mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
 

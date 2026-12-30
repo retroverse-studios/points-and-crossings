@@ -43,6 +43,17 @@ newLook = picPtr            ; borrowed: the picture sets them again
 oldLook = picCol
 
 PaintGround SUBROUTINE
+    bit options
+    bpl .colours
+    ldy #PLACES*2           ; more contrast: the same everywhere
+    lda PaintLo,y
+    sta newLook
+    sta oldLook
+    lda PaintHi,y
+    sta newLook+1
+    sta oldLook+1
+    bne .chosen
+.colours
     ldy look
     lda PaintLo,y
     sta newLook
@@ -53,6 +64,7 @@ PaintGround SUBROUTINE
     sta oldLook
     lda PaintHi,y
     sta oldLook+1
+.chosen
     lda cam
     asl
     ldy stepLo
@@ -107,8 +119,10 @@ Paint6 SUBROUTINE
     BANDS 6
 Paint7 SUBROUTINE
     BANDS 7
-PaintLo .byte <Paint0, <Paint1, <Paint2, <Paint3, <Paint4, <Paint5, <Paint6, <Paint7
-PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3, >Paint4, >Paint5, >Paint6, >Paint7
+Paint8 SUBROUTINE
+    BANDS 8
+PaintLo .byte <Paint0, <Paint1, <Paint2, <Paint3, <Paint4, <Paint5, <Paint6, <Paint7, <Paint8
+PaintHi .byte >Paint0, >Paint1, >Paint2, >Paint3, >Paint4, >Paint5, >Paint6, >Paint7, >Paint8
 
     include "ground.inc"
     include "skies.inc"

@@ -10,5 +10,6 @@
     ds 256,0
     include "rules.inc"
     include "shared.inc"
+    include "settings.inc"
     ECHO "Rules bank free:", [STUBS - *]d
     include "switches.inc"

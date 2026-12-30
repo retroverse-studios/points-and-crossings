@@ -35,9 +35,16 @@ Reset SUBROUTINE
     sta speedLo
     lda #$FF
     sta held
+    lda #3                  ; the title page first
+    sta state
+    lda #8
+    sta options
     lda #0
     sta CTRLPF
     sta SWACNT
+    lda #2
+    sta TIM64T
+    jmp ToTitle
 
 ; ---------------------------------------------------------------- one frame
 Frame SUBROUTINE
@@ -49,7 +56,7 @@ Frame SUBROUTINE
     lda #0
     sta WSYNC
     sta VSYNC
-    lda #43
+    lda #44
     sta TIM64T
     inc frame
     jmp ToRules             ; the stick, what is met, what comes along, the sounds
@@ -70,11 +77,17 @@ AfterRules
 
 AfterPicture SUBROUTINE
     sta WSYNC               ; so the wait always ends at the same place in a line
-    lda #36
+    lda #37
     sta TIM64T
     jsr Travel
     jmp ToGround
 AfterGround
+    lda state
+    cmp #3
+    bne .owait
+ToTitle
+    ldx #15                 ; the title page waits, and makes its own frames
+    jmp ToTrack
 .owait
     lda INTIM
     bne .owait
@@ -251,14 +264,13 @@ Travel SUBROUTINE
     sta distLo
     lda distHi
     adc #0
-    and #$0F
     sta distHi
     cld
     lda speed
-    cmp #2
+    cmp #>TOPSPEED
     bcc .faster
     lda speedLo
-    cmp #$C0
+    cmp #<TOPSPEED
     bcs .fastest
 .faster
     lda speedLo
@@ -287,6 +299,21 @@ Travel SUBROUTINE
     sbc #PLACES*2
 .go
     jsr Show
+    ; Each place starts a little slower than the last one ended, and a little
+    ; faster than the last one started.
+    ldx level
+    inx
+    beq .most
+    stx level
+.most
+    cpx #LEVELS
+    bcc .level
+    ldx #LEVELS
+.level
+    lda StartHi-1,x
+    sta speed
+    lda StartLo-1,x
+    sta speedLo
     jmp .moved
 .sameDist
     sta distSub
@@ -344,6 +371,9 @@ Travel SUBROUTINE
 .first
     rts
 
+LEVELS = 5
+StartHi .byte 1,1,2,2,2
+StartLo .byte $90,$E0,$30,$80,$C0
 BendPick .byte 0,3,6,10,10,14,17,20
 Height SUBROUTINE
     .byte 0,1,3,4,5,7,8,9,9,10,10,11,11,11,11,11,10,10,9,9,8,7,5,4,3,1,0
@@ -659,9 +689,27 @@ Pointers SUBROUTINE
     jsr TwoDigits
     lda #80                 ; the coin
     sta digit+4
+    ; At the end of a very long run, by turns: all four figures of how far.
+    lda state
+    cmp #2
     bne .counted
+    lda again
+    bne .counted
+    bit frame
+    bvc .counted
+    lda distHi
+    and #$F0
+    beq .counted
+    lsr
+    sta digit+4
+    lda #88                 ; nothing
+    sta digit
+    sta digit+2
+    bne .counted
+
 .distance
     lda distHi
+    and #$0F
     asl
     asl
     asl

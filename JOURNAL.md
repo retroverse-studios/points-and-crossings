@@ -143,3 +143,17 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **The picture took three tries.** The first was a scribble. The second was half white and vanished into the rail. The third is one electric blue, tall and thin.
 
 **Mistakes.** Coins left over after a star were counted wrongly at first: the game counts in decimal, and the sum took away an ordinary number. A test caught it. Another test failed now and then because it changed the speed in a single frame, which never happens in play.
+
+## 2026-12-30, session 1 continued: a title page, laps and contrast
+
+**Said.** Nothing more to add to the play: "I want it so decisions are interesting, do I switch, jump, grab the bolt". It feels different enough. Now it needs a title page, how to play with a QR code to the manual, and options for sound and display, with black and white for colour-blind people. Should the start screen say that the stick chooses the place? Does it get faster with distance, and what happens to a good player who goes round and round?
+
+**The model's view.** The drawing does not have to be simplified; the rules were what had run out of room. Black and white takes clues away, so more contrast helps more. And the speed stopped growing half way round the first lap, so a good player could go on for ever.
+
+**Decided.** Make room, then the title page, the settings, the manual and its page, and last the QR code. Each place starts a little slower than the last one ended, and faster than the last one started, up to a limit.
+
+**Came back.** Test 10.
+
+**Mistakes.** The first contrast setting had grey stripes, and grey legs vanished into them. The stripes are dark blue now. Measuring it also showed that the log on the safari was nearly invisible at night in full colour, and the shark weak on the water, so both have a light edge now. Going from the game to the title page made one frame a line too long. And one frame in 5,000 of the longest game ran out of time and would have made the picture jump: the new rules had used up what was spare. Two empty lines at the top of the screen are now time to think, and a test watches the margin.
+
+**Open.** The name goes on the title page, the web address and the QR code, and Michael has not said yet whether he likes it.

@@ -7,6 +7,7 @@ the program only looks it up. The tests import this file as their model.
     python3 tools/tables.py build/gen
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -142,8 +143,8 @@ def fin(cols, rows):
         t = (r + 1) / rows
         n = max(1, round((cols - 2) * t))
         out.append(('.' * (cols - 1 - n) + 'X' * n, 0x04))
-    if rows > 3:
-        out[-1] = ('X' * cols, 0x9E)                    # the water it cuts
+    if rows > 2:
+        out[-1] = ('X' * cols, 0x0E)                    # the water it cuts
     return out
 
 
@@ -409,6 +410,14 @@ LETTERS = {
     'P': 'XXX. X..X X..X XXX. X... X... X...', 'R': 'XXX. X..X X..X XXX. XX.. X.X. X..X',
     'S': '.XXX X... X... .XX. ...X ...X XXX.', 'T': 'XXXXX ..X.. ..X.. ..X.. ..X.. ..X.. ..X..',
     'V': 'X...X X...X X...X X...X .X.X. .X.X. ..X..', 'W': 'X...X X...X X...X X.X.X X.X.X XX.XX X...X',
+    'H': 'X..X X..X X..X XXXX X..X X..X X..X', 'N': 'X...X XX..X X.X.X X..XX X...X X...X X...X',
+    '2': '.XX. X..X ...X ..X. .X.. X... XXXX', '3': 'XXX. ...X ...X .XX. ...X ...X XXX.',
+    '4': 'X..X X..X X..X XXXX ...X ...X ...X', '5': 'XXXX X... X... XXX. ...X ...X XXX.',
+    '6': '.XX. X... X... XXX. X..X X..X .XX.', '7': 'XXXX ...X ...X ..X. ..X. .X.. .X..',
+    '8': '.XX. X..X X..X .XX. X..X X..X .XX.', '9': '.XX. X..X X..X .XXX ...X ...X .XX.',
+    # The stick: left, right, and up or down.
+    '<': '...X ..XX .XXX XXXX .XXX ..XX ...X', '>': 'X... XX.. XXX. XXXX XXX. XX.. X...',
+    '|': '..X.. .XXX. XXXXX ..... XXXXX .XXX. ..X..',
     'Y': 'X...X X...X .X.X. ..X.. ..X.. ..X.. ..X..', ' ': '.. .. .. .. .. .. ..',
 }
 
@@ -426,9 +435,15 @@ def stars(n):
     return [('.' * left + t).ljust(48, '.') for t in row]
 
 
+MENU = ['PLAY', 'SOUND ON', 'SOUND OFF', 'COLOUR', 'CONTRAST']
+
+
 def strips():
     """Each one's rows and its colour, in the order the game numbers them."""
-    return [(stars(n), 0x1E) for n in range(4)] + [(words('GAME OVER'), 0x0E)] + [(words(p['name'].upper()), 0x0E) for p in PLACES] + [(words('DOUBLE'), 0x0E)]
+    names = [p['name'].upper() for p in PLACES]
+    said = (['GAME OVER'] + names + ['DOUBLE'] + [f'< {n} >' for n in names] + ['| DAY |', '| NIGHT |']
+            + [f'LAP {n}' for n in range(2, 10)] + MENU)
+    return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said]
 
 
 # --- the places -------------------------------------------------------------
@@ -454,7 +469,7 @@ PLACES = [
     },
     {
         'name': 'safari',
-        'fence': fence(0x24, 0x22), 'fast': art('elephant'), 'slow': art('zebra'),
+        'fence': fence(0x2C, 0x20), 'fast': art('elephant'), 'slow': art('zebra'),
         # Sun hat, green shirt and shorts, legs, boots.
         'clothes': [0x0E, 0x0E, 0x0E, 0x3A, 0xC8, 0xC8, 0xC8, 0xC8,
                     0xC6, 0xC6, 0xC2, 0xC2, 0x3A, 0x3A, 0x3A, 0x20],
@@ -519,6 +534,72 @@ def playfield(s):
     return out
 
 
+# --- the title page ----------------------------------------------------------
+# Its name in blocks, then three rails that cross, with the runner and a train.
+BLOCKS = {
+    'P': 'XXX X.X XXX X.. X..', 'O': 'XXX X.X X.X X.X XXX', 'I': 'X X X X X', 'N': 'XXX X.X X.X X.X X.X',
+    'T': 'XXX .X. .X. .X. .X.', 'S': 'XXX X.. XXX ..X XXX', 'C': 'XXX X.. X.. X.. XXX', 'R': 'XXX X.X XX. X.X X.X',
+    'G': 'XXX X.. X.X X.X XXX', '&': '.XX.. .XX.. XX..X X..X. XXX.X', ' ': '. . . . .',
+}
+TITLE = ['POINTS &', 'CROSSINGS']
+TITLE_ROW = 4              # lines to a row of blocks
+TITLE_TRAIN = BIG[2]
+TRAIN_FOOT = 19            # the line it stands on
+VIEW = 76                  # lines of track
+VIEW_TOP = 16              # dots from one rail to the next at the top
+VIEW_OUT = 38              # and at the bottom
+
+
+def title(table):
+    rows = []
+    for text in TITLE:
+        for r in range(5):
+            t = '.'.join(BLOCKS[ch].split()[r] for ch in text)
+            rows.append(t.center(40, '.'))
+        rows.append('.' * 40)
+    named = len(rows) - 1                   # rows of the name; then the town
+    rows += ['.' * 40] + ['..' + t[2:] for t in PLACES[0]['skyline']]
+    n = len(rows)
+    fields = [playfield(t) for t in rows][::-1]
+    g = '    ALIGN 256\n' + ''.join(table(f'Name{k}', [f[k] for f in fields]) for k in range(6))
+    lines = [r for r in range(n) for _ in range(TITLE_ROW)]             # line 0 is the last
+    g += table('NameRow', lines)
+    # White at the top, through gold, to red.
+    ramp_ = [0x0E, 0x1E, 0x1E, 0x1C, 0x1A, 0x2A, 0x28, 0x38, 0x36, 0x46, 0x44]
+    g += table('NameInk', [ramp_[(n - 1 - r) * len(ramp_) // named] if n - 1 - r < named else 0x84 for r in lines])
+    # The rails, from the top line down.
+    # They swap sides about a third of the way down.
+    def side(y):
+        t = y / (VIEW - 1)
+        return VIEW_TOP - (VIEW_TOP + VIEW_OUT) * (0.45 * t + 0.55 * t * t * (3 - 2 * t))
+    out_ = [round(side(y)) for y in range(VIEW)]
+    step = [out_[min(y + 1, VIEW - 1)] - out_[y] for y in range(VIEW)]
+    g += '    ALIGN 256\n' + table('ViewLeft', [nudge(-s) for s in step][::-1]) + table('ViewRight', [nudge(s) for s in step][::-1])
+    far = [round(1500 / (y + 5)) % 32 for y in range(VIEW)]
+    g += table('ViewFar', far[::-1])
+    def put(pic, foot):
+        """A picture from the top row down, two lines to a row, standing on a line."""
+        shape, ink = [0] * VIEW, [RAIL] * VIEW
+        for i, (t, colour) in enumerate(pic[::-1]):
+            for k in (0, 1):
+                y = foot - i * 2 - k
+                shape[y], ink[y] = bits(t), colour
+        return shape[::-1], ink[::-1]
+    clothes = PLACES[0]['clothes']
+    g += '    ALIGN 256\n'
+    for k, f in enumerate((RUN1, RUN2)):
+        shape, ink = put(list(zip(f.split(), clothes)), VIEW - 4)
+        g += table(f'ViewRun{k}', shape)
+    g += table('ViewClothes', ink)
+    c, scale, high = TITLE_TRAIN
+    shape, ink = put(train(c, high), TRAIN_FOOT)
+    g += '    ALIGN 256\n' + table('ViewTrain', shape) + table('ViewPaint', ink)
+    g += f'NAMELINES = {len(lines)}\nVIEWLINES = {VIEW}\nVIEWTOP = {VIEW_TOP}\nTRAINSIZE = {SCALE[scale] & 7 | 0x10}\n'
+    # Both stand on the rail to the right, one before the crossing and one after.
+    g += f'RUNX = {-out_[VIEW - 8] - 5}\nTRAINX = {out_[TRAIN_FOOT - 4] + 3 - c * scale // 2}\n'
+    return g
+
+
 def main(out):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
@@ -546,29 +627,29 @@ def main(out):
     # The bank that paints the ground: two colours a row, for each place, by
     # day and by night.
     g = table('Ground', ground)
-    looks = [pal for place in PLACES for pal in place['ground']]
+    looks = [pal for place in PLACES for pal in place['ground']] + [([0x90] * ROWS, [0x00] * ROWS)]    # the last is for more contrast
     for p, (one, two) in enumerate(looks):
         g += table(f'BandA{p}', one) + table(f'BandB{p}', two)
     (out / 'ground.inc').write_text(g)
     # The same bank draws the sky.
-    skies = [t for place in PLACES for t in place['sky']]
+    skies = [t for place in PLACES for t in place['sky']] + [[0x00] * SKY_LINES]
     g = ''.join(table(f'Sky{k}', t[::-1]) for k, t in enumerate(skies))    # last line first
     n = range(len(skies))
     g += 'SkyLo .byte ' + ','.join(f'<Sky{k}' for k in n) + '\nSkyHi .byte ' + ','.join(f'>Sky{k}' for k in n) + '\n'
-    g += table('SkyInk', [c for place in PLACES for c in place['ink']])
+    g += table('SkyInk', [c for place in PLACES for c in place['ink']] + [0x06])
     (out / 'skies.inc').write_text(g)
     # Six columns, the bottom row first. None of them may cross a page, or
     # reading it would take longer. They follow the digits.
     g = ''
     for col in range(6):
-        if col in (2, 5):
-            g += '    ALIGN 256\n'
+        g += '    ALIGN 256\n'
         g += table(f'Strip{col}', [bits(t[col * 8:col * 8 + 8]) for rows, _ in strips() for t in rows[::-1]])
     g += table('StripInk', [c for _, c in strips()])
     (out / 'strips.inc').write_text(g)
     digits = []
     for k in list('0123456789') + ['coin']:
         digits += [bits(r) for r in FONT[k].split()][::-1]
+    digits += [0] * 8                       # and nothing
     (out / 'digits.inc').write_text(table('Digits', digits))
 
     # Where every picture goes. There are two pages of 192 rows, and the colours
@@ -653,6 +734,7 @@ def main(out):
         b2 += '    ORG COLOURS_AT\n' + table('RunnerColour', [RAIL] * LEAD + place['clothes'][::-1] + [RAIL] * 65)
         b2 += '    ORG BOLT_COLOURS_AT\n' + table('BoltColours', flash)
         (out / f'place{n}.inc').write_text(b2)
+    (out / 'title_tables.inc').write_text(title(table))
     # The same facts for the tests.
     (out / 'model.json').write_text(json.dumps({
         'centre': CENTRE, 'feet': FEET, 'farZ': FAR_Z, 'runnerZ': RUNNER_Z,

@@ -5,44 +5,91 @@ Rules SUBROUTINE
     jsr Random
     jsr Control
     jsr Meet
+    ; Time is short on a frame when something appears, so what can wait does.
+    lda state
+    cmp #2                  ; on the start screen things go by as well
+    beq .idle
+    lda gap
+    sec
+    sbc step
+    sta gap
+    beq .now
+    bcs .idle
+.now
     jsr Appear
-    jsr PickRail
+    jmp .appeared
+.idle
     jsr ChooseStrip
+    jsr Switches
+.appeared
+    jsr PickRail
     jsr Sounds
+    bit options
+    bvc .heard
+    lda #0
+    sta AUDV0
+    sta AUDV1
+.heard
     jmp FromRules
 
 ChooseStrip SUBROUTINE
-    ; At the bottom: the place's name on the start screen, then the stars, and
-    ; at the end GAME OVER.
     lda stars
     ldx state
-    bne .playing
+    beq .start
+    dex
+    bne .ended
+    ; A new place says its name, and every fourth one is a lap.
+    ldx level
+    beq .strip
+    ldx distLo
+    cpx #4
+    bcs .strip
+    lda level
+    and #3
+    beq .lap
+.name
     lda place
     clc
-    adc #5
-.playing
-    cpx #2
+    adc #S_NAME
     bne .strip
+.lap
+    lda level
+    lsr
+    lsr
+    cmp #9
+    bcs .name
+    adc #S_LAP-1
+    bne .strip
+.ended
     ldx again
     bne .strip
-    lda #4
+    bit frame               ; by turns: GAME OVER, and the lap if there was one
+    bvc .over
+    lda level
+    cmp #4
+    bcs .lap
+.over
+    lda #S_OVER
+    bne .strip
+.start
+    ; What the stick does here: left and right, then up and down.
+    lda frame
+    bmi .time
+    lda place
+    clc
+    adc #S_STICK
+    bne .strip
+.time
+    lda night
+    clc
+    adc #S_DAY
 .strip
     ldx bolt                ; say so when it starts
     cpx #BOLTTIME-40
     bcc .noBolt
-    lda #5+PLACES
+    lda #S_DOUBLE
 .noBolt
     sta strip
-    rts
-
-Random SUBROUTINE
-    lda rnd
-    asl
-    rol rnd2
-    bcc .r
-    eor #$2D
-.r
-    sta rnd
     rts
 
 ; ----------------------------------------------------------------- control
@@ -63,6 +110,8 @@ Begin SUBROUTINE                       ; a new run
     sta stars
     sta again
     sta sndTime
+    sta level
+    sta wait
     sta pending
     sta runLeft
     lda chosen
@@ -91,6 +140,17 @@ Control SUBROUTINE
     sta held
     jmp Begin
 .noReset
+    lsr
+    bcs .noSelect
+.title
+    lda #3
+    sta state
+    lda #0
+    sta held                ; nothing counts as pressed until it is let go
+    sta wait
+    sta bolt
+    rts
+.noSelect
     ; What is pressed now, and was not last frame? Bits as in SWCHA (0 is
     ; pressed), with the button put in bit 0.
     lda SWCHA
@@ -108,7 +168,19 @@ Control SUBROUTINE
     beq .waiting
     cmp #2
     beq .crashed
-    ; Running.
+    ; Running. If the button that started the run is still down, two seconds of
+    ; it go back to the title.
+    lda wait
+    beq .notHeld
+    inc wait
+    cmp #HOLD
+    bcs .title
+    txa
+    lsr
+    bcc .notHeld
+    lda #0
+    sta wait
+.notHeld
     lda tmp
     bpl .notRight
     ldx lane
@@ -164,19 +236,24 @@ Control SUBROUTINE
     lda tmp
     lsr
     bcc .noFire
-    jmp Begin
+    jsr Begin
+    inc wait                ; see how long it is held
+    rts
 .noFire
     ldx chosen
+    ldy #0                  ; show the name
     asl tmp
     bcc .notNext
     inx
     inx
     cpx #PLACES*2
     bcc .pick
-    txa
-    sbc #PLACES*2           ; the carry is set
-    tax
-    bpl .pick
+    ldx #0
+    lda chosen
+    lsr
+    bcc .pick
+    inx
+    bne .pick
 .notNext
     asl tmp
     bcc .notBack
@@ -195,22 +272,11 @@ Control SUBROUTINE
     txa
     eor #1
     tax
+    ldy #$80                ; show DAY or NIGHT
 .pick
     stx chosen
-    lda #0
-    sta state
-    sta pending
-    sta runLeft
-    sta kind
-    sta kind+1
-    sta kind+2
-    sta kind+3
-    lda #30
-    sta gap
-    lda #1
-    sta lane
-    txa
-    jmp Show
+    sty frame
+    jmp StartScreen
 .no
     rts
 
@@ -351,18 +417,6 @@ Meet SUBROUTINE
 
 ; ------------------------------------------------------ what comes along
 Appear SUBROUTINE
-    lda state
-    cmp #2                  ; on the start screen things go by as well
-    beq .out
-    lda gap
-    sec
-    sbc step
-    sta gap
-    beq .now
-    bcc .now
-.out
-    rts
-.now
     lda #1
     sta gap
     ; Behind the last thing. An earlier place can be empty for a frame when a
@@ -595,10 +649,14 @@ PickRail SUBROUTINE
 .flash
     iny
     sty rails
+    ; Dark red and white, so that it shows without telling red from green.
     lda frame
     and #8
-    beq .plain
-    lda #$46
+    beq .light
+    lda #$42
+    .byte $2C               ; skip the next instruction
+.light
+    lda #$0E
     sta warn
     rts
 

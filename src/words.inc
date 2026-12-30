@@ -1,11 +1,21 @@
 ; The strip under the track, on black: stars, or words. Six pictures side by
 ; side, as the score is.
 Strip SUBROUTINE
-    sta WSYNC
     ldx strip
     lda StripInk,x
+    jsr Words
+    lda #2
+    sta VBLANK
+    jmp ToGame
+
+; X = which words, A = their colour. It takes ten lines.
+Words SUBROUTINE
+    sta WSYNC
     sta COLUP0
-    sta COLUP1              ; 13
+    sta COLUP1
+    nop
+    nop
+    sta tmp                 ; 13
     lda #0
     sta REFP0
     lda #3
@@ -62,13 +72,11 @@ StripRow
     bpl StripRow
     SAMEPAGE StripRow
     sta WSYNC
-    lda #2
-    sta VBLANK
     lda #0
     sta GRP0
     sta GRP1
     sta GRP0
     sta VDELP0
     sta VDELP1
-    jmp ToGame
+    rts
 

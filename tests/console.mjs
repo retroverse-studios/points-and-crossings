@@ -43,9 +43,15 @@ export async function start(romFile, step = 228) {
     }
     return write(a, v);
   };
+  // Tells when the timer is set, and when it is read.
+  c.hook = (tell) => {
+    const w = bus.write, r = bus.read.bind(bus);
+    bus.write = (a, v) => { if ((a & 0x1fff) === 0x296) tell('set', v, c.clock); return w(a, v); };
+    bus.read = (a) => { if ((a & 0x1fff) === 0x284) tell('read', 0, c.clock); return r(a); };
+  };
   board.boot();
   const j = board.getJoystick0();
-  const b = { left: j.getLeft(), right: j.getRight(), up: j.getUp(), down: j.getDown(), fire: j.getFire(), reset: board.getControlPanel().getResetButton() };
+  const b = { left: j.getLeft(), right: j.getRight(), up: j.getUp(), down: j.getDown(), fire: j.getFire(), reset: board.getControlPanel().getResetButton(), select: board.getControlPanel().getSelectSwitch(), mono: board.getControlPanel().getColorSwitch() };
   c.syncAt = 0;
   c.press = (...names) => { for (const k in b) b[k].toggle(names.includes(k)); };
   c.frame = () => { const f = c.frames; let n = 0; while (c.frames === f) { board.tick(step); c.clock += step; if (++n > 228 * 4000 / step) throw new Error('the program stopped making frames'); } };

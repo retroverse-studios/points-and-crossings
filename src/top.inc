@@ -4,7 +4,7 @@
 XFIX = -13                  ; where the runner's placing routine really lands
 
 Top SUBROUTINE
-    ; Coins and distance: 14 lines on black.
+    ; Coins and distance: 12 lines on black.
     lda #0
     sta WSYNC
     sta VBLANK              ; line 1
@@ -25,9 +25,7 @@ Top SUBROUTINE
     eor #$1E
     sta COLUP0
     sta COLUP1
-    sta WSYNC
-    sta WSYNC
-    sta WSYNC               ; line 4 begins
+    sta WSYNC               ; line 2 begins
     lda #7
     sta tmp2
 ScoreRow
@@ -64,10 +62,14 @@ ScoreRow
     lda #RAIL
     sta COLUP0
     sta COLUP1
-    sta WSYNC               ; line 14
+    sta WSYNC               ; line 12
 
     ; The sky. Every line has an HMOVE, so the black edge on the left is even.
     ldx look
+    bit options
+    bpl .colours
+    ldx #PLACES*2           ; more contrast
+.colours
     lda SkyLo,x
     sta skyPtr
     lda SkyHi,x
