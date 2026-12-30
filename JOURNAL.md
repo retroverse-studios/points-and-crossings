@@ -111,3 +111,11 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Came back.** Test 6 has a strip under the track. It shows up to three stars, says GAME OVER when a crash ends the run, and names the place on the start screen. A crash with a star in hand spends it and the run goes on.
 
 **The room.** All 192 lines of the picture were in use, so the strip's 12 came out of the sky.
+
+## 2026-12-30, session 1 continued: two kinds of ramp
+
+**Said.** Do I have to jump at the ramp, or does it throw me up? Should there be coins at normal level sometimes, so the ramp is a decoy? "I was thinking perhaps jump the ramp to get normal level coins?"
+
+**Decided.** Both kinds. A ramp was always worth taking, so there was nothing to decide. Now one in three has its coins on the track, and taking it carries you over them.
+
+**Came back.** Test 7. Coins on the track used to be collected from any height, so that had to change as well.

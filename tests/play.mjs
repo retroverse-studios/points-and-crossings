@@ -100,6 +100,21 @@ if (part === 'meet') {
     for (let f = 0; f < 200; f++) { c.go(1); high = Math.max(high, c.peek('height')); if (c.peek('height')) frames++; }
     check(`a ramp throws you up to all three coins at speed ${speed[0]}`, c.peek('coins') === 3 && high === 17 && c.peek('height') === 0 && c.peek('state') === 1, `${c.peek('coins')} coins, ${high} rows up, ${frames} frames in the air`);
   }
+  for (const speed of [[1, 0x40], [2, 0xc0]]) {
+    const set = () => { again(); c.poke('speed', speed[0]); c.poke('speedLo', speed[1]); c.put([RAMP, 1, 60], [COIN, 1, 96], [COIN, 1, 132], [COIN, 1, 168]); };
+    // Long enough for all of these to go by, and not for the game to add more.
+    const pass = Math.ceil(190 / (speed[0] + speed[1] / 256));
+    set(); c.go(pass);
+    check(`from a ramp you fly over coins on the track at speed ${speed[0]}`, c.peek('coins') === 0 && c.peek('state') === 1, `${c.peek('coins')} coins`);
+    // Jump when the ramp is close, by an amount that depends on the speed.
+    set(); while (c.peek('far') > 18 + 7 * (speed[0] + speed[1] / 256)) c.go(1);
+    c.go(2, 'up'); let flew = 0; for (let f = 0; f < pass; f++) { c.go(1); if (c.peek('fly')) flew++; }
+    check(`jump the ramp and you get all three at speed ${speed[0]}`, c.peek('coins') === 3 && flew === 0, `${c.peek('coins')} coins`);
+    set(); c.go(3, 'left'); while (c.peek('far') > 8 && c.peek('kind') === RAMP) c.go(1); c.go(3, 'right'); c.go(Math.ceil(pass * 0.8));
+    check(`go round it and come back, and you get all three at speed ${speed[0]}`, c.peek('coins') === 3, `${c.peek('coins')} coins`);
+  }
+  again(); c.put([AIRCOIN, 1, 50]); while (c.peek('far') > 32) c.go(1); c.go(2, 'up'); c.go(40);
+  check('a well-timed jump reaches a coin in the air', c.peek('coins') === 1);
   again(); c.put([RAMP, 0, 50]); c.go(50);
   check('a ramp on another track does nothing', c.peek('fly') === 0);
   for (const [kind, name] of [[TRAIN, 'train'], [SLOW, 'person']]) {
@@ -108,6 +123,23 @@ if (part === 'meet') {
   }
   again(); c.put([RAMP, 1, 40]); c.go(30); c.go(2, 'left'); c.go(8);
   check('you can change track in the air', c.peek('lane') === 0 && c.peek('fly') > 0);
+}
+
+// --- What comes after a ramp ------------------------------------------------
+if (part === 'ramps') {
+  const c = await begun();
+  c.poke('state', 0); c.put(); c.poke('gap', 5);        // the start screen: nobody to crash
+  const after = { [COIN]: 0, [AIRCOIN]: 0 };
+  let was = 0;
+  for (let f = 0; f < 9000; f++) {
+    c.poke('speed', 2); c.poke('speedLo', 0xc0);
+    c.frame();
+    const last = [3, 2, 1, 0].find((i) => c.peek('kind', i)) ?? 0, ramp = c.peek('kind', last) === RAMP && c.peek('far', last) > 140;
+    if (ramp && !was) after[c.peek('runKind')]++;
+    was = ramp;
+  }
+  const n = after[COIN] + after[AIRCOIN], share = after[AIRCOIN] / n;
+  check('about two ramps in three have their coins in the air', n > 30 && share > 0.5 && share < 0.83, `${after[AIRCOIN]} of ${n}`);
 }
 
 // --- Stars, and the strip at the bottom -------------------------------------

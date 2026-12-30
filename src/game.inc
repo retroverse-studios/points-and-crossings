@@ -626,9 +626,15 @@ Meet SUBROUTINE
     ldx #24
     jmp Sound
 .airCoin
-    cpy #8
-    bcc .miss
+    cpy #8                  ; the top of a jump will do
+    bcs .take
+    rts
 .coin
+    lda fly                 ; from a ramp you go right over it
+    beq .take
+    cpy #8
+    bcs .miss
+.take
     lda #0
     sta kind,x              ; the list closes up on the next frame
     sed
@@ -817,9 +823,14 @@ Appear SUBROUTINE
     beq .newCoins
     cmp #RAMP
     bne .one
-    lda #3                  ; and three coins in the air after it
+    lda #3                  ; and three coins after it
     sta runLeft
-    lda #AIRCOIN
+    lda rnd
+    cmp #85
+    lda #COIN               ; one time in three on the track,
+    bcc .low
+    lda #AIRCOIN            ; or else in the air
+.low
     sta runKind
     lda #36
     sta gap

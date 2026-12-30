@@ -10,11 +10,11 @@ A running game for the Atari 2600. Three railway tracks run into the screen and 
 ![Space: a flying saucer on the left track](shots/space.png)
 ![Two stars in hand, at the bottom](shots/stars.png)
 
-**Status, 2026-12-30:** the sixth test cartridge can be played. It has four places, by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** the seventh test cartridge can be played. It has four places, by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-6.bin`](cart/points-and-crossings-test-6.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-7.bin`](cart/points-and-crossings-test-7.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@ Pick up the coins. Jump the low things, or go round them. Go round everything el
 
 **Red rails.** A rail that flashes red has something fast coming on it. Get off it.
 
-**Ramps.** Run onto one and it throws you into the air, high enough for the coins floating above the track, and high enough to clear anything. Each of those coins has a shadow on the track under it.
+**Ramps.** Run onto one and it throws you into the air, high enough for the coins floating above the track, and high enough to clear anything. Each of those coins has a shadow on the track under it. Look past the ramp before you take it: sometimes the coins behind it have no shadow. Those are on the track, and from the ramp you fly right over them. Jump the ramp, or go round it and come back.
 
 **Decoys.** A coin can throw a false glint on another rail, level with itself. The glint is worth nothing. Look for the coin.
 

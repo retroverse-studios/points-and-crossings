@@ -114,7 +114,11 @@ On the water the runner is on skis, and the sailing boats are on the horizon.
 
 **The start screen** is the place itself, with things going by on the other tracks. Left and right change the place, up and down change day to night, and fire starts. A run changes from day to night at 50 and goes on to the next place at 100. Nothing new appears for the last few steps before that, so a train never turns into an elephant on its way.
 
-**Ramps** are in every place. A ramp throws the runner 17 rows up, where a jump goes 11, and the flight is measured by distance, so it covers the same ground at any speed. Three coins in the air come after it. High up, the runner clears anything.
+**Ramps** are in every place. A ramp throws the runner 17 rows up, where a jump goes 11, and the flight is measured by distance, so it covers the same ground at any speed. High up, the runner clears anything.
+
+**Two kinds of ramp.** Two times in three the three coins after a ramp are in the air. Otherwise they are on the track, and a runner who takes the ramp goes over them. The shadows tell which it is. Jumping the ramp, or going round it and coming back, gets the coins on the track. The top of an ordinary jump just reaches a coin in the air, as a reward for timing.
+
+**Later, perhaps:** a train or an elephant close behind a ramp, so that flying is the way past.
 
 **A coin in the air** is one tall picture: a coin, empty rows, and a shadow on the track. The shadow is what shows that it is floating. Without it the coin would look like one further away.
 
