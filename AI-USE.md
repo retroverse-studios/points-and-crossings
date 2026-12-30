@@ -1,0 +1,33 @@
+# How AI was used
+
+Points & Crossings is made with the help of generative AI models. This page says what they did, what I did, and how the work is checked. It covers the work up to 2026-12-30: a plan and a test cartridge.
+
+## What generative AI models did
+
+- **The search.** Looked for games like this one on the 2600.
+- **The plan.** Suggested the name and how the picture could be drawn, and wrote [`SPEC.md`](SPEC.md).
+- **The cartridge.** Wrote the 6502 assembly code and the Python program that makes its tables, drew the runner, the coins, the barriers and the trains as dots, and chose the colours and sounds.
+- **The tests.** Wrote the program that plays the cartridge and checks it.
+- **The documents.** Wrote the README, the journal and this page.
+
+## What I did
+
+I had the idea: a fast running and collecting game, first from the side, then into the screen along three tracks. I asked whether it had been done and whether it could work on this console. I asked for the track to curve the way Enduro's road does, and which way of drawing would suit it best. I agreed to the plan for a test cartridge, and asked for the project to be public with a journal from its first day.
+
+I have followed the Atari 2600 scene for years and I am not an expert on this machine. The experts are the people named below, and many others like them.
+
+## What AI did not make
+
+The idea of bending a road by nudging its edges a little on each line comes from Larry Miller's *Enduro* (Activision, 1983). It was studied in Omegamatrix's disassembly, and no code is copied from it. Running along three railway tracks, changing tracks and jumping is the idea of *Subway Surfers* by Kiloo and SYBO. This game uses none of its names, characters or art. [dasm](https://dasm-assembler.github.io/) assembles the code, and Christian Speckner's [6502.ts](https://github.com/6502ts/6502.ts) runs it for the tests.
+
+## How the work is checked
+
+- I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
+- I check the work by playing it. I do not review the code line by line; the automated checks do that job.
+- The automated checks are being written with the test cartridge.
+
+Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/points-and-crossings/issues) or send a pull request.
+
+## The project history
+
+Commits that a model helped with carry a `Co-Authored-By` line. So far that is all of them.
