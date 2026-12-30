@@ -4,6 +4,7 @@
 // the three ways of drawing to look at, and for `things` and
 // `colours` it is the place.
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { start, readSymbols } from './console.mjs';
 
 readSymbols('build/points.sym');
@@ -175,9 +176,9 @@ if (part === 'title') {
   const state = () => c.peek('state'), opt = (bit) => (c.peek('options') >> bit) & 1, line = () => c.peek('wait'), look = () => c.peek('look');
   go(30);
   check('the cartridge starts on the title page, in the city by day', state() === 0 && look() === 0 && line() === 0);
-  const seen = []; for (let i = 0; i < 6; i++) { tap(i === 2 ? 'select' : 'down'); seen.push(line()); } tap('up'); seen.push(line()); tap('up'); seen.push(line());
-  check('down, or SELECT, goes through the menu and round, and up goes back', seen.join() === '1,2,3,4,0,1,0,4', seen.join());
-  tap('right'); const a = opt(7); tap('left'); const b = opt(7);
+  const seen = []; for (let i = 0; i < 7; i++) { tap(i === 2 ? 'select' : 'down'); seen.push(line()); } tap('up'); seen.push(line()); tap('up'); seen.push(line());
+  check('down, or SELECT, goes through the menu and round, and up goes back', seen.join() === '1,2,3,4,5,0,1,0,5', seen.join());
+  tap('up'); tap('right'); const a = opt(7); tap('left'); const b = opt(7);
   check('left and right change the contrast', a === 1 && b === 0);
   go(3, 'mono'); const m = opt(7); go(3); const n = opt(7);
   check('so does the colour switch', m === 1 && n === 0);
@@ -191,12 +192,12 @@ if (part === 'title') {
   check('right and left change the place, and round', places.join() === '2,4,6,0,6,4,2', places.join());
   tap('down'); tap('right'); tap('up'); tap('right'); const kept = look(); tap('up'); tap('left');
   check('the time of day stays as it was, and on PLAY the stick goes to the places', kept === 5 && line() === 1 && look() === 3, `${kept} ${line()} ${look()}`);
-  tap('fire'); check('the button starts a run there, from any line', state() === 1 && look() === 3);
+  tap('fire'); check('the button starts a run there, from any line of the settings', state() === 1 && look() === 3);
   let noise = 0;
   const quiet = (n) => { noise = 0; for (let f = 0; f < n; f++) { if (state() === 2) { c.poke('state', 1); c.poke('kind', 0); } go(1, ...(state() && f % 40 < 2 ? ['up'] : [])); if (c.sound[0x19] || c.sound[0x1a]) noise++; } return noise === 0; };
   check('nothing is heard with the sound off', quiet(600));
   tap('select'); check('SELECT goes back to the title', state() === 0 && line() === 0 && look() === 3);
-  tap('up'); tap('up'); tap('left'); check('the title page makes no sound', opt(6) === 0 && quiet(600));
+  tap('up'); tap('up'); tap('up'); tap('left'); check('the title page makes no sound', opt(6) === 0 && quiet(600));
   go(3, 'fire'); go(60, 'fire'); go(3);
   check('holding the button for one second does nothing', state() !== 0);
   c.poke('state', 2); c.poke('wait', 0); c.poke('again', 0); go(3); go(140, 'fire');
@@ -207,6 +208,54 @@ if (part === 'title') {
   let odd = 0;
   for (let k = 0; k < 25; k++) { go(41 + k); if (state() === 1) { tap('select'); if (state() !== 0) odd++; } go(k); tap('fire'); if (state() !== 1) odd++; }
   check('to the title and back, over and over', odd === 0);
+  check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
+}
+
+// --- HOW TO PLAY, and the code that opens the manual ---------------------------
+if (part === 'how') {
+  const how = JSON.parse(fs.readFileSync('build/gen/how_pic.json', 'utf8'));
+  const c = await start('build/points.bin', 12);
+  c.frame();
+  const w = watcher(c), go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) { c.frame(); w.look(); } }, tap = (b) => { go(3, b); go(3); };
+  const state = () => c.peek('state'), code = () => c.peek('again'), line = () => c.peek('wait'), px = (x, y) => c.pixels[y * c.width + x] & 0xffffff;
+  const words = () => { tap('up'); tap('fire'); };
+  go(30); tap('up');
+  check('one push up from PLAY is HOW TO PLAY', line() === 5 && c.peek('strip') === 29 && model.strips.length === 30);
+  for (const b of ['fire', 'left', 'right']) { if (line() !== 5) tap('up'); tap(b); check(`${b} opens it`, state() === 3 && code() === 0); tap('fire'); check('  and the button goes back to PLAY', state() === 0 && line() === 0); }
+  // Every dot of the page, against its picture. The odd strips are a line further down.
+  words(); go(4);
+  let top = -1; for (let y = 0; y < c.height && top < 0; y++) for (let x = 0; x < c.width; x++) if (px(x, y)) { top = y; break; }
+  let wrong = 0; const inks = how.ink.map(() => new Set());
+  for (let y = 0; y < 80; y++) for (let x = 0; x < 96; x++) {
+    const odd = (x >> 3) & 1, v = px(32 + x, top + y * 2 + odd - 0), other = px(32 + x, top + y * 2 + 1 - odd);
+    if (!!v !== (how.dots[y][x] === 'X') || other) wrong++;
+    if (v) inks[y].add(v);
+  }
+  check('the page is as drawn, every dot of it', wrong === 0, `${wrong} wrong of 7680`);
+  check('and each row has one colour', inks.every((s) => s.size <= 1) && new Set(inks.flatMap((s) => [...s])).size === 6, String(new Set(inks.flatMap((s) => [...s])).size));
+  const still = c.pixels.slice(); go(1); check('it does not flicker', c.pixels.every((v, i) => v === still[i]));
+  // The code.
+  tap('down'); go(4);
+  check('down shows the code', state() === 3 && code() === 1);
+  c.save('build/code-screen.png');
+  let up = 0; while (up < c.height && px(2, up) < 0xe00000) up++; const whiteTop = up; while (up < c.height && px(24, up)) up++; const left = 20;
+  check('the code is in the middle', px(left, up) === 0 && px(left - 1, up) !== 0 && up - whiteTop >= 12, `${up - whiteTop} white lines above`);
+  let bad = 0; how.code.forEach((r, y) => r.forEach((d, x) => { for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) if ((px(left + x * 4 + k, up + y * 6 + i) === 0) !== d) bad++; }));
+  check('every square of it is right', bad === 0, `${bad} dots wrong`);
+  let edge = 0; for (let y = 0; y < c.height; y++) for (const x of [1, left - 2, left + 29 * 4 + 1, c.width - 2]) if (y >= up - 12 && y < up + 29 * 6 + 12 && px(x, y) !== px(1, up)) edge++;
+  check('with white all round', edge === 0 && px(1, up) > 0xe0e0e0);
+  const still2 = c.pixels.slice(); go(1); check('it does not flicker either', c.pixels.every((v, i) => v === still2[i]));
+  try { const said = execFileSync('zbarimg', ['-q', '--raw', 'build/code-screen.png'], { encoding: 'utf8' }).trim(); check('a reader opens the address of the manual', said === how.address, said); } catch (e) { console.log('     no zbarimg here to read the code with'); }
+  for (const b of ['fire', 'up', 'down', 'left', 'right']) { tap(b); if (state() !== 3 || code() !== 0) check(`${b} goes back from the code`, false); tap('down'); }
+  tap('up'); check('anything goes back from the code to the page', state() === 3 && code() === 0);
+  tap('up'); check('and from the page to the title', state() === 0 && line() === 0);
+  words(); tap('down'); tap('select'); check('SELECT goes to the title from the code', state() === 0 && code() === 0);
+  words(); tap('down'); go(3, 'reset'); go(3); check('RESET starts a run from the code', state() === 1 && code() === 0);
+  // Nothing of the page is left behind in the picture of the game.
+  tap('select'); words(); tap('fire'); tap('fire'); check('the button goes back, and then starts a run', state() === 1);
+  let noise = 0; tap('select'); words(); for (let i = 0; i < 200; i++) { go(1); if (c.sound[0x19] || c.sound[0x1a]) noise++; } check('it is quiet', noise === 0);
+  let odd = 0; for (let k = 0; k < 300; k++) { go(1 + random(3), ...['left', 'right', 'up', 'down', 'fire', 'select', 'mono', 'reset'].filter(() => random(5) === 0)); if (state() > 3 || code() > 1 || line() > 130) odd++; }
+  check('any buttons at all do no harm', odd === 0);
   check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
 }
 
@@ -325,6 +374,9 @@ if (part === 'time') {
     if (f % 211 === 0) c.poke('distLo', [0x98, 0x48][random(2)]);
     c.frame();
   }
+  // And HOW TO PLAY, and its code.
+  c.press('select'); c.frame(); c.press(); c.frame(); c.poke('state', 3);
+  for (let f = 0; f < 200; f++) { c.poke('again', f >> 5 & 1); c.frame(); }
   check('there is time to spare on every frame', least.above > 100 && least.below > 100, `least ${Math.round(least.above)} cycles before the picture, ${Math.round(least.below)} after`);
 }
 

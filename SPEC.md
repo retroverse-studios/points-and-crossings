@@ -87,7 +87,7 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free, in bytes: about 720 in the game's bank, 276 in the bank for the sky and the ground, 2,303 in the bank for the rules and the sounds, 1,953 in the bank for words, and 11 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
+- Free, in bytes: about 677 in the game's bank, 276 in the bank for the sky and the ground, 2,248 in the bank for the rules and the sounds, 83 in the bank for words, and 11 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
 - A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
@@ -154,7 +154,9 @@ So each place begins with a breath and ends faster than the one before, and 3 is
 
 **Distance** has three figures. After 999 it starts from nothing again, and at the end of the run all four figures take turns with the coins.
 
-**The title page** is the game itself, with the name in playfield blocks where a run has its score, sky and skyline. The runner plays alone: goes after coins, ramps and the bolt, jumps what can be jumped, goes round the rest, and makes no sound. Nobody gets hurt there. The strip is the menu, one line of it at a time: PLAY, the place, DAY or NIGHT, SOUND or NO SOUND, COLOUR or CONTRAST. Up and down go through it, left and right change the line, and the button starts a run from any of them. HOW TO PLAY, with a QR code to the manual, comes when the manual has an address.
+**The title page** is the game itself, with the name in playfield blocks where a run has its score, sky and skyline. The runner plays alone: goes after coins, ramps and the bolt, jumps what can be jumped, goes round the rest, and makes no sound. Nobody gets hurt there. The strip is the menu, one line of it at a time: PLAY, the place, DAY or NIGHT, SOUND or NO SOUND, COLOUR or CONTRAST. Up and down go through it, left and right change the line, and the button starts a run from all but the last. The last line is HOW TO PLAY.
+
+**HOW TO PLAY** opens with the button, or the stick to a side. It is one page: the stick, the red rail, the ramp and its shadows, the bolt, and the stars, each with a small picture. It is a picture of 96 dots by 80 rows in the cartridge. Two lines make a row, the even strips of 8 dots on one and the odd strips on the other, so it does not flicker. Down shows a QR code: 29 squares each way, 4 dots wide and 6 lines high, black on white, drawn with the playfield. Anything goes back from the code to the page, and the button goes back to PLAY. The code holds a short address, `/M`, which sends a phone on to the manual. Short keeps the squares big and leaves room for correction, and the manual can move without a new cartridge.
 
 Test 10 had a separate title page with three rails that crossed. Michael took it out, because nothing like it happens in the game.
 
@@ -164,7 +166,7 @@ Test 10 had a separate title page with three rails that crossed. Michael took it
 
 **The strip** under the track is the menu on the title page. It shows the stars during a run, and GAME OVER at the end, by turns with the lap. Its 12 lines came out of the sky.
 
-**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The rules and the sounds share a bank, with room for music. The last bank has the words, and is half empty.
+**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The rules and the sounds share a bank, with room for music. The last bank has the words, HOW TO PLAY and its code, and is full.
 
 **Not yet:** mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
 

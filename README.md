@@ -15,17 +15,17 @@ You cross from track to track, and collect points. *Points* are also what a rail
 ![A lightning bolt on the far track, with a log behind it](shots/bolt.png)
 ![The water with more contrast: black and dark blue, with everything else bright](shots/contrast.png)
 
-**Status, 2026-12-30:** the eleventh test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, and stars for second chances. There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-31:** the twelfth test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, stars for second chances, and a page of rules with a QR code that opens the manual on a phone. There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-11.bin`](cart/points-and-crossings-test-11.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-12.bin`](cart/points-and-crossings-test-12.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
-| Up, down, on the title page | Go through the menu: PLAY, the place, day or night, the sound, the colours |
+| Up, down, on the title page | Go through the menu: PLAY, the place, day or night, the sound, the colours, HOW TO PLAY |
 | Left, right, on the title page | Change the line you are on. On PLAY they change the place |
-| Fire (space) | Starts a run from any line, and starts another after a crash |
+| Fire (space) | Starts a run, and starts another after a crash. On HOW TO PLAY it opens the page, where down shows the code for the manual |
 | Left, right | One track over |
 | Up, or fire | Jumps |
 | Left, right, up or down after a crash | Back to the title page |
@@ -67,11 +67,12 @@ An ordinary 64K cartridge with a Superchip, which is 128 bytes of extra memory. 
     make -j8 test
 
 - `src/game.inc` runs the game. `src/top.inc` draws the score and the sky, and `src/track.inc` draws the track. The track is built three times for each place, one for each track a train can be on. `src/sky.asm` colours the ground, and `src/rules.inc` has the rules, the menu and the sounds.
-- `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there.
+- `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there. `tools/how.py` has the words of HOW TO PLAY, and `tools/qr.py` makes its code.
 - `tests/play.mjs` plays the cartridge and checks it.
 - `look/` has the sheets of things to dodge that the places were chosen from.
 - `MANUAL.md` and `GUIDE.md` are the manual and the hints. `tools/measure.mjs` measures the numbers in the guide.
 - `site/` is the web page, and `make site` makes everything in it again: the pictures of the screen, the posters, the box, the labels and the document pages. `make page` plays the cartridge on the page and checks it. They need the studio's `landing-kit` and `trailerwright` in the folders beside this one, and Chrome.
+- `site/M.html` is where the code in the cartridge leads. It sends a phone on to the manual. Cartridges depend on that address, so it has to stay.
 - `art/` has the two paintings, with their words.
 
 ## Inspired by

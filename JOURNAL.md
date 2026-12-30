@@ -188,4 +188,16 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 
 **Mistakes.** The model said that the web address worked. It had read the answer for a different spelling, without the last s. Michael put the s in, and the page, its card on the 2600 site and its cartridge in Switchbox went live the same evening. Michael said yes to the trailer, and it went on the page too.
 
-**Open.** HOW TO PLAY in the cartridge, with a QR code to the manual.
+## 2026-12-31: HOW TO PLAY
+
+**Said.** Yes, build test 12.
+
+**Came back.** A sixth line in the menu, one push up from PLAY. It opens a page with five small pictures and ten short lines: the stick, the red rail, the ramp, the bolt and the star. Down shows a QR code, and a phone that looks at it opens the manual.
+
+The words only just fit. HOW TO PLAY was three dots too wide for the strip, so its L and Y are narrower than anybody else's.
+
+The code does not hold the manual's own address. It holds a shorter one that leads there. That makes the squares bigger, and if the manual ever moves, the cartridges people already have will still find it.
+
+**Checked.** A program compared every dot of the page and every square of the code with what they should be. A code reader read the address off the picture of the screen.
+
+**Open.** Whether a phone reads the code from a television.

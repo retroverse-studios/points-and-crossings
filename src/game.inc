@@ -56,6 +56,9 @@ Frame SUBROUTINE
     inc frame
     jmp ToRules             ; the stick, what is met, what comes along, the sounds
 AfterRules
+    lda state
+    cmp #3
+    beq HowToPlay
     lda place               ; three banks for each place, from bank 2
     asl
     adc place
@@ -70,8 +73,38 @@ AfterRules
     bne .vwait
     jmp ToTop
 
+; Its page and its QR code are drawn by the bank for words. The code is taller than
+; the game's picture, so it starts early and ends late.
+HowToPlay
+    lda #HOWX
+    ldx #0
+    jsr Place
+    lda #HOWX+16
+    ldx #1
+    jsr Place
+    sta WSYNC
+    sta HMOVE
+    ldx again
+.hwait
+    lda INTIM
+    cmp HowEarly,x
+    bne .hwait
+    ldx #15
+    jmp ToTrack
+HowEarly .byte 0,10
+HowLeft  .byte 37,27
+HOWX    = 35                ; the first dot is three to the left of this
+
 AfterPicture SUBROUTINE
     sta WSYNC               ; so the wait always ends at the same place in a line
+    ldx state
+    cpx #3
+    bne .game
+    ldx again
+    lda HowLeft,x
+    sta TIM64T
+    bne .owait
+.game
     lda #37
     sta TIM64T
     jsr Travel

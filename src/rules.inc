@@ -8,7 +8,7 @@ Rules SUBROUTINE
     ; Time is short on a frame when something appears, so what can wait does.
     lda state
     cmp #2                  ; on the start screen things go by as well
-    beq .idle
+    bcs .idle
     lda gap
     sec
     sbc step
@@ -24,7 +24,9 @@ Rules SUBROUTINE
 .appeared
     jsr PickRail
     jsr Sounds
-    lda state               ; the title page keeps quiet
+    lda state               ; the title page keeps quiet, and so does HOW TO PLAY
+    beq .hush
+    cmp #3
     beq .hush
     bit options
     bvc .heard
@@ -85,6 +87,8 @@ ChooseStrip SUBROUTINE
     lda options             ; bit 6 for the sound, bit 7 for the contrast
     dex
     beq .sound
+    dex
+    bne .how
     asl
     lda #S_COLOUR
     adc #0
@@ -94,6 +98,9 @@ ChooseStrip SUBROUTINE
     asl
     lda #S_SOUND
     adc #0
+    bne .menu
+.how
+    lda #S_HOW
     bne .menu
 .play
     lda #S_PLAY
@@ -192,9 +199,32 @@ Control SUBROUTINE
     jmp .waiting
 .started
     and #2
-    bne .title
+    bne .toTitle
     dey
-    bne .crashed
+    beq .running
+    dey
+    bne .page
+    jmp .crashed
+    ; HOW TO PLAY. From the rules down goes to the QR code, and anything else back
+    ; to the title. From the code anything goes back to the rules.
+.page
+    lda tmp
+    beq .stay
+    ldx again
+    bne .rules
+    and #$20
+    bne .code
+.toTitle
+    jmp .title
+.code
+    lda #1
+    .byte $2C               ; skip the next instruction
+.rules
+    lda #0
+    sta again
+.stay
+    rts
+.running
     ; Running. If the button that started the run is still down, two seconds of
     ; it go back to the title.
     lda wait
@@ -267,6 +297,7 @@ Control SUBROUTINE
     lda #0
     sta wait
     sta bolt
+    sta again
     jmp StartScreen
 .begin
     jsr Begin
@@ -274,10 +305,10 @@ Control SUBROUTINE
     rts
 .waiting
     ; The menu. Up and down go through it, left and right change the setting, and
-    ; the button starts a run from any line.
-    lsr tmp
-    bcs .begin
+    ; the button starts a run from any line but the last.
     ldx wait
+    lsr tmp
+    bcs .button
     lda tmp                 ; everything is one bit further down now
     and #$11                ; down, or SELECT
     beq .notDown
@@ -305,6 +336,8 @@ Control SUBROUTINE
     beq .where
     dex
     beq .when
+    cpx #MENU-3
+    beq .open
     lda Setting-1,x
     eor options
     sta options
@@ -329,6 +362,14 @@ Control SUBROUTINE
     sta chosen
     jmp StartPlace
 Setting .byte $40,$80
+; HOW TO PLAY opens with the button, or the stick to a side.
+.button
+    cpx #MENU-1
+    bne .begin
+.open
+    lda #3
+    sta state
+    rts
 
 ; A = sound, X = how long
 Sound SUBROUTINE

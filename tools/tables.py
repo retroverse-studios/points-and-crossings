@@ -10,6 +10,8 @@ import json
 import sys
 from pathlib import Path
 
+import how
+
 ROWS = 65
 CENTRE = 84                # the middle of what shows: the left 8 dots are black
 BENDS = 10                 # bends go from -10 to 10
@@ -421,8 +423,12 @@ LETTERS = {
 }
 
 
+# HOW TO PLAY only just fits, with a narrower L and Y.
+THIN = {'l': 'X.. X.. X.. X.. X.. X.. XXX', 'y': 'X.X X.X X.X .X. .X. .X. .X.'}
+
+
 def words(text):
-    rows = ['.'.join(LETTERS[ch].split()[r] for ch in text) for r in range(7)] + ['']
+    rows = ['.'.join((LETTERS | THIN)[ch].split()[r] for ch in text) for r in range(7)] + ['']
     left = (48 - len(rows[0])) // 2
     assert left >= 0, (text, len(rows[0]))
     return [('.' * left + t).ljust(48, '.') for t in rows]
@@ -442,7 +448,7 @@ def strips():
     names = [p['name'].upper() for p in PLACES]
     said = ['GAME OVER'] + names + ['DOUBLE'] + [f'LAP {n}' for n in range(2, 10)]
     # The menu is yellow: something to do. Up and down go on, left and right change.
-    menu = ['| PLAY |'] + [f'< {n} >' if n != 'NO SOUND' and n != 'CONTRAST' else f'<{n}>' for n in names + MENU]
+    menu = ['| PLAY |'] + [f'< {n} >' if n != 'NO SOUND' and n != 'CONTRAST' else f'<{n}>' for n in names + MENU] + ['HOW TO PlAy']
     return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said] + [(words(t), 0x1E) for t in menu]
 
 
@@ -612,6 +618,7 @@ def main(out):
         g += table(f'Strip{col}', [bits(t[col * 8:col * 8 + 8]) for rows, _ in strips() for t in rows[::-1]])
     g += table('StripInk', [c for _, c in strips()])
     (out / 'strips.inc').write_text(g)
+    how.main(str(out / 'how_pic.inc'))
     digits = []
     for k in list('0123456789') + ['coin']:
         digits += [bits(r) for r in FONT[k].split()][::-1]

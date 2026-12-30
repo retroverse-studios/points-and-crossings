@@ -31,6 +31,8 @@ function scene(file, { place = 0, night = 0, lane = 1, bend = 10, things = [], j
 go(100); go(3, 'right'); go(100);
 c.poke('lane', 0); all('kind', [COIN, COIN, STILL, 0]); all('where', [0, 0, 2, 0]); all('far', [44, 68, 100, 0]); c.poke('gap', 250); c.poke('runLeft', 0); c.poke('pending', 0); c.poke('bendNow', 10); c.poke('bendTo', 10); c.poke('bendTime', 9); c.poke('jump', 0); c.poke('fly', 0);
 go(14); c.save(out + 'title.png');
+// HOW TO PLAY, and the code behind it.
+go(3, 'up'); go(3); if (c.peek('wait') !== 5) { go(3, 'up'); go(3); } go(3, 'fire'); go(6); c.save(out + 'how.png'); go(3, 'down'); go(6); c.save(out + 'code.png'); go(3, 'fire'); go(3); go(3, 'fire'); go(3);
 go(3, 'fire'); go(3);
 
 scene('city', { place: 0, bend: 13, lane: 1, things: [[FAST, 0, 40], [STILL, 2, 78], [COIN, 1, 116]] });

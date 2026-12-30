@@ -37,14 +37,14 @@
 <p><strong><a href="https://points-and-crossings.retroverse.studio/">Play it in your browser</a></strong>, read <a href="https://points-and-crossings.retroverse.studio/manual.html">the manual</a> or <a href="https://points-and-crossings.retroverse.studio/guide.html">the guide</a>, or print <a href="https://points-and-crossings.retroverse.studio/#print">the box, the labels and two posters</a>.</p>
 <p>You cross from track to track, and collect points. <em>Points</em> are also what a railway calls its switches, and a <em>crossing</em> is where one track goes over another.</p>
 <p><img src="assets/pages/shots-title.png" alt="The title page: the name over the game itself, playing on its own, and one line of the menu" /> <img src="assets/pages/shots-city.png" alt="The city: somebody on the middle track, and the left rail red" /> <img src="assets/pages/shots-safari.png" alt="Safari: coins in the air after a ramp, each over its shadow" /> <img src="assets/pages/shots-water.png" alt="The water: a speedboat on the middle track, the runner on skis" /> <img src="assets/pages/shots-space.png" alt="Space: a flying saucer on the left track" /> <img src="assets/pages/shots-stars.png" alt="Two stars in hand, at the bottom" /> <img src="assets/pages/shots-bolt.png" alt="A lightning bolt on the far track, with a log behind it" /> <img src="assets/pages/shots-contrast.png" alt="The water with more contrast: black and dark blue, with everything else bright" /></p>
-<p><strong>Status, 2026-12-30:</strong> the eleventh test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, and stars for second chances. There is a manual, a guide with hints, a box, labels and two posters. The plan is in <a href="spec.html"><code>SPEC.md</code></a>, and the <a href="journal.html">journal</a> tells how it goes.</p>
+<p><strong>Status, 2026-12-31:</strong> the twelfth test cartridge can be played. It has a title page that plays the game by itself, four places by day and by night, ramps with coins in the air, stars for second chances, and a page of rules with a QR code that opens the manual on a phone. There is a manual, a guide with hints, a box, labels and two posters. The plan is in <a href="spec.html"><code>SPEC.md</code></a>, and the <a href="journal.html">journal</a> tells how it goes.</p>
 <h2 id="playing-it">Playing it</h2>
-<p>The cartridge is <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/cart/points-and-crossings-test-11.bin"><code>cart/points-and-crossings-test-11.bin</code></a>. Open it in <a href="https://stella-emu.github.io/">Stella</a>, or build it and play it with <code>make run</code>.</p>
+<p>The cartridge is <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/cart/points-and-crossings-test-12.bin"><code>cart/points-and-crossings-test-12.bin</code></a>. Open it in <a href="https://stella-emu.github.io/">Stella</a>, or build it and play it with <code>make run</code>.</p>
 <table>
 <tbody>
 <tr>
 <td>Up, down, on the title page</td>
-<td>Go through the menu: PLAY, the place, day or night, the sound, the colours</td>
+<td>Go through the menu: PLAY, the place, day or night, the sound, the colours, HOW TO PLAY</td>
 </tr>
 <tr>
 <td>Left, right, on the title page</td>
@@ -52,7 +52,7 @@
 </tr>
 <tr>
 <td>Fire (space)</td>
-<td>Starts a run from any line, and starts another after a crash</td>
+<td>Starts a run, and starts another after a crash. On HOW TO PLAY it opens the page, where down shows the code for the manual</td>
 </tr>
 <tr>
 <td>Left, right</td>
@@ -132,11 +132,12 @@ npm install
 make -j8 test</code></pre>
 <ul>
 <li><code>src/game.inc</code> runs the game. <code>src/top.inc</code> draws the score and the sky, and <code>src/track.inc</code> draws the track. The track is built three times for each place, one for each track a train can be on. <code>src/sky.asm</code> colours the ground, and <code>src/rules.inc</code> has the rules, the menu and the sounds.</li>
-<li><code>tools/tables.py</code> works out where everything goes, and holds the pictures and the colours. Change them there.</li>
+<li><code>tools/tables.py</code> works out where everything goes, and holds the pictures and the colours. Change them there. <code>tools/how.py</code> has the words of HOW TO PLAY, and <code>tools/qr.py</code> makes its code.</li>
 <li><code>tests/play.mjs</code> plays the cartridge and checks it.</li>
 <li><code>look/</code> has the sheets of things to dodge that the places were chosen from.</li>
 <li><code>MANUAL.md</code> and <code>GUIDE.md</code> are the manual and the hints. <code>tools/measure.mjs</code> measures the numbers in the guide.</li>
 <li><code>site/</code> is the web page, and <code>make site</code> makes everything in it again: the pictures of the screen, the posters, the box, the labels and the document pages. <code>make page</code> plays the cartridge on the page and checks it. They need the studio's <code>landing-kit</code> and <code>trailerwright</code> in the folders beside this one, and Chrome.</li>
+<li><code>site/M.html</code> is where the code in the cartridge leads. It sends a phone on to the manual. Cartridges depend on that address, so it has to stay.</li>
 <li><code>art/</code> has the two paintings, with their words.</li>
 </ul>
 <h2 id="inspired-by">Inspired by</h2>

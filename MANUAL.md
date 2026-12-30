@@ -12,13 +12,18 @@ One line of the menu shows under the track.
 
 | Line | What it does |
 | --- | --- |
-| PLAY | The button starts a run. It does that from every other line too |
+| PLAY | The button starts a run. It does that from the four lines below it too |
 | CITY, SAFARI, WATER, SPACE | Where the run starts |
 | DAY, NIGHT | When it starts |
 | SOUND, NO SOUND | |
 | COLOUR, CONTRAST | CONTRAST turns the ground and sky dark, so that everything else stands out |
+| HOW TO PLAY | The rules on one page, and a code that opens this manual on a phone |
 
 Push the stick up or down to go through the lines, and left or right to change the one you are on. On PLAY, left and right go straight to the places.
+
+HOW TO PLAY is the last line, one push up from PLAY. Press the button there to open it. On the page, down shows a square code: point a phone's camera at it, and the phone opens this manual. The button goes back.
+
+![HOW TO PLAY, the rules on one page](site/img/how.png)
 
 ## Running
 
@@ -95,7 +100,7 @@ If you find some colours hard to tell apart, or your screen is dim, choose CONTR
 
 ## The cartridge
 
-A 64K cartridge with 128 bytes of extra memory, the kind Stella calls EFSC. There is no processor in it. It is made for NTSC consoles, the kind sold in North America. This manual goes with test cartridge 11.
+A 64K cartridge with 128 bytes of extra memory, the kind Stella calls EFSC. There is no processor in it. It is made for NTSC consoles, the kind sold in North America. This manual goes with test cartridge 12.
 
 [The guide](GUIDE.md) has hints and tips, and the numbers behind the game.
 

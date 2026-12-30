@@ -42,8 +42,9 @@ S_PLAY   = S_LAP+8          ; and the menu: PLAY, the places,
 S_PLACE  = S_PLAY+1
 S_DAY    = S_PLACE+PLACES   ; DAY, NIGHT,
 S_SOUND  = S_DAY+2          ; SOUND, NO SOUND,
-S_COLOUR = S_SOUND+2        ; COLOUR, CONTRAST
-MENU     = 5                ; lines in it
+S_COLOUR = S_SOUND+2        ; COLOUR, CONTRAST,
+S_HOW    = S_COLOUR+2       ; HOW TO PLAY
+MENU     = 6                ; lines in it
 
     SEG.U VARS
     ORG $80
@@ -67,7 +68,7 @@ tmp2     ds 1
 skyline  ds 18
 ; The game
 frame    ds 1
-state    ds 1               ; 0 the title, 1 running, 2 crashed
+state    ds 1               ; 0 the title, 1 running, 2 crashed, 3 HOW TO PLAY
 held     ds 1               ; stick and button last frame
 runX     ds 1
 lane     ds 1               ; 0 left, 1 middle, 2 right
@@ -102,7 +103,8 @@ rnd      ds 1
 rnd2     ds 1
 coins    ds 1
 stars    ds 1               ; second chances, 0 to 3
-again    ds 1               ; down, but a star was spent, so the run goes on
+again    ds 1               ; down, but a star was spent, so the run goes on;
+                            ; or, in HOW TO PLAY, the QR code is up
 strip    ds 1               ; what the strip at the bottom shows
 distLo   ds 1
 distHi   ds 1
