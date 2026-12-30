@@ -81,3 +81,7 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **His ideas, not decisions:** space, with flying saucers to dodge. Mountains on the skyline. Water skiing among boats. A bicycle. Animals: elephant, lion, zebra. Planes, with the player on a parachute. A menu to choose a vehicles version, an animals version and so on. A story to tie it together.
 
 **The model's view.** Yes to bold shapes over real ones, and to a side view for anything that would be standing on the track or crossing it. Places instead of versions, each with its own traffic, and a menu to start in any of them, which also solves the testing. The parachute is a different game. For a story: you have missed your train, and the line runs through every place and time. At the end of a place there could be a set of points, and the track you are on decides where you go next.
+
+**Drawn.** Michael said yes to a sheet of things to dodge, before any more code: [`look/sheet-1.png`](look/sheet-1.png). It has twenty of them in five places, each 8 dots wide with one colour on a row, shown far, nearer and close. None of them is in the game yet.
+
+**The model's view of the sheet.** Clearest: elephant, zebra, bicycle, flying saucer, alien, sailing boat, snowman and pine tree. Weakest: the coach from the side, still a red block; the lion, which could be a dog; the giraffe, whose neck is lost in the distance; and the ramp, which looks like steps.
