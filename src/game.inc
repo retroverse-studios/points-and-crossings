@@ -1,12 +1,7 @@
 ; The game: everything that happens while nothing is being drawn.
 
 FIRSTX  = 20                ; the furthest left player 1 can be put
-COIN    = 1
-FENCE   = 2                 ; can be jumped
-TRAIN   = 3                 ; or an elephant, a speedboat, a flying saucer: comes at you
-SLOW    = 4                 ; stays where it is: a person, a zebra, an octopus, an alien
-RAMP    = 5
-AIRCOIN = 6
+STARPRICE = $50             ; coins for a star
 CLEAR   = 12                ; high enough to go over anything
 CROWD   = 3                 ; rows needed between two things, one above another
 
@@ -89,7 +84,8 @@ Frame SUBROUTINE
     lda #4
 .strip
     sta strip
-    jsr Sounds
+    jmp ToSounds
+AfterSounds
 .vwait
     lda INTIM
     bne .vwait
@@ -641,11 +637,13 @@ Meet SUBROUTINE
     clc
     lda coins
     adc #1
+    cmp #STARPRICE
     bcc .counted
-    ldy stars               ; a hundred: a star, if there is room for one
+    ldy stars               ; enough for a star, if there is room for one
     cpy #3
     bcs .full
     inc stars
+    lda #0
     sta coins
     cld
     lda #4
@@ -832,6 +830,8 @@ Appear SUBROUTINE
     lda #AIRCOIN            ; or else in the air
 .low
     sta runKind
+    lda #0
+    sta runMask
     lda #36
     sta gap
     lda #RAMP
@@ -847,18 +847,76 @@ Appear SUBROUTINE
 .newCoins
     sta runKind
     lda rnd
-    and #3
-    adc #2                  ; the carry is set: 3 to 6
+    and #1
+    adc #4                  ; the carry is set: 5 or 6
     sta runLeft
+    lda rnd2
+    lsr
+    lsr
+    lsr
+    and #7
+    tay
+    lda Patterns,y
+    ldy state               ; straight ones only on the start screen, where
+    bne .pattern            ; the runner cannot pick them up
+    tya
+.pattern
+    sta runMask
+    asl
+    bpl .coins
+    lda #AIRCOIN            ; hops: in the air, with no ramp
+    sta runKind
 .coins
     ldy #36
+    bit runMask
+    bvc .notHops
+    ; A jump each, however fast: 32 frames from one to the next.
+    lda speedLo
+    lsr
+    lsr
+    lsr
+    clc
+    adc #32
+    ldy speed
+    cpy #2
+    bcc .slow
+    adc #31                 ; the carry is set: 32
+.slow
+    tay
+.notHops
     dec runLeft
     bne .more
     ldy #56                 ; time to land
 .more
     sty gap
     lda runKind
-    bne .put
+    sta kind,x
+    lda runLane
+    sta where,x
+; Where the next coin goes. The low bits of runMask turn one track into the one
+; beside it: 1 swaps left and middle, 3 swaps middle and right. 0 stays. With
+; bit 7 it goes on across to the far side, and back.
+NextLane
+.again
+    lda runLane
+    eor runMask
+    and #3
+    cmp #3                  ; there is no such track: go the other way
+    beq .turn
+    sta runLane
+    cmp #1
+    bne .there
+    bit runMask
+    bpl .there
+    clc
+.turn
+    lda runMask
+    eor #2
+    sta runMask
+    bcs .again
+.there
+    rts
+Patterns .byte 0,0,1,3,$81,$83,$40,$40
 Choices .byte COIN,RAMP,SLOW,TRAIN,FENCE,TRAIN,COIN,RAMP
 Lanes .byte 0,1,2,1
 
@@ -1265,118 +1323,3 @@ N SET 0
     .byte >[TURN_AT+N]
 N SET N+65
     REPEND
-
-; -------------------------------------------------------------- the sounds
-Sounds SUBROUTINE
-    lda sndTime
-    beq .quiet
-    dec sndTime
-    ldx snd
-    cpx #1
-    beq .coin
-    cpx #2
-    beq .hop
-    cpx #4
-    beq .launch
-    ; A crash: a noise that falls and fades.
-    lsr
-    lsr
-    sta AUDV0
-    eor #$0F
-    sta AUDF0
-    lda #8
-    sta AUDC0
-    bne .second
-.coin
-    ldx #9
-    cmp #5
-    bcs .low
-    ldx #6
-.low
-    stx AUDF0
-    lda #4
-    sta AUDC0
-    lda #6
-    sta AUDV0
-    bne .second
-.hop
-    clc
-    adc #6
-    sta AUDF0
-    lda #12
-    sta AUDC0
-    lda #4
-    sta AUDV0
-    bne .second
-.launch                     ; up and up
-    sta AUDF0
-    lda #12
-    sta AUDC0
-    lda #6
-    sta AUDV0
-    bne .second
-.quiet
-    sta AUDV0
-.second
-    ; Feet, or a train if one is close.
-    lda state
-    cmp #1
-    bne .hush
-    ldx #0
-.look
-    lda kind,x
-    cmp #TRAIN
-    beq .train
-    inx
-    cpx #4
-    bne .look
-    ldy height
-    bne .hush
-    lda #8
-    sta AUDC1
-    lda place
-    cmp #2
-    beq .skis
-    lda stride
-    and #$0F
-    cmp #4
-    bcs .hush
-    lda #20
-    sta AUDF1
-    lda #2
-    sta AUDV1
-    rts
-.skis                       ; water going by
-    lda #3
-    sta AUDF1
-    lda #1
-    sta AUDV1
-    rts
-.train
-    lda far,x
-    lsr
-    lsr
-    lsr
-    lsr
-    eor #$0F
-    sta AUDV1
-    ldx place
-    lda EngineC,x
-    sta AUDC1
-    lda frame
-    and EngineBeat,x
-    beq .up
-    lda #1
-.up
-    clc
-    adc EngineF,x
-    sta AUDF1
-    rts
-; A train, heavy feet, an outboard motor, a hum.
-EngineC    .byte 3, 8, 7, 4
-EngineF    .byte 12, 28, 18, 20
-EngineBeat .byte 4, 8, 2, 2
-.hush
-    lda #0
-    sta AUDV1
-    rts

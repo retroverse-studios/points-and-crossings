@@ -87,7 +87,7 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free, in bytes: 115 in the game's bank, 266 in the bank for the sky and the ground, and 17 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
+- Free, in bytes: 167 in the game's bank, 254 in the bank for the sky and the ground, 3,552 in the bank for the sounds, and 16 of memory for the stack and anything new. The pictures of a place fill 381 of their 384 rows.
 - A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
@@ -122,11 +122,24 @@ On the water the runner is on skis, and the sailing boats are on the horizon.
 
 **A coin in the air** is one tall picture: a coin, empty rows, and a shadow on the track. The shadow is what shows that it is floating. Without it the coin would look like one further away.
 
-**Stars.** A hundred coins make a star, a second chance, and the count starts from nothing. Three stars at most: with three, the coins wait at 99. A crash with a star spends it. The runner lies there for the same moment, the track clears, and the run goes on at the same speed and distance. A crash without one ends the run.
+**Runs of coins.** Five or six at a time, in four patterns, equally often:
+
+| Pattern | What it does |
+|---|---|
+| Straight | Stays on one track |
+| Zigzag | Swaps between two tracks at every coin |
+| Sweep | Goes across all three tracks and back |
+| Hops | In the air with no ramp, one jump each. They are 32 frames apart at any speed, so one jump never gets two |
+
+Every pattern can be collected in full at top speed, and it is meant to be hard. Missing coins is part of the game.
+
+**Coins** are solid. The first ones had a hole close up and looked like Sonic's rings.
+
+**Stars.** Fifty coins make a star, a second chance, and the count starts from nothing. Three stars at most: with three, the coins wait at 49. A crash with a star spends it. The runner lies there for the same moment, the track clears, and the run goes on at the same speed and distance. A crash without one ends the run.
 
 **The strip** under the track shows the name of the place on the start screen, the stars during a run, and GAME OVER at the end. Its 12 lines came out of the sky.
 
-**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The game's own bank is nearly full too, so music or a title would need one of the two spare banks.
+**Room.** Each place takes three banks of 4K. The game and the sky take two more, so four places fill fourteen of the sixteen banks. A fifth needs tighter packing: sharing the coins and ramps, or fewer bends. The sounds have a bank of their own, with room for music. One bank is spare.
 
 **Not yet:** mountains (skier, snowman, pine tree, log), drawn on [`look/sheet-2.png`](look/sheet-2.png).
 

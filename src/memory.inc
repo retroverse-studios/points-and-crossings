@@ -16,6 +16,14 @@ L_FINE  = 20                ; the nudge, and 2 if missile 0's rail shows behind 
 L_TOP   = 24
 L_PAGE2 = 28
 
+; What can be on the track
+COIN    = 1
+FENCE   = 2                 ; can be jumped
+TRAIN   = 3                 ; or an elephant, a speedboat, a flying saucer: comes at you
+SLOW    = 4                 ; stays where it is: a person, a zebra, an octopus, an alien
+RAMP    = 5
+AIRCOIN = 6
+
     SEG.U VARS
     ORG $80
 ; Used while drawing
@@ -61,6 +69,7 @@ pending  ds 1               ; a train is on its way
 runLeft  ds 1               ; coins still to come in this run
 runLane  ds 1
 sign     ds 1               ; which way the track bends
+runMask  ds 1               ; how a run of coins changes track: see NextLane
 runKind  ds 1               ; coins on the track, or in the air
 kind     ds 4               ; 0 none, or as named in game.inc
 where    ds 4               ; which track

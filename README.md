@@ -10,11 +10,11 @@ A running game for the Atari 2600. Three railway tracks run into the screen and 
 ![Space: a flying saucer on the left track](shots/space.png)
 ![Two stars in hand, at the bottom](shots/stars.png)
 
-**Status, 2026-12-30:** the seventh test cartridge can be played. It has four places, by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-30:** the eighth test cartridge can be played. It has four places, by day and by night, ramps with coins in the air, and stars for second chances. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-7.bin`](cart/points-and-crossings-test-7.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-8.bin`](cart/points-and-crossings-test-8.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
@@ -35,7 +35,9 @@ Pick up the coins. Jump the low things, or go round them. Go round everything el
 | Water | Speedboats | Octopuses | Sharks |
 | Space | Flying saucers | Aliens | Barriers |
 
-**Stars.** Every 100 coins make a star, and the coins count from nothing again. The stars are at the bottom, three at most. A crash uses one up and the run goes on. A crash without one ends the run, and the bottom of the screen says GAME OVER.
+**Coins** come in runs. Some are straight, some zigzag between two tracks, some sweep right across and back, and some hang in the air and need a jump each. Nobody gets them all.
+
+**Stars.** Every 50 coins make a star, and the coins count from nothing again. The stars are at the bottom, three at most. A crash uses one up and the run goes on. A crash without one ends the run, and the bottom of the screen says GAME OVER.
 
 **Red rails.** A rail that flashes red has something fast coming on it. Get off it.
 
@@ -53,10 +55,14 @@ An ordinary 64K cartridge with a Superchip, which is 128 bytes of extra memory. 
     npm install
     make -j8 test
 
-- `src/game.inc` runs the game. `src/top.inc` draws the score and the sky, and `src/track.inc` draws the track. The track is built three times for each place, one for each track a train can be on. `src/sky.asm` colours the ground.
+- `src/game.inc` runs the game. `src/top.inc` draws the score and the sky, and `src/track.inc` draws the track. The track is built three times for each place, one for each track a train can be on. `src/sky.asm` colours the ground, and `src/sounds.asm` makes the sounds.
 - `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there.
 - `tests/play.mjs` plays the cartridge and checks it.
 - `look/` has the sheets of things to dodge that the places were chosen from.
+
+## Inspired by
+
+*Subway Surfers*, *Enduro*, *Sonic the Hedgehog* and *Super Mario Bros.*, and the people who made runners for this console before. [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) says what came from each.
 
 ## Who made this, and how
 

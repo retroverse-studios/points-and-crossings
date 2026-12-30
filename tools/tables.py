@@ -116,9 +116,6 @@ def coin(cols, rows):
             w = min(cols, w + 1)
         pad = (cols - w) // 2
         s = list('.' * pad + 'X' * w)
-        if rows >= 7 and abs(t) < 0.45 and w >= 5:
-            for i in range(pad + 2, pad + w - 2):
-                s[i] = '.'
         out.append((''.join(s), 0x1E if t < 0 else 0x1A))
     return out
 

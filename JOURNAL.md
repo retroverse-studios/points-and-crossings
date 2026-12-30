@@ -119,3 +119,17 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Decided.** Both kinds. A ramp was always worth taking, so there was nothing to decide. Now one in three has its coins on the track, and taking it carries you over them.
 
 **Came back.** Test 7. Coins on the track used to be collected from any height, so that had to change as well.
+
+## 2026-12-30, session 1 continued: patterns, and where it all comes from
+
+**Said.** Coins in the air that need well-timed jumps, one each. Coins on alternating tracks, "forcing quick left, right on the stick". It is fine to miss some, as you do in Sonic. Are coins too close to somebody else's game? Should they be food, or health? Or a mystery box with a question mark?
+
+**The model's view.** Yes to the patterns. Plain coins are in countless games, but ours had a hole in it close up, which made it Sonic's ring, and a question-mark box is Mario's. No to health: the stars do that job already. A lost suitcase could be the mystery box.
+
+**Decided.** Three new patterns, a solid coin, and a star for 50 coins instead of 100, as more will be missed.
+
+**Came back.** Test 8. The game's bank was full, so the sounds moved to a spare one.
+
+**Said, while it was being built.** "Do we acknowledge the inspiration somewhere?" Only Enduro and Subway Surfers were named, in `AI-USE.md`. There is now a page for it, [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md), and a line in the README.
+
+**Open.** Instead of the suitcase, Michael suggests a lightning bolt: bonus coins, more speed, or both, so that the reward has a risk.

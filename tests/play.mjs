@@ -142,6 +142,69 @@ if (part === 'ramps') {
   check('about two ramps in three have their coins in the air', n > 30 && share > 0.5 && share < 0.83, `${after[AIRCOIN]} of ${n}`);
 }
 
+// --- Runs of coins ----------------------------------------------------------
+if (part === 'coins') {
+  const c = await begun();
+  // What comes along, for a runner who cannot be stopped.
+  const runs = [];
+  let was = 0, run = null;
+  for (let f = 0; f < 9000; f++) {
+    c.poke('speed', 2); c.poke('speedLo', 0xc0); c.poke('distLo', 0x10); c.poke('coins', 0);
+    if (c.peek('state') === 2) { c.poke('state', 1); c.poke('kind', 0); }
+    c.frame();
+    const last = [3, 2, 1, 0].find((i) => c.peek('kind', i)) ?? 0, far = c.peek('far', last), kind = c.peek('kind', last);
+    if (far > 142 && far > was) { if ([COIN, AIRCOIN].includes(kind)) { run ??= { kind, lanes: [] }; run.lanes.push(c.peek('where', last)); if (c.peek('runLeft') === 0) { runs.push(run); run = null; } } else { if (run) runs.push(run); run = kind === RAMP ? { kind: 0, lanes: [], ramp: true } : null; } }
+    was = far;
+  }
+  const loose = runs.filter((r) => !r.ramp && r.lanes.length > 2);
+  const text = (r) => r.lanes.join('');
+  const straight = loose.filter((r) => r.kind === COIN && new Set(r.lanes).size === 1), hops = loose.filter((r) => r.kind === AIRCOIN);
+  const zigzag = loose.filter((r) => r.kind === COIN && new Set(r.lanes).size === 2), sweep = loose.filter((r) => new Set(r.lanes).size === 3);
+  check('coins come straight, in zigzags, in sweeps and in hops', [straight, zigzag, sweep, hops].every((l) => l.length > 0), `${straight.length} straight, zigzags ${zigzag.map(text).join(' ')}, sweeps ${sweep.map(text).join(' ')}, hops ${hops.map(text).join(' ')}`);
+  check('no coin is off the tracks or two tracks from the one before', runs.every((r) => r.lanes.every((l, i) => l <= 2 && (!i || Math.abs(l - r.lanes[i - 1]) <= 1))));
+  check('hops stay on one track', hops.every((r) => new Set(r.lanes).size === 1));
+}
+
+// --- Can they be collected? --------------------------------------------------
+if (part === 'patterns') {
+  const c = await begun();
+  const again = () => { c.go(3, 'reset'); c.go(3); };
+  for (const [speed, lo, name] of [[1, 0x40, 'the slowest'], [2, 0xc0, 'the fastest']]) {
+    const step = speed + lo / 256;
+    for (const [mask, start, lanes, what] of [[1, 0, '01010', 'a zigzag'], [0x81, 0, '01210', 'a sweep']]) {
+      again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put();
+      // The game lays them out itself.
+      c.poke('runKind', COIN); c.poke('runMask', mask); c.poke('runLane', start); c.poke('runLeft', 5); c.poke('gap', 2);
+      const seen = [];
+      let held = 0, before = 0;
+      for (let f = 0; f < 420 / step; f++) {
+        // Go to the track of the nearest coin that has not gone by.
+        const next = [0, 1, 2, 3].map((i) => ({ k: c.peek('kind', i), w: c.peek('where', i), z: c.peek('far', i) })).find((t) => t.k === COIN && t.z > 12);
+        const lane = c.peek('lane'), b = [];
+        if (held) held--; else if (next && next.w !== lane) { b.push(next.w > lane ? 'right' : 'left'); held = 2; }
+        c.press(...b); c.frame();
+        if (c.peek('coins') > before) { before = c.peek('coins'); seen.push(c.peek('lane')); }
+        if (c.peek('runLeft') === 0 && c.peek('gap') < 60) c.poke('gap', 250);
+      }
+      check(`${what} can be collected at ${name} speed`, seen.join('') === lanes, `on tracks ${seen.join('')}`);
+    }
+    for (const repeated of [true, false]) {
+      again(); c.poke('speed', speed); c.poke('speedLo', lo); c.put();
+      c.poke('runKind', AIRCOIN); c.poke('runMask', 0x40); c.poke('runLane', 1); c.poke('runLeft', 4); c.poke('gap', 2);
+      let jumps = 0;
+      for (let f = 0; f < 600 / step; f++) {
+        const next = [0, 1, 2, 3].map((i) => ({ k: c.peek('kind', i), z: c.peek('far', i) })).find((t) => t.k === AIRCOIN && t.z > 14);
+        const now = next && next.z < 15 + step * 13 && c.peek('jump') === 0 && (repeated || !jumps) && f % 2 === 0;
+        if (now) jumps++;
+        c.press(...(now ? ['up'] : [])); c.frame();
+        if (c.peek('runLeft') === 0 && c.peek('gap') < 60) c.poke('gap', 250);
+      }
+      if (repeated) check(`four hops take four jumps at ${name} speed`, c.peek('coins') === 4 && jumps === 4, `${c.peek('coins')} coins, ${jumps} jumps`);
+      else check(`and one jump gets only one at ${name} speed`, c.peek('coins') === 1, `${c.peek('coins')} coins`);
+    }
+  }
+}
+
 // --- Stars, and the strip at the bottom -------------------------------------
 if (part === 'stars') {
   const c = await begun();
@@ -162,17 +225,17 @@ if (part === 'stars') {
   const dist = () => c.peek('distHi') * 256 + c.peek('distLo');
   check('a run starts with no stars', c.peek('stars') === 0 && shows(0));
   for (const n of [1, 2, 3]) {
-    c.poke('coins', 0x99); c.put([COIN, 1, 40]); go(30);
-    check(`100 coins make star ${n}, and the count starts again`, c.peek('stars') === n && c.peek('coins') === 0 && shows(n));
+    c.poke('coins', 0x49); c.put([COIN, 1, 40]); go(30);
+    check(`50 coins make star ${n}, and the count starts again`, c.peek('stars') === n && c.peek('coins') === 0 && shows(n));
   }
-  c.poke('coins', 0x99); c.put([COIN, 1, 40]); go(30);
-  check('with three stars the coins stay at 99', c.peek('stars') === 3 && c.peek('coins') === 0x99);
+  c.poke('coins', 0x49); c.put([COIN, 1, 40]); go(30);
+  check('with three stars the coins stay at 49', c.peek('stars') === 3 && c.peek('coins') === 0x49);
   for (const n of [2, 1, 0]) {
     const far = dist();
     c.put([SLOW, 1, 40], [FENCE, 1, 100]); go(35);
     const down = c.peek('state') === 2 && c.peek('stars') === n && shows(n);
     go(50);
-    check(`a crash spends a star and the run goes on, ${n} left`, down && c.peek('state') === 1 && dist() >= far && c.peek('coins') === 0x99);
+    check(`a crash spends a star and the run goes on, ${n} left`, down && c.peek('state') === 1 && dist() >= far && c.peek('coins') === 0x49);
   }
   c.put([SLOW, 1, 40]); go(35);
   check('a crash with no stars says GAME OVER', c.peek('state') === 2 && shows(4));
