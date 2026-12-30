@@ -73,3 +73,11 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Came back.** A run now starts in the country, with a church and trees on the skyline, coaches, wooden fences, hooves, and a runner in a flat cap. Night falls at 100. At 200 it is today, and at 400 the horses are back. Each era has banks of its own, so the cartridge is 32K.
 
 **The coach took three tries.** Two horses side by side looked like a hut on stilts. One grey horse with the coach behind it looked like somebody in a sombrero. A chestnut horse between two wheels reads as a coach.
+
+## 2026-12-30, session 1 continued: thinking out loud after test 3
+
+**Said.** The horses and coaches are different, but perhaps not different enough. "This is hard because we are front on. Are we trying to be too realistic?" Would a side view make the shapes easier to tell apart? Michael is not sure he reached nightfall, and it is hard to see and test all this.
+
+**His ideas, not decisions:** space, with flying saucers to dodge. Mountains on the skyline. Water skiing among boats. A bicycle. Animals: elephant, lion, zebra. Planes, with the player on a parachute. A menu to choose a vehicles version, an animals version and so on. A story to tie it together.
+
+**The model's view.** Yes to bold shapes over real ones, and to a side view for anything that would be standing on the track or crossing it. Places instead of versions, each with its own traffic, and a menu to start in any of them, which also solves the testing. The parachute is a different game. For a story: you have missed your train, and the line runs through every place and time. At the end of a place there could be a set of points, and the track you are on decides where you go next.
