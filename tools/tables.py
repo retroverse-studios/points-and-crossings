@@ -337,7 +337,7 @@ def main(out):
         b2 += '    ALIGN 256\n' + sk + f'    ds {64 - SKY_LINES},0\n' + table(name, data)
     (out / 'bank1pics.inc').write_text(b2)
     c = f"CENTRE = {CENTRE}\n" + f'RAIL = ${RAIL:02X}\nFEET = {FEET}\nRUNNER_Z = {RUNNER_Z}\nFAR_Z = {FAR_Z}\nBENDS = {BENDS}\nSKY_LINES = {SKY_LINES}\n'
-    c += ''.join(f'FRAME{i} = {w}\n' for i, w in enumerate(where)) + 'COLOUR0 = 22\n'
+    c += ''.join(f'FRAME{i} = {w}\n' for i, w in enumerate(where)) + 'COLOUR0 = 22\nTABLES = $F590\n'
     (out / 'numbers.inc').write_text(c)
 
 

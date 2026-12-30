@@ -46,3 +46,18 @@ The model's advice was to go into the screen. Side scrolling moves the 2600's ba
 **Mistakes in the tests.** The first check of the rails was right that they were one dot out. The first check of the coins was wrong: it looked one line above them.
 
 **Not yet known.** Whether it feels fast, whether there is time to see what is coming, and whether the right rail's stray colours matter. Those are for Michael to say.
+
+## 2026-12-30, session 1 continued: the first play
+
+**Said.** Michael played the first test. "Feels good." The speed is about right, and just the front of a train is fine. Are the stray colours a timing issue? And the trains are hard to miss sometimes.
+
+**Came back.** The stray colours are partly timing, but mostly a rule of the console: a missile has the colour of its player, so the rail drawn by missile 1 took the colours of the train beside it. There is no time on the line to change it back. The way round it is to have missile 1 draw the rail that the train is on, where it does not show. That takes three versions of the drawing code, so the cartridge grew from 8K to 16K.
+
+Then the fault turned out to be useful. The part of that rail in front of the train can be any colour, so it flashes red before the train can be seen. That is the answer to the second question too. Trains are also a little slower, and hit you only when they are right on top of you.
+
+**Checked.** A program played at full speed with reactions of 0.4 seconds, seeing only the flashing rail. It met 76 trains and dodged them all. It did hit 8 barriers, which come with no warning.
+
+**Mistakes, found by the tests.**
+
+- The extra work made some frames too long again. The score is now worked out in halves, on alternate frames.
+- When a coin was picked up, a new thing could take its place in the list, out of order. It made one long frame in 40,000, and that is how it was found.

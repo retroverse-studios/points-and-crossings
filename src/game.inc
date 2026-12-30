@@ -1,6 +1,5 @@
 ; The game: everything that happens while nothing is being drawn.
 
-XFIX    = -13                ; where the runner's placing routine really lands
 FIRSTX  = 20                ; the furthest left player 1 can be put
 COIN    = 1
 FENCE   = 2
@@ -35,6 +34,8 @@ Reset SUBROUTINE
     sta bendTo
     lda #72
     sta runX
+    lda #3
+    sta rails
     lda #1
     sta lane
     sta speed
@@ -56,12 +57,13 @@ Frame SUBROUTINE
     lda #0
     sta WSYNC
     sta VSYNC
-    lda #42
+    lda #43
     sta TIM64T
     jsr Random
     inc frame
     jsr Control
     jsr Appear
+    jsr PickRail
     jsr PlaceThings
     jsr PlaceRails
     jsr Pointers
@@ -69,10 +71,12 @@ Frame SUBROUTINE
 .vwait
     lda INTIM
     bne .vwait
-    jmp Game_ToPicture
+    ldx rails
+    jmp ToPicture
 
 AfterPicture SUBROUTINE
-    lda #37
+    sta WSYNC               ; so the wait always ends at the same place in a line
+    lda #36
     sta TIM64T
     jsr Travel
     jsr Ground_
@@ -364,7 +368,11 @@ Travel SUBROUTINE
     ldy kind,x
     cpy #TRAIN
     bne .notTrain
-    sbc #1
+    sta tmp
+    lda frame               ; half a step more: one on every second frame
+    lsr
+    lda tmp
+    sbc #0
 .notTrain
     cmp #240
     bcs .gone
@@ -408,6 +416,12 @@ Meet SUBROUTINE
     bcs .miss
     cmp #RUNNER_Z-5
     bcc .miss
+    ldy kind,x
+    cpy #TRAIN
+    bne .close
+    cmp #RUNNER_Z+1         ; a train has to be right on top of you
+    bcs .miss
+.close
     ; On the same track? By where the runner is, not where they are going.
     ldy where,x
     lda runX
@@ -532,14 +546,17 @@ Appear SUBROUTINE
 .now
     lda #1
     sta gap
-    ldx #0                  ; the first free place
-.find
+    ; Behind the last thing. An earlier place can be empty for a frame when a
+    ; coin is picked up, but the list has to stay in order of distance.
+    ldx #3
     lda kind,x
-    beq .free
-    inx
-    cpx #4
-    bne .find
+    beq .find
     rts
+.find
+    lda kind-1,x
+    bne .free
+    dex
+    bne .find
 .free
     lda #FAR_Z+6
     sta far,x
@@ -572,7 +589,7 @@ Appear SUBROUTINE
     cmp #5
     bcc .barrier
     inc pending             ; leave the track clear ahead of a train
-    lda #70
+    lda #90
     sta gap
     rts
 .barrier
@@ -596,6 +613,48 @@ Appear SUBROUTINE
     sta gap
     rts
 Lanes .byte 0,1,2,1
+
+; Which rail should missile 1 draw? It takes the colour of trains and coins,
+; so the one that is under a train, or else under the nearest thing. When a
+; train is on its way its rail flashes, before the train can be seen.
+PickRail SUBROUTINE
+    lda state
+    cmp #1
+    bne .plain
+    ldx #0
+.look
+    lda kind,x
+    cmp #TRAIN
+    beq .train
+    inx
+    cpx #4
+    bne .look
+    ldy runLane
+    lda pending
+    bne .flash
+    lda kind
+    beq .plain              ; nothing at all: leave it as it is
+    ldy where
+    iny
+    sty rails
+.plain
+    lda #RAIL
+    sta warn
+    rts
+.train
+    ldy where,x
+.flash
+    iny
+    sty rails
+    lda #RAIL
+    sta warn
+    lda frame
+    and #8
+    beq .done
+    lda #$46
+    sta warn
+.done
+    rts
 
 ; ----------------------------------------------- what to draw, and where
 PlaceThings SUBROUTINE
@@ -710,6 +769,9 @@ PlaceThings SUBROUTINE
     sec
     sbc Spread,y
     sta skyPtr
+    lda rails               ; missile 0 draws the left rail, but for 1
+    cmp #1
+    beq .middle
     lda #0
     beq .laneDone
 .rightLane
@@ -717,10 +779,15 @@ PlaceThings SUBROUTINE
     clc
     adc Spread,y
     sta skyPtr
+    lda rails               ; and then it draws the right one
+    cmp #1
+    bne .middle
+    lda #0
+    beq .laneDone
 .middle
     lda #2
 .laneDone
-    sta LISTW+L_LEFT,x
+    sta LISTW+L_RAIL,x
     lda skyPtr
     sec
     sbc #FIRSTX
@@ -762,17 +829,20 @@ PlaceRails SUBROUTINE
     clc
     adc #CENTRE+RAILFIX
     sta tmp
-    ldx #4                  ; the ball: the middle rail
-    jsr Place
-    lda tmp
-    sec
-    sbc #4
-    ldx #2                  ; missile 0: the left rail
+    ldy rails
+    clc
+    adc BallAt-1,y
+    ldx #4                  ; the ball
     jsr Place
     lda tmp
     clc
-    adc #4
-    ldx #3                  ; missile 1: the right rail
+    adc Missile0At-1,y
+    ldx #2
+    jsr Place
+    lda tmp
+    clc
+    adc Missile1At-1,y
+    ldx #3
     jsr Place
     lda #SCOREX
     ldx #0
@@ -789,6 +859,9 @@ PlaceRails SUBROUTINE
     sta HMCLR
     rts
 RAILFIX = 4
+Missile1At .byte <-4, 0, 4
+BallAt     .byte 0, 4, 0
+Missile0At .byte 4, <-4, <-4
 SCOREX  = 60
 
     ALIGN 64
@@ -819,11 +892,17 @@ Pointers SUBROUTINE
     dex
     dex
     bpl .hi
+    ; The coins on one frame and the distance on the next, to save time.
+    lda frame
+    lsr
+    bcs .distance
     lda coins
     ldx #0
     jsr TwoDigits
     lda #80                 ; the coin
     sta digit+4
+    bne .counted
+.distance
     lda distHi
     asl
     asl
@@ -832,6 +911,7 @@ Pointers SUBROUTINE
     lda distLo
     ldx #8
     jsr TwoDigits
+.counted
 
     lda bendNow
     tax
@@ -892,7 +972,11 @@ Pointers SUBROUTINE
     lda #>[RunnerColour+COLOUR0]
     sbc #0
     sta colB+1
-    ; On the left the runner hides the rail, so their colours come first.
+    lda rails
+    cmp #1
+    beq .railRight
+    ; The rail that shares the runner's colour is on the left. Its colour comes
+    ; first and the runner's second, unless the runner is there, and hides it.
     lda runX
     cmp #CENTRE-12
     bcs .rail
@@ -906,6 +990,20 @@ Pointers SUBROUTINE
     sta colA
     lda #>[RunnerColour+COLOUR0+16]
     sta colA+1
+    rts
+.railRight                  ; the same the other way about
+    lda colB
+    sta colA
+    lda colB+1
+    sta colA+1
+    lda runX
+    cmp #CENTRE-5
+    bcs .hidden
+    lda #<[RunnerColour+COLOUR0+16]
+    sta colB
+    lda #>[RunnerColour+COLOUR0+16]
+    sta colB+1
+.hidden
     rts
 
 TwoDigits SUBROUTINE

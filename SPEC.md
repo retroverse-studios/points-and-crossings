@@ -37,7 +37,7 @@ Every console switch the finished game uses will also be reachable from the joys
 
 ## 3. The machine
 
-- An ordinary 8K cartridge with 128 bytes of extra memory (F8 with a Superchip). No helper processor.
+- An ordinary 16K cartridge with 128 bytes of extra memory (F6 with a Superchip). No helper processor.
 - NTSC, 262 lines on every frame.
 - **Nothing flickers.** If two things cannot be drawn on the same lines, the nearer one is drawn and the other waits until there is room.
 
@@ -53,7 +53,7 @@ Every console switch the finished game uses will also be reachable from the joys
 | 1 | The horizon |
 | 130 | The track, 65 rows of two lines |
 
-**The rails.** One line for each track. The left one is missile 0, the middle one the ball, the right one missile 1. Every two lines each gets a sideways nudge, which is the sum of two numbers: one that spreads the tracks apart as they get closer, always the same, and one that bends all three together. There are 21 bends, from hard left to hard right, and the game moves through them one at a time.
+**The rails.** One line for each track. Two are missiles and one is the ball. Every two lines each gets a sideways nudge, which is the sum of two numbers: one that spreads the tracks apart as they get closer, always the same, and one that bends all three together. There are 21 bends, from hard left to hard right, and the game moves through them one at a time.
 
 **The speed.** The ground is bands of two colours. Each row knows how far away it is. Adding how far you have run says which colour it is this frame. The bands are worked out before the picture is drawn and kept in the extra memory. The far rows hardly change, so half of them are worked out on one frame and half on the next.
 
@@ -61,11 +61,19 @@ Every console switch the finished game uses will also be reachable from the joys
 
 **Everything else** is player 1: coins, barriers and trains. It is moved between one thing and the next on the way down the screen, so there can be several, one above another and never side by side. Each is drawn at several sizes. A train goes from 8 dots wide to 32.
 
-**Shared colours.** A missile has the colour of its player.
+**Shared colours.** A missile has the colour of its player, so a rail can take on colours that are not its own. This is a rule of the console, and careful timing only gets round part of it.
 
-- The left rail would take the colours of the runner's clothes. The colour is changed twice on each of those lines: rail first, then runner. When the runner is on the left track they cover the rail, and it does not matter.
-- The right rail takes the colour of whatever is on player 1, on those lines. It looks a little like light on the rail. The test will show whether that is good enough.
-- The left rail would show through a train on the left track, so it is turned off there.
+- **Missile 1 goes with the trains and coins.** So it draws the rail that the train is on. Behind the train nobody sees it, and in front of the train it flashes red as a warning. With no train about, it draws the rail under the nearest thing.
+- **Missile 0 goes with the runner.** It draws a rail to one side, and its colour is changed twice on each line: once for the rail and once for the runner.
+- **The ball** has a colour of its own.
+
+Which object draws which rail is built into the drawing code, so there are three versions of it, each in its own 4K. The game picks one on every frame:
+
+| Train on | Missile 1 | Ball | Missile 0 |
+|---|---|---|---|
+| Left | left | middle | right |
+| Middle | middle | right | left |
+| Right | right | middle | left |
 
 ## 5. Distance
 
@@ -76,13 +84,16 @@ A thing `z` away is drawn at `2762 / (z + 21)` lines below the horizon. The runn
 - Everything in section 2 is in. Day and night were added, because they fitted: every hundred, the new colours come down the track from the horizon.
 - The left 8 dots are black all the way down. The console does that on any line where something is nudged, so every line is, to keep the edge straight. The middle of the track is dot 84, the middle of what is left.
 - A thing needs three rows free above it before the next can be drawn. When there is no room the further one waits. Trains are given a clear stretch ahead of them, so they never catch up with anything.
-- Free: 375 bytes in the game's half of the cartridge, 230 in the picture's half, and 31 bytes of memory for the stack and anything new.
+- Free: 211 bytes in the game's quarter of the cartridge, 230 in each of the others, and 29 bytes of memory for the stack and anything new.
+- A train's rail flashes red for at least half a second before the train appears, and until it has gone by. Trains gain half a step a frame on the ground.
 
 **Known faults**
 
-- The right rail takes the colours of a train or coin beside it. It is easy to see next to a train.
+- A rail beside the runner's head can take a little of their colours, when they are on the left track or in the air.
+- A coin can still colour a rail for a few lines, when a train is coming on another track.
 - On some bends a rail wobbles by one dot from row to row, because its two nudges are rounded separately.
-- A train that hits you is drawn from the front only. It has no sides and no carriages.
+
+Trains are drawn from the front only. Michael says that is fine.
 
 ## 7. After the test
 

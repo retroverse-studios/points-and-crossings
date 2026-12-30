@@ -12,7 +12,7 @@ Points & Crossings is made with the help of generative AI models. This page says
 
 ## What I did
 
-I had the idea: a fast running and collecting game, first from the side, then into the screen along three tracks. I asked whether it had been done and whether it could work on this console. I asked for the track to curve the way Enduro's road does, and which way of drawing would suit it best. I agreed to the plan for a test cartridge, and asked for the project to be public with a journal from its first day.
+I had the idea: a fast running and collecting game, first from the side, then into the screen along three tracks. I asked whether it had been done and whether it could work on this console. I asked for the track to curve the way Enduro's road does, and which way of drawing would suit it best. I agreed to the plan for a test cartridge, and asked for the project to be public with a journal from its first day. I played the first test cartridge, said it felt good and the speed was about right, and asked about the stray colours on the rails and the trains that were hard to dodge. The second one comes from that.
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The experts are the people named below, and many others like them.
 
@@ -24,7 +24,7 @@ The idea of bending a road by nudging its edges a little on each line comes from
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I plan to try it on an UnoCart and a Wi-Fi cartridge too.
 - I check the work by playing it. I do not review the code line by line; the automated checks do that job.
-- A program plays the cartridge in an emulator, from the joystick. It collects a coin, jumps a barrier, dodges a train and crashes on purpose. It compares the rails with the plan in all 21 bends, and the place of coins, barriers and trains on each track. Then it plays eight long games, four looking ahead and four pressing buttons at random, and checks that all of their frames have 262 lines.
+- A program plays the cartridge in an emulator, from the joystick. It collects a coin, jumps a barrier, dodges a train and crashes on purpose. It compares the rails with the plan in all 21 bends, and the place of coins, barriers and trains on each track. It looks for stray colours beside a train. It plays at full speed with reactions of 0.4 seconds, to see that every train can be dodged. Then it plays eight long games, four looking ahead and four pressing buttons at random, and checks that all of their frames have 262 lines.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/points-and-crossings/issues) or send a pull request.
 

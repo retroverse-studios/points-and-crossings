@@ -1,6 +1,7 @@
 // Plays the cartridge and checks it. Run `make -j8 test` to run the parts
 // side by side, or `node tests/play.mjs meet` for one of them. The long parts
-// take a number, which decides how the dice fall.
+// take a number, which decides how the dice fall. For `rails` it is which of
+// the three ways of drawing to look at.
 import fs from 'node:fs';
 import { start, readSymbols } from './console.mjs';
 
@@ -22,6 +23,9 @@ function watcher(c) {
   return {
     seen,
     look() {
+      // Whatever is in the list has to be in order, nearest first.
+      const far = [0, 1, 2, 3].filter((i) => c.peek('kind', i)).map((i) => c.peek('far', i));
+      if (far.some((f, i) => i && f <= far[i - 1])) seen['out of order'] = (seen['out of order'] ?? 0) + 1;
       seen[c.lines] = (seen[c.lines] ?? 0) + 1;
       if (c.lines === 262 || told.has(c.lines) || told.size > 3) return;
       told.add(c.lines);
@@ -43,6 +47,7 @@ async function begun() {
       const [k, w, f] = things[i] ?? [0, 0, 0];
       c.poke('kind', k, i); c.poke('where', w, i); c.poke('far', f, i);
     }
+    c.poke('pending', 0);
     c.poke('gap', 250);
   };
   return c;
@@ -81,7 +86,7 @@ if (part === 'rails') {
   // Find the horizon: the picture is 192 lines and the track is the last 130.
   const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
   for (let bend = 0; bend <= 20; bend++) {
-    c.put(); c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20); c.poke('nightAt', 0);
+    c.put(); c.poke('rails', Number(process.argv[3] ?? 3)); c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20); c.poke('nightAt', 0);
     c.go(3);
     const start = top + 47 + 2;
     for (let row = 63; row > 40; row--) {
@@ -97,7 +102,7 @@ if (part === 'rails') {
       }
     }
   }
-  check('the rails are where the model says, in all 21 bends', wrong === 0, `${looked} places, ${wrong} wrong`);
+  check(`the rails are where the model says, in all 21 bends, drawn the way ${c.peek('rails')}`, wrong === 0 && c.peek('rails') === Number(process.argv[3] ?? 3), `${looked} places, ${wrong} wrong`);
 }
 
 // --- Coins, barriers and trains stand on their tracks ----------------------
@@ -125,6 +130,61 @@ if (part === 'things') {
     if (off > 3 || (at(x) === ground && at(x - 1) === ground)) { wrong++; if (wrong < 8) console.log('    kind', kind, 'track', where, 'far', far, 'bend', bend - 10, 'from', a, 'to', b, 'not round', x); }
   }
   check('things stand on their tracks', wrong === 0, `${looked} looked at, ${wrong} wrong, worst ${worst} dots out`);
+}
+
+// --- No stray colours beside a train ---------------------------------------
+if (part === 'colours') {
+  const c = await begun();
+  const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
+  let wrong = 0, looked = 0;
+  for (const bend of [0, 5, 10, 15, 20]) for (const where of [0, 1, 2]) for (const far of [40, 60, 90, 130]) {
+    // The runner is on the train's track, behind it, and out of the way.
+    c.poke('state', 2); c.poke('wait', 200); c.poke('rails', where + 1); c.poke('runX', [41, 76, 111][where]); c.poke('lane', where);
+    c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20);
+    c.put([TRAIN, where, far]); c.go(4);
+    const line = (row) => top + 51 + (64 - row) * 2;
+    const feet = model.rowOf[far], high = model.high[TRAIN - 1][model.sizeOf[feet]];
+    const steel = c.pixels[line(62) * c.width + model.centre + model.bend[bend][62]];
+    for (let row = feet + 1; row < Math.min(feet + high, 60); row++) for (const lane of [0, 1, 2]) {
+      if (lane === where) continue;
+      const x = model.centre + model.bend[bend][row] + (lane - 1) * model.spread[row];
+      // Not where the train itself is in front of the rail.
+      const mid = model.centre + model.bend[bend][feet] + (where - 1) * model.spread[feet];
+      if (Math.abs(x - mid) < 20) continue;
+      looked++;
+      const seen = [x - 1, x].map((n) => c.pixels[(line(row) - 1) * c.width + n]);
+      if (!seen.includes(steel)) { wrong++; if (wrong < 8) console.log('    train on', where, 'far', far, 'bend', bend - 10, 'row', row, 'rail', lane, seen.map((v) => (v & 0xffffff).toString(16)).join()); }
+    }
+  }
+  check('the other two rails keep their colour beside a train', wrong === 0 && looked > 300, `${looked} places, ${wrong} wrong`);
+}
+
+// --- Somebody with ordinary reactions --------------------------------------
+// They act on what was on the screen 24 frames ago, which is 0.4 seconds, and
+// they do not know a train is there until its rail flashes.
+if (part === 'slow') {
+  const c = await begun();
+  const past = [];
+  let hit = 0, trains = 0, before = 0, fences = 0, soonest = 999;
+  for (let f = 0; f < FRAMES; f++) {
+    // Always at full speed, which is the hardest it gets.
+    c.poke('speed', 2); c.poke('speedLo', 0xc0);
+    if (c.peek('state') === 2) { if (c.peek('kind') === TRAIN) hit++; else fences++; c.poke('state', 1); c.put(); c.poke('gap', 30); past.length = 0; }
+    const kinds = [0, 1, 2, 3].map((i) => ({ kind: c.peek('kind', i), where: c.peek('where', i), far: c.peek('far', i) }));
+    const train = kinds.find((t) => t.kind === TRAIN);
+    const flashing = train ? train.where : c.peek('pending') ? c.peek('runLane') : -1;
+    if (train && !before) trains++;
+    before = train ? 1 : 0;
+    past.push({ flashing, fence: kinds.find((t) => t.kind === FENCE && t.far > 17) });
+    const then = past.length > 24 ? past.shift() : null;
+    const buttons = [], lane = c.peek('lane');
+    if (then && f % 12 < 2) {
+      if (then.flashing === lane) buttons.push(lane === 0 ? 'right' : lane === 2 ? 'left' : random(2) ? 'left' : 'right');
+      else if (then.fence?.where === lane) { const to = lane === 1 ? (then.flashing === 0 ? 2 : 0) : 1; if (to !== then.flashing) buttons.push(to > lane ? 'right' : 'left'); }
+    }
+    c.press(...buttons); c.frame();
+  }
+  check('trains at full speed can be dodged with ordinary reactions', hit === 0 && trains > 15, `${trains} trains, ${hit} hits, ${fences} barriers hit`);
 }
 
 // --- A player who looks ahead ---------------------------------------------
