@@ -28,19 +28,20 @@ build/sky.bin: src/sky.asm src/top.inc src/macros.inc $(SHARED)
 	dasm src/sky.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/sky.lst -sbuild/sky.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-build/sounds.bin: src/sounds.asm $(SHARED)
-	dasm src/sounds.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/sounds.lst -sbuild/sounds.sym
+build/rules.bin: src/rules.asm src/rules.inc src/shared.inc $(SHARED)
+	dasm src/rules.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/rules.lst -sbuild/rules.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-build/spare.bin: src/spare.asm $(SHARED)
-	dasm src/spare.asm $(INCLUDES) -f3 -v0 -o$@
+build/words.bin: src/words.asm src/words.inc src/macros.inc $(SHARED)
+	dasm src/words.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/words.lst -sbuild/words.sym
+	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-build/game.bin: src/main.asm src/game.inc $(SHARED)
+build/game.bin: src/main.asm src/game.inc src/shared.inc $(SHARED)
 	dasm src/main.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/points.lst -sbuild/points.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-$(ROM): build/game.bin build/sky.bin $(TRACKS) build/sounds.bin build/spare.bin
-	cat build/game.bin build/sky.bin $(TRACKS) build/sounds.bin build/spare.bin > $@
+$(ROM): build/game.bin build/sky.bin $(TRACKS) build/rules.bin build/words.bin
+	cat build/game.bin build/sky.bin $(TRACKS) build/rules.bin build/words.bin > $@
 
 run: $(ROM)
 	@echo "Space or F2 starts (Fn+F2 on a Mac laptop). Left and right change track. Up or space jumps."

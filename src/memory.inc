@@ -25,6 +25,11 @@ RAMP    = 5
 AIRCOIN = 6
 BOLT    = 7                 ; faster, and coins count double
 
+BOLTTIME = 150              ; five seconds
+STARPRICE = $50             ; coins for a star
+CLEAR   = 12                ; high enough to go over anything
+JUMPTIME = 26
+
     SEG.U VARS
     ORG $80
 ; Used while drawing

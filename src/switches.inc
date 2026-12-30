@@ -6,22 +6,24 @@
 ;   bank 1          the sky, and the colours of the ground
 ;   banks 2 to 4    the track in the first place, drawn three ways
 ;   banks 5 to 13   the same for the other three
-;   bank 14         the sounds
-;   bank 15         spare
+;   bank 14         the rules, and the sounds
+;   bank 15         words, and the title page
 STUBS = $FFA6
     IFNCONST Top
 Top = 0
-Strip = 0
 PaintGround = 0
+    ENDIF
+    IFNCONST Strip
+Strip = 0
     ENDIF
     IFNCONST AfterPicture
 AfterPicture = 0
 AfterGround = 0
-AfterSounds = 0
+AfterRules = 0
 Reset = 0
     ENDIF
-    IFNCONST PlaySounds
-PlaySounds = 0
+    IFNCONST Rules
+Rules = 0
     ENDIF
     IF * > STUBS
     ECHO "This bank is too full by", [* - STUBS]d
@@ -35,17 +37,17 @@ ToTrack                     ; X = the bank
     sta $FFE0,x
     jmp ROW_AT
 ToStrip
-    sta $FFE1
+    sta $FFEF
     jmp Strip
 ToGame
     lda $FFE0               ; this form is how some emulators know the cartridge
     jmp AfterPicture
-ToSounds
+ToRules
     sta $FFEE
-    jmp PlaySounds
-FromSounds
+    jmp Rules
+FromRules
     lda $FFE0
-    jmp AfterSounds
+    jmp AfterRules
 ToGround
     sta $FFE1
     jmp PaintGround
