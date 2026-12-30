@@ -368,12 +368,47 @@ def shades(far, near):
     return out
 
 
-SKY_LINES = 47
+SKY_LINES = 35             # the sky and the town
 
 
 def sky(*steps):
-    """Colours down the sky: each from a line number on, the top first."""
+    """Colours down the sky: each from a line number on, the top first. The
+    numbers are for a sky of 47 lines, and the part above the town is squeezed."""
+    tall = SKY_LINES - 18
+    steps = [(at * tall / 29 if at < 29 else at - 29 + tall, c) for at, c in steps]
     return [[c for at, c in steps if at <= i][-1] for i in range(SKY_LINES)]
+
+
+# --- the strip at the bottom: stars, or words -------------------------------
+STAR = '...XX... ...XX... XXXXXXXX .XXXXXX. ..XXXX.. .XXXXXX. .XX..XX. X......X'
+LETTERS = {
+    'A': '.XX. X..X X..X XXXX X..X X..X X..X', 'C': '.XXX X... X... X... X... X... .XXX',
+    'E': 'XXXX X... X... XXX. X... X... XXXX', 'F': 'XXXX X... X... XXX. X... X... X...',
+    'G': '.XXX X... X... X.XX X..X X..X .XXX', 'I': 'XXX .X. .X. .X. .X. .X. XXX',
+    'M': 'X...X XX.XX X.X.X X.X.X X...X X...X X...X', 'O': '.XX. X..X X..X X..X X..X X..X .XX.',
+    'P': 'XXX. X..X X..X XXX. X... X... X...', 'R': 'XXX. X..X X..X XXX. XX.. X.X. X..X',
+    'S': '.XXX X... X... .XX. ...X ...X XXX.', 'T': 'XXXXX ..X.. ..X.. ..X.. ..X.. ..X.. ..X..',
+    'V': 'X...X X...X X...X X...X .X.X. .X.X. ..X..', 'W': 'X...X X...X X...X X.X.X X.X.X XX.XX X...X',
+    'Y': 'X...X X...X .X.X. ..X.. ..X.. ..X.. ..X..', ' ': '.. .. .. .. .. .. ..',
+}
+
+
+def words(text):
+    rows = ['.'.join(LETTERS[ch].split()[r] for ch in text) for r in range(7)] + ['']
+    left = (48 - len(rows[0])) // 2
+    assert left >= 0, (text, len(rows[0]))
+    return [('.' * left + t).ljust(48, '.') for t in rows]
+
+
+def stars(n):
+    row = [('....'.join([t] * n)) for t in STAR.split()]
+    left = (48 - len(row[0])) // 2
+    return [('.' * left + t).ljust(48, '.') for t in row]
+
+
+def strips():
+    """Each one's rows and its colour, in the order the game numbers them."""
+    return [(stars(n), 0x1E) for n in range(4)] + [(words('GAME OVER'), 0x0E)] + [(words(p['name'].upper()), 0x0E) for p in PLACES]
 
 
 # --- the places -------------------------------------------------------------
@@ -502,6 +537,15 @@ def main(out):
     g += 'SkyLo .byte ' + ','.join(f'<Sky{k}' for k in n) + '\nSkyHi .byte ' + ','.join(f'>Sky{k}' for k in n) + '\n'
     g += table('SkyInk', [c for place in PLACES for c in place['ink']])
     (out / 'skies.inc').write_text(g)
+    # Six columns, the bottom row first. None of them may cross a page, or
+    # reading it would take longer. They follow the digits.
+    g = ''
+    for col in range(6):
+        if col in (2, 5):
+            g += '    ALIGN 256\n'
+        g += table(f'Strip{col}', [bits(t[col * 8:col * 8 + 8]) for rows, _ in strips() for t in rows[::-1]])
+    g += table('StripInk', [c for _, c in strips()])
+    (out / 'strips.inc').write_text(g)
     digits = []
     for k in list('0123456789') + ['coin']:
         digits += [bits(r) for r in FONT[k].split()][::-1]
@@ -583,6 +627,7 @@ def main(out):
         'sizeOf': [size_of(r) for r in range(ROWS)],
         'lift': LIFT, 'pictures': shown,
         'places': [p['name'] for p in PLACES],
+        'skyLines': SKY_LINES, 'strips': [rows for rows, _ in strips()],
     }))
     names = 'CENTRE FEET RUNNER_Z FAR_Z BENDS SKY_LINES RAIL FLIGHT ROW_AT TURN_AT RUNNER_AT COLOURS_AT PICS_AT DIGITS_AT'.split()
     c = ''.join(f'{k} = {globals()[k]}\n' for k in names) + f'PLACES = {len(PLACES)}\n'

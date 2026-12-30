@@ -68,6 +68,9 @@ far      ds 4               ; how far away
 rnd      ds 1
 rnd2     ds 1
 coins    ds 1
+stars    ds 1               ; second chances, 0 to 3
+again    ds 1               ; down, but a star was spent, so the run goes on
+strip    ds 1               ; what the strip at the bottom shows
 distLo   ds 1
 distHi   ds 1
 distSub  ds 1

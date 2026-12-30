@@ -48,8 +48,8 @@ async function begun() {
   c.go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) c.frame(); };
   // The dice are rolled on every frame, so the wait decides the game.
   c.go(20 + 13 * Number(process.argv[3] ?? 0)); c.go(3, 'fire'); c.go(3);
-  // The first line of the track: the city's sky starts 48 lines above it.
-  c.trackTop = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() + 48;
+  // The first line of the track. The city's sky starts above it.
+  c.trackTop = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() + model.skyLines + 1;
   c.put = (...things) => {
     for (let i = 0; i < 4; i++) {
       const [k, w, f] = things[i] ?? [0, 0, 0];
@@ -110,17 +110,58 @@ if (part === 'meet') {
   check('you can change track in the air', c.peek('lane') === 0 && c.peek('fly') > 0);
 }
 
+// --- Stars, and the strip at the bottom -------------------------------------
+if (part === 'stars') {
+  const c = await begun();
+  const w = watcher(c);
+  // Finds one of the strips on the screen, dot by dot.
+  const shows = (n) => {
+    const want = model.strips[n], y0 = c.trackTop + 130;
+    const on = (x, y) => (c.pixels[y * c.width + x] & 0xffffff) !== 0;
+    if (n === 0) { for (let y = y0 + 1; y < y0 + 12; y++) for (let x = 0; x < 160; x++) if (on(x, y)) return false; return true; }
+    for (let dy = 0; dy < 6; dy++) for (let x0 = 40; x0 < 80; x0++) {
+      let same = true;
+      for (let r = 0; r < 8 && same; r++) for (let x = 0; x < 48; x++) if (on(x0 + x, y0 + dy + r) !== (want[r][x] === 'X')) { same = false; break; }
+      if (same) return true;
+    }
+    return false;
+  };
+  const go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) { c.frame(); w.look(); } };
+  const dist = () => c.peek('distHi') * 256 + c.peek('distLo');
+  check('a run starts with no stars', c.peek('stars') === 0 && shows(0));
+  for (const n of [1, 2, 3]) {
+    c.poke('coins', 0x99); c.put([COIN, 1, 40]); go(30);
+    check(`100 coins make star ${n}, and the count starts again`, c.peek('stars') === n && c.peek('coins') === 0 && shows(n));
+  }
+  c.poke('coins', 0x99); c.put([COIN, 1, 40]); go(30);
+  check('with three stars the coins stay at 99', c.peek('stars') === 3 && c.peek('coins') === 0x99);
+  for (const n of [2, 1, 0]) {
+    const far = dist();
+    c.put([SLOW, 1, 40], [FENCE, 1, 100]); go(35);
+    const down = c.peek('state') === 2 && c.peek('stars') === n && shows(n);
+    go(50);
+    check(`a crash spends a star and the run goes on, ${n} left`, down && c.peek('state') === 1 && dist() >= far && c.peek('coins') === 0x99);
+  }
+  c.put([SLOW, 1, 40]); go(35);
+  check('a crash with no stars says GAME OVER', c.peek('state') === 2 && shows(4));
+  go(200);
+  check('and it stays that way until you do something', c.peek('state') === 2 && shows(4));
+  go(3, 'fire'); go(3);
+  check('then a new run starts with no stars', c.peek('state') === 1 && c.peek('stars') === 0 && c.peek('coins') === 0 && shows(0));
+  c.poke('state', 2); c.poke('wait', 0); go(3); go(3, 'left'); go(3);
+  for (let i = 0; i < model.places.length; i++) { check(`the start screen says ${model.places[c.peek('place')].toUpperCase()}`, shows(5 + c.peek('place'))); go(3, 'right'); go(3); }
+  check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
+}
+
 // --- The rails, on every line, in every bend ------------------------------
 if (part === 'rails') {
   const c = await begun();
   c.go(60);
   let wrong = 0, looked = 0;
-  // Find the horizon: the picture is 192 lines and the track is the last 130.
-  const top = (() => { for (let y = 0; y < c.height; y++) if ((c.pixels[y * c.width + 12] & 0xffffff) !== 0) return y; })() - 1;
   for (let bend = 0; bend <= 20; bend++) {
     c.put(); c.poke('rails', Number(process.argv[3] ?? 3)); c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20); c.poke('nightAt', 0);
     c.go(3);
-    const start = top + 47 + 2;
+    const start = c.trackTop;
     for (let row = 63; row > 40; row--) {
       for (const lane of [-1, 0, 1]) {
         const x = model.centre + model.bend[bend][row] + lane * model.spread[row];
@@ -197,14 +238,13 @@ if (part === 'colours') {
   const c = await begun();
   const place = Number(process.argv[3] ?? 0);
   toPlace(c, place); c.go(70);
-  const top = c.trackTop - 49;
   let wrong = 0, looked = 0;
   for (const bend of [0, 5, 10, 15, 20]) for (const where of [0, 1, 2]) for (const far of [40, 60, 90, 130]) {
     // The runner is on the train's track, behind it, and out of the way.
     c.poke('state', 2); c.poke('wait', 200); c.poke('rails', where + 1); c.poke('runX', [41, 76, 111][where]); c.poke('lane', where);
     c.poke('bendNow', bend); c.poke('bendTo', bend); c.poke('bendTime', 20);
     c.put([TRAIN, where, far]); c.go(4);
-    const line = (row) => top + 51 + (64 - row) * 2;
+    const line = (row) => c.trackTop + 2 + (64 - row) * 2;
     const feet = model.rowOf[far], high = model.pictures[place].fast[model.sizeOf[feet]].rows.length;
     const steel = c.pixels[line(62) * c.width + model.centre + model.bend[bend][62]];
     for (let row = feet + 1; row < Math.min(feet + high, 60); row++) for (const lane of [0, 1, 2]) {

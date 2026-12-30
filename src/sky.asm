@@ -36,6 +36,7 @@
     ORG $F000
     ds 256,0
     include "digits.inc"
+    include "strips.inc"
     include "macros.inc"
     include "top.inc"
 

@@ -50,24 +50,19 @@
 
 TrackCode SUBROUTINE
     ; Row has to start a page, and these two have to be just before it.
-NEAR = 43
+NEAR = 33
     ORG ROW_AT - NEAR
 Near
 TrackDone
     sta WSYNC
-    lda #2
-    sta VBLANK
     lda #0
-    sta REFP0
+    sta COLUBK
     sta ENAM0
     sta ENAM1
     sta ENABL
     sta GRP0
     sta GRP1
-    sta GRP0
-    sta COLUBK
-    sta VDELP1
-    jmp ToGame
+    jmp ToStrip
 Blank
     lda #0
     sta GRP1

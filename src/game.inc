@@ -73,6 +73,22 @@ Frame SUBROUTINE
     jsr PlaceThings
     jsr PlaceRails
     jsr Pointers
+    ; At the bottom: the place's name on the start screen, then the stars, and
+    ; at the end GAME OVER.
+    lda stars
+    ldx state
+    bne .playing
+    lda place
+    clc
+    adc #5
+.playing
+    cpx #2
+    bne .strip
+    ldx again
+    bne .strip
+    lda #4
+.strip
+    sta strip
     jsr Sounds
 .vwait
     lda INTIM
@@ -115,6 +131,8 @@ Begin SUBROUTINE                       ; a new run
     sta distSub
     sta jump
     sta fly
+    sta stars
+    sta again
     sta sndTime
     sta pending
     sta runLeft
@@ -207,6 +225,24 @@ Control SUBROUTINE
     lda wait
     beq .waiting
     dec wait
+    bne .still
+    lda again
+    beq .still
+    ; Up again, with the track clear.
+    ldx #3
+    lda #0
+.sweep
+    sta kind,x
+    dex
+    bpl .sweep
+    sta again
+    sta pending
+    sta runLeft
+    lda #60
+    sta gap
+    lda #1
+    sta state
+.still
     rts
 .waiting
     ; The start screen: left and right for the place, up and down for day or
@@ -562,6 +598,11 @@ Meet SUBROUTINE
 .crash
     lda #2
     sta state
+    lda stars
+    beq .last
+    dec stars
+    inc again
+.last
     lda #45
     sta wait
     lda #0
@@ -594,7 +635,17 @@ Meet SUBROUTINE
     clc
     lda coins
     adc #1
+    bcc .counted
+    ldy stars               ; a hundred: a star, if there is room for one
+    cpy #3
     bcs .full
+    inc stars
+    sta coins
+    cld
+    lda #4
+    ldx #24
+    jmp Sound
+.counted
     sta coins
 .full
     cld

@@ -7,9 +7,10 @@
 ;   banks 2 to 4    the track in the first place, drawn three ways
 ;   banks 5 to 13   the same for the other three
 ;   the rest        spare
-STUBS = $FFB8
+STUBS = $FFB2
     IFNCONST Top
 Top = 0
+Strip = 0
 PaintGround = 0
     ENDIF
     IFNCONST AfterPicture
@@ -28,6 +29,9 @@ ToTop
 ToTrack                     ; X = the bank
     sta $FFE0,x
     jmp ROW_AT
+ToStrip
+    sta $FFE1
+    jmp Strip
 ToGame
     lda $FFE0               ; this form is how some emulators know the cartridge
     jmp AfterPicture

@@ -103,3 +103,11 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 **Came back.** Test 5 adds the water, between the safari and space. The runner is on water skis. Speedboats come at you, an octopus sits in the way, and the shark's fin is the low thing to jump. The sailing boats from the sheet went to the horizon, beside an island with a palm tree. The skier's life jacket was orange at first and looked like bare skin, so it is lime green.
 
 **The room.** Four places fill fourteen of the cartridge's sixteen banks. Mountains need tighter packing first.
+
+## 2026-12-30, session 1 continued: stars
+
+**The model asked** what should happen at 100 coins, since the count stopped at 99, and suggested a second chance. Michael said yes, and asked a better question: "How do we know when we have ended the run?" Nothing on the screen said so. The runner fell over and everything stopped. He suggested a star at the bottom of the screen for each 100 coins.
+
+**Came back.** Test 6 has a strip under the track. It shows up to three stars, says GAME OVER when a crash ends the run, and names the place on the start screen. A crash with a star in hand spends it and the run goes on.
+
+**The room.** All 192 lines of the picture were in use, so the strip's 12 came out of the sky.
