@@ -186,6 +186,6 @@ Then the fault turned out to be useful. The part of that rail in front of the tr
 
 **Came back.** A trailer of 52 seconds. A program played the game for it, twelve times over, stepping off each train's track as late as it dared. It never crashed. The run in the film has six lightning bolts, three stars and one elephant.
 
-**Mistakes.** The model said that the web address worked. It had read the answer for a different spelling, without the last s. Michael put the s in, and the page, its card on the 2600 site and its cartridge in Switchbox went live the same evening.
+**Mistakes.** The model said that the web address worked. It had read the answer for a different spelling, without the last s. Michael put the s in, and the page, its card on the 2600 site and its cartridge in Switchbox went live the same evening. Michael said yes to the trailer, and it went on the page too.
 
-**Open.** Whether the trailer is good enough for the page. Michael has not seen it yet. After that, HOW TO PLAY in the cartridge, with a QR code to the manual.
+**Open.** HOW TO PLAY in the cartridge, with a QR code to the manual.
