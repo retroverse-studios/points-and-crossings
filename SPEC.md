@@ -159,15 +159,19 @@ So each place begins with a breath and ends faster than the one before, and 3 is
 
 **HOW TO PLAY** opens with the button, or the stick to a side. It is one page: the stick, the red rail, the ramp and its shadows, the bolt, and the stars, each with a small picture. It is a picture of 96 dots by 80 rows in the cartridge. Two lines make a row, the even strips of 8 dots on one and the odd strips on the other, so it does not flicker. Down shows a QR code: 29 squares each way, 4 dots wide and 6 lines high, black on white, drawn with the playfield. Anything goes back from the code to the page, and the button goes back to PLAY. The code holds a short address, `/M`, which sends a phone on to the manual. Short keeps the squares big and leaves room for correction, and the manual can move without a new cartridge.
 
+**The report** opens with down after GAME OVER. It has ten rows: how far, coins, stars spent, jumps, ramps, bolts, and what ended the run. It is drawn with both sprites, three copies each, so it does not flicker. Down again shows a QR code, of the same size as the one for the manual, which the cartridge works out in about three black frames. It opens [the report page](https://reports.retroverse.studio/points-and-crossings/). `tools/report.py` says what the link holds: 175 bits, in 37 letters. During a run the counts take the last 26 bytes of the extra memory. When the report opens they move to where the picture keeps its pointers, because the squares of the code need the extra memory.
+
+When something is picked up on the same frame that a new thing is due, the new thing waits one frame. Both together would take longer than there is before the picture.
+
 Test 10 had a separate title page with three rails that crossed. Michael took it out, because nothing like it happens in the game.
 
 **Contrast** paints the sky black and the ground black and dark blue, in every place. The things keep their colours. Each has some part at least four times as bright as the ground, and in full colour some have less than twice. The colour switch does the same, by being moved.
 
 **The switches.** RESET starts a run. SELECT goes to the title page, and so does holding the button for two seconds as a run starts. Every switch can be done from the joystick.
 
-**The strip** under the track is the menu on the title page. It shows the stars during a run, and GAME OVER at the end, by turns with the lap. Its 12 lines came out of the sky.
+**The strip** under the track is the menu on the title page. It shows the stars during a run, and GAME OVER at the end, by turns with REPORT and the lap. Its 12 lines came out of the sky.
 
-**Room.** Each place takes two banks of 4K, one with the code for the left and the middle rail in red, and one for the right. The pictures and the bends fill every gap in them. Until test 12 it was three banks a place, and four places filled the cartridge. Now five places take ten banks, the game, the sky and the ground take three, and one is free. The rules and the sounds share a bank, with room for music. The last bank has the words, HOW TO PLAY and its code, and is full.
+**Room.** Each place takes two banks of 4K, one with the code for the left and the middle rail in red, and one for the right. The pictures and the bends fill every gap in them. Until test 12 it was three banks a place, and four places filled the cartridge. Now five places take ten banks, the game, the sky and the ground take three, and the report takes the one that was left. The rules and the sounds share a bank, with room for music. The last bank has the words, HOW TO PLAY and its code, and is full.
 
 ## 8. After the test
 
@@ -176,7 +180,7 @@ In the order I would try them, if the answer is yes:
 1. Running on the roofs of trains, reached by a ramp or a jump. The view would have to rise.
 2. Things side by side, using player 0 above the runner.
 3. Points: a lever on the track that sends a train, or you, onto another line. That would give the name a second meaning, and no game found so far does it.
-4. A title, music, and a report by QR code at the end.
+4. Music.
 
 ## 9. Ideas for variety
 

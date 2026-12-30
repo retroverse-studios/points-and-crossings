@@ -12,6 +12,8 @@ from pathlib import Path
 
 import how
 
+import report
+
 ROWS = 65
 CENTRE = 84                # the middle of what shows: the left 8 dots are black
 BENDS = 10                 # bends go from -10 to 10
@@ -440,7 +442,7 @@ LETTERS = {
     '8': '.XX. X..X X..X .XX. X..X X..X .XX.', '9': '.XX. X..X X..X .XXX ...X ...X .XX.',
     # The stick: left, right, and up or down.
     '<': '... ..X .XX XXX .XX ..X ...', '>': '... X.. XX. XXX XX. X.. ...',
-    '|': '..X.. .XXX. XXXXX ..... XXXXX .XXX. ..X..',
+    '|': '..X.. .XXX. XXXXX ..... XXXXX .XXX. ..X..', '}': '..... ..... XXXXX .XXX. ..X.. ..... .....',
     'Y': 'X...X X...X .X.X. ..X.. ..X.. ..X.. ..X..', ' ': '.. .. .. .. .. .. ..',
 }
 
@@ -471,7 +473,7 @@ def strips():
     said = ['GAME OVER'] + names + ['DOUBLE'] + [f'LAP {n}' for n in range(2, 8)]
     # The menu is yellow: something to do. Up and down go on, left and right change.
     menu = ['| PLAY |'] + [f'< {n} >' if n not in ('NO SOUND', 'CONTRAST', 'MOUNTAIN') else f'<{n}>' for n in names + MENU] + ['HOW TO PlAy']
-    return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said] + [(words(t), 0x1E) for t in menu]
+    return [(stars(n), 0x1E) for n in range(4)] + [(words(t), 0x0E) for t in said] + [(words(t), 0x1E) for t in menu + ['} REPORT }']]
 
 
 # --- the places -------------------------------------------------------------
@@ -770,6 +772,7 @@ def main(out):
         'places': [p['name'] for p in PLACES], 'skylines': [p['skyline'] for p in PLACES],
         'skyLines': SKY_LINES, 'strips': [rows for rows, _ in strips()],
     }))
+    (out / 'report.json').write_text(json.dumps(report.write(out, table, LETTERS, [p['name'] for p in PLACES])))
     names = 'CENTRE FEET RUNNER_Z FAR_Z BENDS SKY_LINES RAIL FLIGHT ROW_AT1 ROW_AT2 ROW_AT3 TURN_A TURN_B TURN_C RUNNER_AT COLOURS_AT PICS_AT DIGITS_AT BOLT_AT BOLT_COLOURS_AT'.split()
     c = ''.join(f'{k} = {globals()[k]}\n' for k in names) + f'PLACES = {len(PLACES)}\n'
     c += ''.join(f'FRAME{i} = {w}\n' for i, w in enumerate(where)) + f'COLOUR0 = {LEAD}\n'

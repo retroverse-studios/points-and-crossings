@@ -13,7 +13,7 @@ all: $(ROM)
 
 .SECONDARY:
 
-$(GEN)/bank0.inc: tools/tables.py tools/how.py tools/qr.py
+$(GEN)/bank0.inc: tools/tables.py tools/how.py tools/qr.py tools/report.py
 	python3 tools/tables.py $(GEN)
 
 INCLUDES := -Isrc -I$(GEN) -I$(DASM_INC)
@@ -37,8 +37,8 @@ build/ground.bin: src/ground.asm $(SHARED)
 	dasm src/ground.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/ground.lst -sbuild/ground.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-build/spare.bin: src/spare.asm $(SHARED)
-	dasm src/spare.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/spare.lst -sbuild/spare.sym
+build/report.bin: src/report.asm src/report.inc src/macros.inc $(SHARED)
+	dasm src/report.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/report.lst -sbuild/report.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
 build/rules.bin: src/rules.asm src/rules.inc src/shared.inc src/settings.inc $(SHARED)
@@ -53,7 +53,7 @@ build/game.bin: src/main.asm src/game.inc src/shared.inc $(SHARED)
 	dasm src/main.asm $(INCLUDES) -f3 -v0 -o$@ -lbuild/points.lst -sbuild/points.sym
 	@size=$$(wc -c < $@); if [ $$size -ne 4096 ]; then echo "FAIL: $@ is $$size bytes, not 4096"; exit 1; fi
 
-BANKS := build/game.bin build/sky.bin $(TRACKS) build/ground.bin build/spare.bin build/rules.bin build/words.bin
+BANKS := build/game.bin build/sky.bin $(TRACKS) build/ground.bin build/report.bin build/rules.bin build/words.bin
 $(ROM): $(BANKS)
 	cat $(BANKS) > $@
 
@@ -62,7 +62,7 @@ run: $(ROM)
 	stella -bs EFSC $(ROM)
 
 # The parts do not depend on each other, so they can run side by side.
-PARTS := meet time-1 time-2 time-3 title how demo-1 demo-2 demo-3 demo-4 demo-5 laps contrast stars bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 things-4 colours-0 colours-1 colours-2 colours-3 colours-4 places-0 places-1 places-2 places-3 places-4 slow-1 slow-2 slow-3 slow-4 slow-5 slow-6 player-1 player-2 player-3 player-4 player-5 player-6 chance-1 chance-2 chance-3 chance-4
+PARTS := meet time-1 time-2 time-3 title how demo-1 demo-2 demo-3 demo-4 demo-5 laps contrast stars report-0 report-1 report-2 report-3 bolt coins patterns ramps-1 ramps-2 ramps-3 rails-1 rails-2 rails-3 things-0 things-1 things-2 things-3 things-4 colours-0 colours-1 colours-2 colours-3 colours-4 places-0 places-1 places-2 places-3 places-4 slow-1 slow-2 slow-3 slow-4 slow-5 slow-6 player-1 player-2 player-3 player-4 player-5 player-6 chance-1 chance-2 chance-3 chance-4
 test: $(PARTS:%=test-%)
 test-%: $(ROM)
 	@node tests/play.mjs $(subst -, ,$*)

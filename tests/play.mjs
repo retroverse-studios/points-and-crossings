@@ -27,7 +27,8 @@ function watcher(c) {
     seen,
     look() {
       // Whatever is in the list has to be in order, nearest first.
-      const far = [0, 1, 2, 3].filter((i) => c.peek('kind', i)).map((i) => c.peek('far', i));
+      // The report borrows its memory.
+      const far = c.peek('state') === 4 ? [] : [0, 1, 2, 3].filter((i) => c.peek('kind', i)).map((i) => c.peek('far', i));
       if (far[0] < 20 && far[1] < 20) seen['two at once'] = (seen['two at once'] ?? 0) + 1;
       if (far.some((f, i) => i && f <= far[i - 1])) seen['out of order'] = (seen['out of order'] ?? 0) + 1;
       seen[c.lines] = (seen[c.lines] ?? 0) + 1;
@@ -220,7 +221,7 @@ if (part === 'how') {
   const state = () => c.peek('state'), code = () => c.peek('again'), line = () => c.peek('wait'), px = (x, y) => c.pixels[y * c.width + x] & 0xffffff;
   const words = () => { tap('up'); tap('fire'); };
   go(30); tap('up');
-  check('one push up from PLAY is HOW TO PLAY', line() === 5 && c.peek('strip') === 29 && model.strips.length === 30);
+  check('one push up from PLAY is HOW TO PLAY', line() === 5 && c.peek('strip') === 29 && model.strips.length === 31);
   for (const b of ['fire', 'left', 'right']) { if (line() !== 5) tap('up'); tap(b); check(`${b} opens it`, state() === 3 && code() === 0); tap('fire'); check('  and the button goes back to PLAY', state() === 0 && line() === 0); }
   // Every dot of the page, against its picture. The odd strips are a line further down.
   words(); go(4);
@@ -346,16 +347,111 @@ if (part === 'contrast') {
   check('the warning rail goes dark and light as well as red', ratio(lo, hi) > 4.5, `${ratio(lo, hi).toFixed(1)} to 1`);
 }
 
+// --- The report of a run -----------------------------------------------------
+if (part === 'report') {
+  const R = JSON.parse(fs.readFileSync('build/gen/report.json', 'utf8')), dice = Number(process.argv[3] ?? 0);
+  const c = await begun(), w = watcher(c), go = (n, ...b) => { c.press(...b); for (let i = 0; i < n; i++) { c.frame(); w.look(); } }, tap = (b) => { go(3, b); go(3); };
+  const px = (x, y) => c.pixels[y * c.width + x] & 0xffffff, STAT = 0xf066, stat = (i) => c.peek(STAT + 128 + i), set = (v) => v.forEach((x, i) => c.poke(STAT, x, i));
+  const BCD = (v) => parseInt(String(v), 16);
+  if (dice === 0) {
+    // What is counted. Things are put in the runner's way, and what they do is counted here as well.
+    check('a new run has counted nothing', Array.from({ length: 26 }, (_, i) => stat(i)).every((v) => v === 0));
+    const quiet = () => { c.poke('runLeft', 0); c.poke('pending', 0); c.poke('gap', 250); }, meet = (kind, n = 30, ...more) => { quiet(); c.put([kind, c.peek('lane'), 40], ...more); go(n); quiet(); };
+    for (let i = 0; i < 12; i++) meet(COIN);
+    check('twelve coins', stat(0) === 12 && stat(10) === 0x12, `${stat(0)} in the first place, ${stat(10).toString(16)} in all`);
+    c.poke('level', 3); for (let i = 0; i < 3; i++) meet(COIN); c.poke('level', 12); meet(COIN); c.poke('level', 0);
+    check('each in its own place, and the later ones only in all', stat(3) === 3 && stat(10) === 0x16 && Array.from({ length: 10 }, (_, i) => stat(i)).reduce((a, b) => a + b) === 15);
+    c.poke(STAT, 0x99, 10); c.poke(STAT, 0x99, 11); c.poke(STAT, 0x20, 12); meet(COIN); check('a hundred more is carried over', stat(10) === 0 && stat(12) >> 4 === 3, stat(12).toString(16));
+    c.poke(STAT, 0x99, 10); c.poke(STAT, 0x90, 12); meet(COIN); check('and 999 is the most', stat(10) === 0x99 && stat(12) >> 4 === 9, stat(12).toString(16));
+    meet(BOLT); check('a bolt', stat(13) === 1); c.poke('bolt', 0);
+    c.put([RAMP, c.peek('lane'), 40], [AIRCOIN, c.peek('lane'), 76]); go(90); check('a ramp with coins in the air', stat(14) === 1 && stat(15) === 0);
+    c.poke('fly', 0); c.poke('height', 0); quiet(); go(5);
+    c.put([RAMP, c.peek('lane'), 40], [COIN, c.peek('lane'), 76]); go(90); check('and one with coins on the track', stat(14) === 1 && stat(15) === 1); c.poke('fly', 0); go(5);
+    for (let i = 0; i < 3; i++) { quiet(); c.put(); go(3, 'fire'); go(40); }
+    check('three jumps', stat(16) === 3, String(stat(16)));
+    c.poke(STAT, 0x99, 16); quiet(); c.put(); go(3, 'fire'); go(40); check('and 99 is the most', stat(16) === 0x99);
+    // Coins that come along, counted as they appear.
+    c.poke(STAT, 0, 11); c.poke(STAT, 0, 12); let seen = 0, before = [0, 0, 0, 0]; c.poke('gap', 1); c.poke('distLo', 0x05);
+    for (let f = 0; f < 1500; f++) {
+      const k = [0, 1, 2, 3].map((i) => (c.peek('kind', i) ? c.peek('far', i) : 0)), top = Math.max(...k), was = Math.max(...before);
+      const n = k.findIndex((v) => v === top); if (top > was && top > 100 && [COIN, AIRCOIN].includes(c.peek('kind', n))) seen++;
+      before = k; if (c.peek('distLo') > 0x40) c.poke('distLo', 0x05);
+      const near = [0, 1, 2, 3].filter((i) => c.peek('kind', i) && c.peek('far', i) < 70).map((i) => c.peek('where', i)), free = [0, 1, 2].find((l) => !near.includes(l)) ?? 1; c.poke('lane', free); c.poke('runX', [41, 76, 111][free]);
+      go(1);
+    }
+    check('and the coins that came along', seen > 15 && parseInt(stat(11).toString(16), 10) === seen, `${seen}, and it says ${stat(11).toString(16)}`);
+    // Crashes.
+    const hits = [[SLOW, 0x0157], [FENCE, 0x0203], [TRAIN, 0x3999], [SLOW, 0x0010], [FENCE, 0x0500]]; c.poke('stars', 3);
+    for (const [n, [kind, far]] of hits.entries()) {
+      c.poke('stars', n < 4 ? 1 : 0); c.poke('distHi', far >> 8); c.poke('distLo', far & 255); c.poke('level', parseInt((far >> 8).toString(16), 10)); quiet(); c.put([kind, c.peek('lane'), kind === TRAIN ? 34 : 24]); go(14); if (c.peek('state') !== 2) go(10);
+      if (n < 4) go(60);
+    }
+    check('five crashes', (stat(17) & 15) === 5 && stat(17) >> 4 === 1, stat(17).toString(16));
+    check('and where the first four were', Array.from({ length: 8 }, (_, i) => stat(18 + i)).join() === [1, 0x35, 2, 0x10, 31, 0x29, 0, 0x31].join(), Array.from({ length: 8 }, (_, i) => stat(18 + i).toString(16)).join());
+    go(60); check('that was the end of the run', c.peek('state') === 2 && c.peek('wait') === 0);
+    tap('down'); check('down opens the report', c.peek('state') === 4 && c.peek('again') === 0);
+    tap('down'); go(12); check('and down again its code', c.peek('state') === 4 && c.peek('again') === 1 && c.peek('qStage') === 128);
+    for (const b of ['fire', 'up', 'down', 'left', 'right']) { tap(b); if (c.peek('state') !== 4 || c.peek('again') !== 0) check(`${b} goes back from the code`, false); tap('down'); go(6); }
+    tap('left'); check('anything goes back from the code to the report', c.peek('state') === 4 && c.peek('again') === 0);
+    for (const b of ['up', 'left', 'right']) { tap(b); if (c.peek('state') !== 0) check(`${b} goes to the title`, false); c.poke('state', 2); c.poke('wait', 0); go(3); tap('down'); }
+    tap('up'); check('and from the report to the title', c.peek('state') === 0);
+    // Nothing of it is left in the picture of the game: the ground and the skyline are the ones of a run that never saw it.
+    const scene = async (visit) => {
+      const d = await begun(), g = (n, ...b) => { d.press(...b); for (let i = 0; i < n; i++) d.frame(); }; toPlace(d, 3); g(4); d.poke('state', 2); d.poke('wait', 0); g(4);
+      await visit(d, g); g(3, 'reset');
+      return (n) => { const out = []; for (let i = 0; i < n; i++) { out.push([...Array(65)].map((_, k) => d.peek(0xf080 + k)).join() + '|' + [...Array(18)].map((_, k) => d.peek('skyline', k)).join('')); g(1); } return { out, d }; };
+    };
+    const looks = async (visit) => { const f = await scene(visit); return f(8); };
+    const colours = (t) => new Set(t.split('|')[0].split(',')), plain = await looks(async () => {}), known = new Set(plain.out.flatMap((t) => [...colours(t)]));
+    for (const [name, visit] of [['the report', async (d, g) => { g(3, 'down'); g(9); }], ['its code', async (d, g) => { g(3, 'down'); g(3); g(3, 'down'); g(20); }], ['half a code', async (d, g) => { g(3, 'down'); g(3); g(1, 'down'); g(1); }]]) {
+      const v = await looks(visit), odd = v.out.flatMap((t) => [...colours(t)]).filter((x) => !known.has(x));
+      check(`after ${name} a run starts with the ground and the skyline as they were`, v.d.peek('state') === 1 && odd.length === 0 && v.out.at(-1).split('|')[1].length === plain.out.at(-1).split('|')[1].length, odd.length ? `odd colours ${odd}` : '');
+    }
+  } else {
+    // Any run at all: every dot of its page, and its code, against sums done here.
+    const LET = '0123456789ABCDEFGHIJKLMNOPQRSTUV', rnd = (n) => { seedR = (seedR * 1103515245 + 12345) % 2147483648; return Math.floor(seedR / 65536) % n; }; let seedR = dice * 7919;
+    let wrong = 0, dots = 0, codes = 0, flicker = 0; const links = [];
+    for (let run = 0; run < 8; run++) {
+      const most = run === 0, none = run === 1, n = (k) => (most ? k - 1 : none ? 0 : rnd(k)), place = n(5), kind = 1 + n(3), crashes = none ? 1 : 1 + n(15), far = n(10000), coins = n(1000), seen = n(1000), jumps = n(100), bolts = n(16), ramps = n(16), decoys = n(8), chosen = n(10);
+      const st = [...Array.from({ length: 10 }, () => n(64)), BCD(coins % 100), BCD(seen % 100), Math.floor(coins / 100) << 4 | Math.floor(seen / 100), bolts, ramps, decoys, BCD(jumps), kind << 4 | crashes, ...Array.from({ length: 4 }, () => [n(32), (1 + n(3)) << 4 | n(10)]).flat()];
+      set(st); for (const [k, v] of Object.entries({ state: 2, wait: 0, place, chosen, distHi: BCD(Math.floor(far / 100)), distLo: BCD(far % 100) })) c.poke(k, v);
+      go(3); tap('down'); c.poke('frame', run % 2 ? 0x80 : 0); go(3);
+      const num = (v, wide) => String(v).padStart(wide, ' ').split('').map((d) => R.figures[d === ' ' ? 10 : Number(d)]);
+      const row = (label, v, wide) => { const p = [...(label ? [R.texts[label]] : []), ...num(v, wide)]; return p[0].map((_, r) => p.map((q) => q[r]).join('')); };
+      const farRow = R.texts.FAR.map((t, r) => t.slice(0, 16) + num(far, 4).map((q) => q[r]).join(''));
+      const want = [R.texts['YOUR RUN'], farRow, row('COINS', coins, 3), row('STARS', crashes - 1, 3), row('JUMPS', jumps, 3), row('RaMPS', ramps + decoys, 3), row('BOLTS', bolts, 3), R.texts['ENDED BY'], R.texts[R.names[place][kind - 1]], R.texts[run % 2 ? 'DOWN: CODE' : 'FIRE: RUN']];
+      let top = 0; while (top < c.height && ![...Array(160)].some((_, x) => px(x, top))) top++;
+      const first = Math.min(...want[0].map((t) => t.indexOf('X')).filter((x) => x >= 0)); let left = 0; while (![...Array(14)].some((_, y) => px(left, top + y))) left++; left -= first;
+      for (const [k, rows] of want.entries()) for (let y = 0; y < 18; y++) for (let x = 0; x < 160; x++) { const lit = y < 14 && x >= left && x < left + 48 && rows[y >> 1][x - left] === 'X'; dots++; if ((px(x, top + k * 18 + y) !== 0) !== lit) wrong++; }
+      const still = c.pixels.slice(); go(1); if (!c.pixels.every((v, i) => v === still[i])) flicker++;
+      if (run === 3) c.save(`build/report-${dice}.png`);
+      // The code.
+      tap('down'); go(6); c.save(`build/report-code-${dice}.png`);
+      const all = [...st, R.edition << 4 | chosen, BCD(Math.floor(far / 100)), BCD(far % 100)], bits = all.map((v, i) => v.toString(2).padStart(R.fields[i], '0')).join('');
+      const v = bits.match(/.{5}/g).map((t) => parseInt(t, 2)), sum = v.reduce((a, x) => (5 * a + x) & 31, 0), link = 'T' + [...v, sum].map((x) => LET[x]).join('');
+      let said = ''; try { said = execFileSync('zbarimg', ['-q', '--raw', `build/report-code-${dice}.png`], { encoding: 'utf8' }).trim(); } catch (e) { said = String(e.message).slice(0, 80); }
+      if (bits.length !== 175 || said !== `${R.site}#${link}`) { codes++; console.log('    ', said, link); } links.push(link);
+      tap('up'); tap('up');
+    }
+    check('eight pages, every dot of them as it should be', wrong === 0 && dots > 200000, `${wrong} wrong of ${dots}`);
+    check('none of them flickers', flicker === 0);
+    check('eight codes, and a reader finds the right report in each', codes === 0, links[2]);
+  }
+  check('every frame of all that is 262 lines', w.ok(), JSON.stringify(w.seen));
+}
+
 // --- Is there time to spare? ----------------------------------------------------
 if (part === 'time') {
   const c = await begun();
-  const least = { above: 9999, below: 9999 };
+  const least = { above: 9999, below: 9999, rows: 9999 }, tight = [];
   let set = 0, ticks = 0, first = false;
   c.hook((what, v, clock) => {
     if (what === 'set') { set = clock; ticks = v; first = true; return; }
     if (!first) return;
     first = false;
-    const phase = ticks > 40 ? 'above' : 'below', left = ticks * 64 - (clock - set) / 3;
+    // The report's page has a short timer of its own for every row.
+    const phase = ticks > 40 ? 'above' : ticks > 10 ? 'below' : 'rows', left = ticks * 64 - (clock - set) / 3;
+    if (phase === 'above' && left < 220) tight.push(`${Math.round(left)}: state ${c.peek('state')}, frame ${c.peek('frame') & 3}, kinds ${[0, 1, 2, 3].map((i) => c.peek('kind', i) + '@' + c.peek('far', i))}, sound ${c.peek('snd')} ${c.peek('sndTime')}, run ${c.peek('runLeft')}, pending ${c.peek('pending')}, gap ${c.peek('gap')}, fly ${c.peek('fly')}, dist ${c.peek('distLo').toString(16)}`);
     least[phase] = Math.min(least[phase], left);
   });
   // As fast as it gets, late in a run, in every place; and the title page, with the
@@ -377,7 +473,11 @@ if (part === 'time') {
   // And HOW TO PLAY, and its code.
   c.press('select'); c.frame(); c.press(); c.frame(); c.poke('state', 3);
   for (let f = 0; f < 200; f++) { c.poke('again', f >> 5 & 1); c.frame(); }
-  check('there is time to spare on every frame', least.above > 100 && least.below > 100, `least ${Math.round(least.above)} cycles before the picture, ${Math.round(least.below)} after`);
+  // And the report, and its code.
+  c.poke('state', 4); c.poke('again', 0);
+  for (let f = 0; f < 200; f++) { if (f % 32 === 0) { c.poke('again', f >> 5 & 1); c.poke('qStage', 0); } c.frame(); }
+  if (process.argv[4]) console.log(tight.sort((a, b) => parseInt(a) - parseInt(b)).slice(0, 14).join('\n'));
+  check('there is time to spare on every frame', least.above > 100 && least.below > 100 && least.rows > 60, `least ${Math.round(least.above)} cycles before the picture, ${Math.round(least.below)} after`);
 }
 
 // --- What comes after a ramp ------------------------------------------------
@@ -493,8 +593,9 @@ if (part === 'stars') {
     check(`a crash spends a star and the run goes on, ${n} left`, down && c.peek('state') === 1 && dist() >= far && c.peek('coins') === 0x49);
   }
   c.put([SLOW, 1, 40]); go(35);
-  check('a crash with no stars says GAME OVER', c.peek('state') === 2 && shows(4));
-  go(200);
+  check('a crash with no stars says GAME OVER', c.peek('state') === 2 && (c.poke('frame', 0), go(3), shows(4)));
+  c.poke('frame', 0x40); go(3); check('by turns with REPORT', shows(30));
+  go(200); c.poke('frame', 0); go(3);
   check('and it stays that way until you do something', c.peek('state') === 2 && shows(4));
   go(3, 'fire'); go(3);
   check('then a new run starts with no stars', c.peek('state') === 1 && c.peek('stars') === 0 && c.peek('coins') === 0 && shows(0));

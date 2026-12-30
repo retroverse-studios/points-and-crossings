@@ -7,7 +7,7 @@
 ;   banks 2 and 3   the track in the first place
 ;   banks 4 to 11   the same for the other four
 ;   bank 12         the colours of the ground
-;   bank 13         empty
+;   bank 13         the report of a run
 ;   bank 14         the rules, and the sounds
 ;   bank 15         words
 STUBS = $FFA6

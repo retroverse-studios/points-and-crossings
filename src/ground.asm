@@ -42,8 +42,8 @@ PAINTER = 104               ; how long each of the parts below is
     SEG CODE
     ORG $F000
     ds 256,0
-newLook = picPtr            ; borrowed: the picture sets them again
-oldLook = picCol
+newLook = runPtr            ; borrowed: the picture sets them again
+oldLook = colA
 
 PaintGround SUBROUTINE
     bit options

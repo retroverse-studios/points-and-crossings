@@ -54,6 +54,9 @@ scene('contrast', { place: 2, lane: 2, bend: 10, plain: 1, things: [[LOW, 1, 40]
 c.poke('frame', 0); scene('warning', { place: 0, lane: 1, bend: 10, things: [] });
 c.poke('pending', 1); c.poke('runLane', 1); c.poke('gap', 250); for (let i = 0; i < 20 && c.peek('warn') !== 0x42; i++) go(1); go(1); c.save(out + 'warning.png');
 c.poke('pending', 0); c.poke('state', 2); c.poke('wait', 0); c.poke('stars', 0); c.poke('level', 5); c.poke('frame', 0x80); go(3); c.save(out + 'over.png');
+// The report of a run, and its code.
+[21, 28, 17, 9, 0, 0, 0, 0, 0, 0, 0x75, 0x31, 0x01, 3, 4, 2, 0x23, 0x24, 1, 0x33, 1, 0x16, 3, 0x24, 3, 0x27].forEach((x, i) => c.poke(0xf066, x, i));
+c.poke('distHi', 3); c.poke('distLo', 0x78); c.poke('place', 3); c.poke('chosen', 0); go(3, 'down'); go(3); c.poke('frame', 0x80); go(3); c.save(out + 'report.png'); go(3, 'down'); go(12); c.save(out + 'report-code.png');
 
 // The colours, for the programs that draw the posters.
 const require = createRequire(import.meta.url);

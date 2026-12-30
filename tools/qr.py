@@ -1,10 +1,11 @@
-"""QR codes, as playfield: the address of the manual, for tools/how.py.
+"""QR codes, as playfield: the address of the manual, for tools/how.py, and the report of a run, for tools/report.py.
 
-BIORON's, with only what a code that never changes needs. Version 3 of the standard (29 by 29), with
+BIORON's, with less in it. Version 3 of the standard (29 by 29), with
 correction level M, so 15 squares in 100 can be read wrongly and it still opens, and one mask, always the same.
 """
 MASK = 0
-SIZES = {3: (29, 22, (44,), 26)}   # across, the small eye, data bytes in each block, correction bytes
+SIZES = {3: (29, 22, (44,), 26), '3L': (29, 22, (55,), 15)}   # across, the small eye, data bytes in each block, correction bytes
+LEVELS = {3: 0b00, '3L': 0b01}      # M, and L, which holds more and stands 7 squares in 100 read wrongly
 ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:"
 
 EXP = [1]
@@ -78,7 +79,7 @@ def frame(version):
             g[eye + r, eye + c] = max(abs(r), abs(c)) != 1
     for i in range(8, n - 8):
         g[6, i] = g[i, 6] = i % 2 == 0
-    f = v = (0b00 << 3) | MASK                  # level M is 00
+    f = v = (LEVELS[version] << 3) | MASK
     for _ in range(10):
         v = v << 1 ^ (0x537 if v & 0x200 else 0)
     f = (f << 10 | v) ^ 0x5412

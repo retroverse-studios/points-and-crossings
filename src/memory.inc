@@ -24,6 +24,20 @@ LAPR    = SCR + 100
 SEENW   = SCW + 101         ; the level when that was last counted
 SEENR   = SCR + 101
 
+; What is counted during a run, for the report: see tools/report.py
+STATS   = 26
+STATW   = SCW + 102
+STATR   = SCR + 102
+ST_COINS = 10               ; ten places first, a byte each
+ST_SEEN  = 11
+ST_HIGH  = 12               ; the hundreds of both
+ST_BOLTS = 13
+ST_RAMPS = 14
+ST_DECOY = 15
+ST_JUMPS = 16
+ST_CRASH = 17               ; how many, and 16 times what the last one was
+ST_LOG   = 18               ; the first four: which hundred, and what and which ten
+
 ; What can be on the track
 COIN    = 1
 FENCE   = 2                 ; can be jumped
@@ -52,6 +66,7 @@ S_DAY    = S_PLACE+PLACES   ; DAY, NIGHT,
 S_SOUND  = S_DAY+2          ; SOUND, NO SOUND,
 S_COLOUR = S_SOUND+2        ; COLOUR, CONTRAST,
 S_HOW    = S_COLOUR+2       ; HOW TO PLAY
+S_REPORT = S_HOW+1          ; and after a run, REPORT
 MENU     = 6                ; lines in it
 
     SEG.U VARS
@@ -71,12 +86,12 @@ delay    ds 1
 fine     ds 1
 skyPtr   ds 2
 digit    ds 12
+skyline  ds 18
 tmp      ds 1
 tmp2     ds 1
-skyline  ds 18
 ; The game
 frame    ds 1
-state    ds 1               ; 0 the title, 1 running, 2 crashed, 3 HOW TO PLAY
+state    ds 1               ; 0 the title, 1 running, 2 crashed, 3 HOW TO PLAY, 4 the report
 held     ds 1               ; stick and button last frame
 runX     ds 1
 lane     ds 1               ; 0 left, 1 middle, 2 right
@@ -112,7 +127,7 @@ rnd2     ds 1
 coins    ds 1
 stars    ds 1               ; second chances, 0 to 3
 again    ds 1               ; down, but a star was spent, so the run goes on;
-                            ; or, in HOW TO PLAY, the QR code is up
+                            ; or, in states 3 and 4, the QR code is up
 strip    ds 1               ; what the strip at the bottom shows
 distLo   ds 1
 distHi   ds 1
@@ -135,3 +150,43 @@ bank     ds 1               ; that draws the track this time
 warn     ds 1               ; the colour of that rail
     ECHO "Memory used:", [* - $80]d, "of 128"
 
+; The report borrows what the picture and the track use.
+    SEG.U REPORT
+    ORG runPtr+4            ; the ground borrows the first four
+rSave    ds STATS           ; what was counted
+rPtr     ds 12              ; the page's six pictures
+rFar     ds 4               ; and the four figures of how far
+    ORG rSave+STATS
+qHead    ds 3               ; the code: where it started, and how far. They follow what was counted
+qEc      ds 15              ; the correction bytes
+qPtr     ds 2
+    IF * != tmp
+    ERR
+    ENDIF
+qLast    ds 1               ; tmp and tmp2: the rules use them, so these last no longer than a frame
+qCount   ds 1
+    ORG kind
+rRow     ds 1
+rLine    ds 1
+rLast    ds 1
+rBlank   ds 1
+rZero    ds 1
+rCoins   ds 1
+rStars   ds 1
+rRamps   ds 1
+rBolts   ds 1
+rName    ds 2
+    ORG kind
+qStage   ds 1
+qFirst   ds 1
+qLow     ds 1
+qHigh    ds 1
+qCheck   ds 1
+qLetter  ds 1
+qBits    ds 1
+qValue   ds 1
+qAt      ds 1
+qByte    ds 1
+    IF * > rnd
+    ERR
+    ENDIF

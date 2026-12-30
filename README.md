@@ -16,11 +16,11 @@ You cross from track to track, and collect points. *Points* are also what a rail
 ![A lightning bolt on the far track, with a log behind it](shots/bolt.png)
 ![The water with more contrast: black and dark blue, with everything else bright](shots/contrast.png)
 
-**Status, 2026-12-31:** the thirteenth test cartridge can be played. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, and a page of rules with a QR code that opens the manual on a phone. There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-31:** the fourteenth test cartridge can be played. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, a page of rules with a QR code that opens the manual on a phone, and a report at the end of a run with a code that opens [a fuller one](https://reports.retroverse.studio/points-and-crossings/). There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 
-The cartridge is [`cart/points-and-crossings-test-13.bin`](cart/points-and-crossings-test-13.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
+The cartridge is [`cart/points-and-crossings-test-14.bin`](cart/points-and-crossings-test-14.bin). Open it in [Stella](https://stella-emu.github.io/), or build it and play it with `make run`.
 
 | | |
 |---|---|
@@ -29,7 +29,8 @@ The cartridge is [`cart/points-and-crossings-test-13.bin`](cart/points-and-cross
 | Fire (space) | Starts a run, and starts another after a crash. On HOW TO PLAY it opens the page, where down shows the code for the manual |
 | Left, right | One track over |
 | Up, or fire | Jumps |
-| Left, right, up or down after a crash | Back to the title page |
+| Down, after GAME OVER | The report of the run. Down again shows a code for your phone |
+| Left, right or up after GAME OVER | Back to the title page |
 | RESET (F2, or Fn+F2 on a Mac laptop) | Starts again at any time |
 | Fire held for two seconds as you start, or SELECT (F1, or Fn+F1) | Back to the title page |
 | The colour switch | More contrast, the same as CONTRAST in the menu |
@@ -47,6 +48,8 @@ Pick up the coins. Jump the low things, or go round them. Go round everything el
 **Coins** come in runs. Some are straight, some zigzag between two tracks, some sweep right across and back, and some hang in the air and need a jump each. Nobody gets them all.
 
 **Stars.** Every 50 coins make a star, and the coins count from nothing again. The stars are at the bottom, three at most. A crash uses one up and the run goes on. A crash without one ends the run, and the bottom of the screen says GAME OVER.
+
+**The report** has how far you got, the coins, the stars you spent, the jumps, ramps and bolts, and what ended the run. Its QR code opens the whole story on a phone: the places you went through, and every crash there was room for. The numbers are in the link itself, and no server is sent them.
 
 **The lightning bolt** makes you faster for five seconds, and every coin counts double. The score flashes while it lasts. It is never on your own track, and there is something to jump right behind it.
 
@@ -69,7 +72,8 @@ An ordinary 64K cartridge with a Superchip, which is 128 bytes of extra memory. 
     make -j8 test
 
 - `src/game.inc` runs the game. `src/top.inc` draws the score and the sky, and `src/track.inc` draws the track. The track is built three times for each place, one for each track a train can be on. `src/sky.asm` colours the ground, and `src/rules.inc` has the rules, the menu and the sounds.
-- `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there. `tools/how.py` has the words of HOW TO PLAY, and `tools/qr.py` makes its code.
+- `tools/tables.py` works out where everything goes, and holds the pictures and the colours. Change them there. `tools/how.py` has the words of HOW TO PLAY, and `tools/qr.py` makes its code. `tools/report.py` says what the report's link holds and has its words, and `src/report.asm` shows it.
+- `tools/runs.mjs` plays whole runs by program, for the [report page](https://github.com/retroverse-studios/reports) to show.
 - `tests/play.mjs` plays the cartridge and checks it.
 - `look/` has the sheets of things to dodge that the places were chosen from.
 - `MANUAL.md` and `GUIDE.md` are the manual and the hints. `tools/measure.mjs` measures the numbers in the guide.

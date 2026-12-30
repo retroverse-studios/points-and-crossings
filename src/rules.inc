@@ -4,6 +4,12 @@
 Rules SUBROUTINE
     jsr Random
     jsr Control
+    lda state
+    cmp #3                  ; a page to read: nothing happens
+    bcc .play
+    jsr Switches
+    jmp .hush
+.play
     jsr Meet
     ; Time is short on a frame when something appears, so what can wait does.
     lda state
@@ -24,9 +30,7 @@ Rules SUBROUTINE
 .appeared
     jsr PickRail
     jsr Sounds
-    lda state               ; the title page keeps quiet, and so does HOW TO PLAY
-    beq .hush
-    cmp #3
+    lda state               ; the title page keeps quiet, and so do the pages
     beq .hush
     bit options
     bvc .heard
@@ -81,8 +85,12 @@ ChooseStrip SUBROUTINE
 .ended
     ldx again
     bne .strip
-    bit frame               ; by turns: GAME OVER, and the lap if there was one
-    bvc .over
+    bit frame               ; by turns: GAME OVER, REPORT, the lap if there was
+    bvc .notReport          ; one, and REPORT
+    lda #S_REPORT
+    bne .strip
+.notReport
+    bpl .over
     lda LAPR
     bne .lap
 .over
@@ -140,8 +148,13 @@ ChooseStrip SUBROUTINE
 
 ; ----------------------------------------------------------------- control
 Begin SUBROUTINE                       ; a new run
-    ldx #3
     lda #0
+    ldx #STATS-1
+.count
+    sta STATW,x
+    dex
+    bpl .count
+    ldx #3
 .none
     sta kind,x
     dex
@@ -182,6 +195,24 @@ Begin SUBROUTINE                       ; a new run
     rts
 
 Control SUBROUTINE
+    lda state
+    cmp #4
+    bne .usual
+    ; Behind the report its code may be up, in the memory that has the ground's colours.
+    ; Whatever is pressed goes back to the page first, for the two frames it takes to
+    ; paint the ground again.
+    lda wait
+    beq .awake
+    dec wait
+    rts
+.awake
+    lda again
+    beq .usual
+    lda SWCHB
+    and #3
+    cmp #3
+    bne .away
+.usual
     lda SWCHB
     lsr
     bcs .noReset
@@ -225,6 +256,8 @@ Control SUBROUTINE
 .page
     lda tmp
     beq .stay
+    dey
+    bne .report
     ldx again
     bne .rules
     and #$20
@@ -238,6 +271,28 @@ Control SUBROUTINE
     lda #0
     sta again
 .stay
+    rts
+    ; The report. The button starts another run, down shows the code, and anything else
+    ; goes to the title. From the code anything goes back to the report.
+.report
+    ldx again
+    beq .shown
+.away
+    lda #0
+    sta again
+    lda #1
+    sta wait
+    rts
+.shown
+    lsr
+    bcc .notRun
+    jmp .begin
+.notRun
+    and #$10                ; down
+    beq .title
+    lda #0
+    sta qStage
+    inc again
     rts
 .running
     ; Running. If the button that started the run is still down, two seconds of
@@ -274,6 +329,8 @@ Control SUBROUTINE
     beq .inAir
     lda #JUMPTIME
     sta jump
+    ldy #ST_JUMPS
+    jsr Tens
     lda #2
     ldx #14
     jsr Sound
@@ -308,12 +365,27 @@ Control SUBROUTINE
     beq .still
     lsr
     bcs .begin
+    and #$10                ; down: the report
+    bne .toReport
 .title
     lda #0
     sta wait
     sta bolt
     sta again
     jmp StartScreen
+.toReport
+    lda #0
+    sta again
+    sta sndTime
+    lda #4
+    sta state
+    ldx #STATS-1            ; what was counted, out of the way of the code
+.keep
+    lda STATR,x
+    sta rSave,x
+    dex
+    bpl .keep
+    rts
 .begin
     jsr Begin
     inc wait                ; see how long it is held
@@ -389,6 +461,102 @@ Setting .byte $40,$80
     sta state
     rts
 
+; One more of what is counted at Y, 15 at most. Ramps with their coins on the track
+; have less room in the code, 7.
+Count SUBROUTINE
+    lda STATR,y
+    cmp CountMost-ST_BOLTS,y
+    bcs .full
+    adc #1
+    sta STATW,y
+.full
+    rts
+CountMost .byte 15,15,7
+
+; The same in two figures. After 99 come noughts and a carry, but the jumps stay at 99.
+Tens SUBROUTINE
+    lda STATR,y
+    cpy #ST_JUMPS
+    bne .add
+    cmp #$99
+    beq .stay
+.add
+    sed
+    clc
+    adc #1
+    cld
+    sta STATW,y
+    rts
+.stay
+    clc
+    rts
+
+; The same with hundreds, for the two counts of coins. They stop at 999.
+Coins SUBROUTINE
+    jsr Tens
+    bcc .done
+    lda STATR+ST_HIGH
+    cpy #ST_SEEN
+    beq .seen
+    cmp #$90
+    bcs .full
+    adc #$10
+    bcc .put
+.seen
+    and #15
+    cmp #9
+    beq .full
+    lda STATR+ST_HIGH
+    adc #1                  ; the carry is clear
+.put
+    sta STATW+ST_HIGH
+.done
+    rts
+.full
+    lda #$99
+    sta STATW,y
+    rts
+
+; Thing X is what the runner ran into. The first four are kept, with the place in the run.
+Crashed SUBROUTINE
+    ldy kind,x              ; 2, 3 or 4
+    dey
+    tya
+    asl
+    asl
+    asl
+    asl
+    sta tmp2
+    lda STATR+ST_CRASH
+    and #15
+    tax
+    cmp #4
+    bcs .enough
+    asl
+    tay
+    lda level
+    cmp #32
+    bcc .near
+    lda #31
+.near
+    sta STATW+ST_LOG,y
+    lda distLo
+    lsr
+    lsr
+    lsr
+    lsr
+    ora tmp2
+    sta STATW+ST_LOG+1,y
+.enough
+    cpx #15
+    beq .most
+    inx
+.most
+    txa
+    ora tmp2
+    sta STATW+ST_CRASH
+    rts
+
 ; A = sound, X = how long
 Sound SUBROUTINE
     sta snd
@@ -445,6 +613,7 @@ Meet SUBROUTINE
 .crash
     lda state               ; nobody gets hurt on the title page
     beq .none
+    jsr Crashed
     lda #2
     sta state
     lda stars
@@ -466,12 +635,19 @@ Meet SUBROUTINE
     rts
 .ramp
     cpy #6                  ; above it already
-    bcs .miss
+    bcs .none
     lda fly
-    bne .miss
+    bne .none
     sta jump
     lda #FLIGHT
     sta fly
+    ldy #ST_RAMPS           ; are its coins in the air, or on the track?
+    lda kind+1
+    cmp #COIN
+    bne .good
+    iny
+.good
+    jsr Count
     lda #4
     ldx #24
     jmp Sound
@@ -492,10 +668,21 @@ Meet SUBROUTINE
     bne .money
     lda #BOLTTIME
     sta bolt
+    ldy #ST_BOLTS
+    jsr Count
     lda #5
     ldx #30
     jmp Sound
 .money
+    ldx level
+    cpx #10
+    bcs .later
+    lda STATR,x
+    adc #1
+    sta STATW,x             ; in this place: never as many as 64
+.later
+    ldy #ST_COINS
+    jsr Coins
     sed
     clc
     lda bolt
@@ -534,7 +721,19 @@ Appear SUBROUTINE
     ; coin is picked up, but the list has to stay in order of distance.
     ldx #3
     lda kind,x
-    beq .find
+    bne .wait
+    ; Something was picked up in this frame, or a ramp taken? Then it waits for the
+    ; next one, as both together take longer than there is.
+    ldy kind
+    bne .noHole
+    ora kind+1
+    ora kind+2
+    bne .wait
+.noHole
+    lda fly
+    cmp #FLIGHT
+    bne .find
+.wait
     rts
 .find
     lda kind-1,x
@@ -685,6 +884,8 @@ Appear SUBROUTINE
     ldy #56                 ; time to land
 .more
     sty gap
+    ldy #ST_SEEN            ; one more that came along
+    jsr Coins
     lda runKind
     sta kind,x
     lda runLane

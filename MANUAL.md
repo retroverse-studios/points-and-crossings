@@ -32,7 +32,8 @@ HOW TO PLAY is the last line, one push up from PLAY. Press the button there to o
 | Left, right | Move one track over |
 | Up, or the button | Jump |
 | The button, after GAME OVER | Run again |
-| The stick, after GAME OVER | Go back to the title page |
+| Down, after GAME OVER | See the report of your run |
+| Any other way, after GAME OVER | Go back to the title page |
 | Hold the button for two seconds as you start | Go back to the title page |
 
 The numbers at the top are your coins, then how far you have run. The stars at the bottom are second chances.
@@ -62,6 +63,16 @@ Coins come in runs. Some stay on one track, some zigzag between two, some sweep 
 **Fifty coins make a star**, and the count starts again from nothing. You can hold three. With three, the count waits at 49 until there is room for another.
 
 If you hit something, a star is used up, the track is cleared and you run on. If you have no star, the run is over. The strip says GAME OVER, and at the top your coins take turns with the whole distance, up to 9999.
+
+## Your report
+
+After GAME OVER, push the stick down. The report shows how far you got, the coins you picked up, the stars you spent, your jumps, ramps and bolts, and what ended the run. A coin counts once here, also with a bolt.
+
+![The report of a run](site/img/report.png)
+
+Push down again and it shows a square code. Point a phone's camera at it, and the phone opens a fuller report: a strip of the places you went through, where you crashed and into what, the coins in each place, and what the numbers say. You can print it, give it a name and keep it. Your runs are kept on your phone and nowhere else.
+
+From the code, anything goes back to the report. From the report, the button runs again and any way but down goes to the title page.
 
 ## Ramps
 

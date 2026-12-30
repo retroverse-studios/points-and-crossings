@@ -37,9 +37,9 @@
 <p><strong><a href="https://points-and-crossings.retroverse.studio/">Play it in your browser</a></strong>, read <a href="https://points-and-crossings.retroverse.studio/manual.html">the manual</a> or <a href="https://points-and-crossings.retroverse.studio/guide.html">the guide</a>, or print <a href="https://points-and-crossings.retroverse.studio/#print">the box, the labels and two posters</a>.</p>
 <p>You cross from track to track, and collect points. <em>Points</em> are also what a railway calls its switches, and a <em>crossing</em> is where one track goes over another.</p>
 <p><img src="assets/pages/shots-title.png" alt="The title page: the name over the game itself, playing on its own, and one line of the menu" /> <img src="assets/pages/shots-city.png" alt="The city: somebody on the middle track, and the left rail red" /> <img src="assets/pages/shots-safari.png" alt="Safari: coins in the air after a ramp, each over its shadow" /> <img src="assets/pages/shots-water.png" alt="The water: a speedboat on the middle track, the runner on skis" /> <img src="assets/pages/shots-mountain.png" alt="The mountains: a skier coming down the left track" /> <img src="assets/pages/shots-space.png" alt="Space: a flying saucer on the left track" /> <img src="assets/pages/shots-stars.png" alt="Two stars in hand, at the bottom" /> <img src="assets/pages/shots-bolt.png" alt="A lightning bolt on the far track, with a log behind it" /> <img src="assets/pages/shots-contrast.png" alt="The water with more contrast: black and dark blue, with everything else bright" /></p>
-<p><strong>Status, 2026-12-31:</strong> the thirteenth test cartridge can be played. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, and a page of rules with a QR code that opens the manual on a phone. There is a manual, a guide with hints, a box, labels and two posters. The plan is in <a href="spec.html"><code>SPEC.md</code></a>, and the <a href="journal.html">journal</a> tells how it goes.</p>
+<p><strong>Status, 2026-12-31:</strong> the fourteenth test cartridge can be played. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, a page of rules with a QR code that opens the manual on a phone, and a report at the end of a run with a code that opens <a href="https://reports.retroverse.studio/points-and-crossings/">a fuller one</a>. There is a manual, a guide with hints, a box, labels and two posters. The plan is in <a href="spec.html"><code>SPEC.md</code></a>, and the <a href="journal.html">journal</a> tells how it goes.</p>
 <h2 id="playing-it">Playing it</h2>
-<p>The cartridge is <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/cart/points-and-crossings-test-13.bin"><code>cart/points-and-crossings-test-13.bin</code></a>. Open it in <a href="https://stella-emu.github.io/">Stella</a>, or build it and play it with <code>make run</code>.</p>
+<p>The cartridge is <a href="https://github.com/retroverse-studios/points-and-crossings/blob/main/cart/points-and-crossings-test-14.bin"><code>cart/points-and-crossings-test-14.bin</code></a>. Open it in <a href="https://stella-emu.github.io/">Stella</a>, or build it and play it with <code>make run</code>.</p>
 <table>
 <tbody>
 <tr>
@@ -63,7 +63,11 @@
 <td>Jumps</td>
 </tr>
 <tr>
-<td>Left, right, up or down after a crash</td>
+<td>Down, after GAME OVER</td>
+<td>The report of the run. Down again shows a code for your phone</td>
+</tr>
+<tr>
+<td>Left, right or up after GAME OVER</td>
 <td>Back to the title page</td>
 </tr>
 <tr>
@@ -125,6 +129,7 @@
 </table>
 <p><strong>Coins</strong> come in runs. Some are straight, some zigzag between two tracks, some sweep right across and back, and some hang in the air and need a jump each. Nobody gets them all.</p>
 <p><strong>Stars.</strong> Every 50 coins make a star, and the coins count from nothing again. The stars are at the bottom, three at most. A crash uses one up and the run goes on. A crash without one ends the run, and the bottom of the screen says GAME OVER.</p>
+<p><strong>The report</strong> has how far you got, the coins, the stars you spent, the jumps, ramps and bolts, and what ended the run. Its QR code opens the whole story on a phone: the places you went through, and every crash there was room for. The numbers are in the link itself, and no server is sent them.</p>
 <p><strong>The lightning bolt</strong> makes you faster for five seconds, and every coin counts double. The score flashes while it lasts. It is never on your own track, and there is something to jump right behind it.</p>
 <p><strong>Red rails.</strong> A rail that flashes dark red and white has something fast coming on it. Get off it.</p>
 <p><strong>Ramps.</strong> Run onto one and it throws you into the air, high enough for the coins floating above the track, and high enough to clear anything. Each of those coins has a shadow on the track under it. Look past the ramp before you take it: sometimes the coins behind it have no shadow. Those are on the track, and from the ramp you fly right over them. Jump the ramp, or go round it and come back.</p>
@@ -138,7 +143,8 @@ npm install
 make -j8 test</code></pre>
 <ul>
 <li><code>src/game.inc</code> runs the game. <code>src/top.inc</code> draws the score and the sky, and <code>src/track.inc</code> draws the track. The track is built three times for each place, one for each track a train can be on. <code>src/sky.asm</code> colours the ground, and <code>src/rules.inc</code> has the rules, the menu and the sounds.</li>
-<li><code>tools/tables.py</code> works out where everything goes, and holds the pictures and the colours. Change them there. <code>tools/how.py</code> has the words of HOW TO PLAY, and <code>tools/qr.py</code> makes its code.</li>
+<li><code>tools/tables.py</code> works out where everything goes, and holds the pictures and the colours. Change them there. <code>tools/how.py</code> has the words of HOW TO PLAY, and <code>tools/qr.py</code> makes its code. <code>tools/report.py</code> says what the report's link holds and has its words, and <code>src/report.asm</code> shows it.</li>
+<li><code>tools/runs.mjs</code> plays whole runs by program, for the <a href="https://github.com/retroverse-studios/reports">report page</a> to show.</li>
 <li><code>tests/play.mjs</code> plays the cartridge and checks it.</li>
 <li><code>look/</code> has the sheets of things to dodge that the places were chosen from.</li>
 <li><code>MANUAL.md</code> and <code>GUIDE.md</code> are the manual and the hints. <code>tools/measure.mjs</code> measures the numbers in the guide.</li>

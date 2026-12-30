@@ -58,7 +58,7 @@ Frame SUBROUTINE
 AfterRules
     lda state
     cmp #3
-    beq HowToPlay
+    bcs HowToPlay
     lda place               ; two banks for each place, from bank 2. The second is
     asl                     ; for when missile 1 draws the right rail
     ldx rails
@@ -77,7 +77,7 @@ AfterRules
     bne .vwait
     jmp ToTop
 
-; Its page and its QR code are drawn by the bank for words. The code is taller than
+; Its page and its QR code are drawn by the bank for words, and the report's by its own. The code is taller than
 ; the game's picture, so it starts early and ends late.
 HowToPlay
     lda #HOWX
@@ -98,6 +98,11 @@ HowToPlay
     cmp HowEarly,x
     bne .hwait
     ldx #15
+    lda state
+    lsr
+    bcs .words              ; 3
+    ldx #13
+.words
     jmp ToTrack
 DrawLo  .byte <ROW_AT1,<ROW_AT2,<ROW_AT3
 DrawHi  .byte >ROW_AT1,>ROW_AT2,>ROW_AT3
@@ -109,11 +114,17 @@ AfterPicture SUBROUTINE
     sta WSYNC               ; so the wait always ends at the same place in a line
     ldx state
     cpx #3
-    bne .game
+    bcc .game
     ldx again
     lda HowLeft,x
     sta TIM64T
-    bne .owait
+    lda state
+    lsr
+    bcs .owait              ; 3, HOW TO PLAY
+    txa
+    bne .owait              ; the report's code is where the ground's colours go
+    jsr NewTown             ; and its page used the skyline's place
+    jmp ToGround
 .game
     lda #37
     sta TIM64T
