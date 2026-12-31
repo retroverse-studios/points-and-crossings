@@ -20,6 +20,10 @@ I had the idea: a fast running and collecting game, first from the side, then in
 
 I have followed the Atari 2600 scene for years and I am not an expert on this machine. The experts are the people named below, and many others like them.
 
+## The song
+
+*Which Track?*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the cartridge's manual, guide and README, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 [`ACKNOWLEDGEMENTS.md`](ACKNOWLEDGEMENTS.md) has the full list. In short: the idea of bending a road by nudging its edges a little on each line comes from Larry Miller's *Enduro* (Activision, 1983). It was studied in Omegamatrix's disassembly, and no code is copied from it. Running along three railway tracks, changing tracks and jumping is the idea of *Subway Surfers* by Kiloo and SYBO. This game uses none of its names, characters or art. [dasm](https://dasm-assembler.github.io/) assembles the code, and Christian Speckner's [6502.ts](https://github.com/6502ts/6502.ts) runs it for the tests and on the web page. The lettering on the box, the posters and the page is Barlow Condensed, by Jeremy Tribby.
