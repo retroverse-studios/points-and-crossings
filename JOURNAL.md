@@ -226,4 +226,6 @@ The program that colours the ground borrowed four bytes that belong to the score
 
 **Said, after scanning the code.** "Yes, report looks good." So test 14 went on the page.
 
-**Asked.** Do the posters, the manual or the guide need the new place? The box, both posters and the manual had it already. The guide did not, and it has it now, with a part on what to look for in a report.
+**Asked.** Do the posters, the manual or the guide need the new place? The box, both posters and the manual had it already. The guide did not, and it has it now, with a part on what to look for in a report. The back of the box says that a code shows your whole run on your phone. The trailer stays as it is.
+
+**Decided.** The game is feature complete. Next are feedback from playtesters, and Michael's own tests on his cartridges and consoles.

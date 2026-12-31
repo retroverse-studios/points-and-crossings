@@ -175,7 +175,7 @@ Test 10 had a separate title page with three rails that crossed. Michael took it
 
 ## 8. After the test
 
-In the order I would try them, if the answer is yes:
+The game is feature complete as of 2026-12-31, with test 14. These were not needed for that, and wait for what playtesters say. In the order I would try them:
 
 1. Running on the roofs of trains, reached by a ramp or a jump. The view would have to rise.
 2. Things side by side, using player 0 above the runner.

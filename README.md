@@ -16,7 +16,7 @@ You cross from track to track, and collect points. *Points* are also what a rail
 ![A lightning bolt on the far track, with a log behind it](shots/bolt.png)
 ![The water with more contrast: black and dark blue, with everything else bright](shots/contrast.png)
 
-**Status, 2026-12-31:** the fourteenth test cartridge can be played. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, a page of rules with a QR code that opens the manual on a phone, and a report at the end of a run with a code that opens [a fuller one](https://reports.retroverse.studio/points-and-crossings/). There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
+**Status, 2026-12-31:** feature complete. The fourteenth test cartridge has everything that was planned for it, and now waits for playtesters and for a real console. It has a title page that plays the game by itself, five places by day and by night, ramps with coins in the air, stars for second chances, a page of rules with a QR code that opens the manual on a phone, and a report at the end of a run with a code that opens [a fuller one](https://reports.retroverse.studio/points-and-crossings/). There is a manual, a guide with hints, a box, labels and two posters. The plan is in [`SPEC.md`](SPEC.md), and the [journal](JOURNAL.md) tells how it goes.
 
 ## Playing it
 

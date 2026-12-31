@@ -129,7 +129,8 @@ POINTS = ['Five places by day and by night, and faster every lap',
           'A red rail means a train, before you can see it',
           'Ramps: look for the shadows before you leap',
           'The lightning bolt: double coins, if you can handle the speed',
-          'A high-contrast picture for anyone who finds colours hard to tell apart']
+          'A high-contrast picture for anyone who finds colours hard to tell apart',
+          'Scan a code to see your whole run on your phone']
 VIEWS = [('city.png', 'Get off the red rail'), ('safari.png', 'Coins in the air'),
          ('water-night.png', 'Jump the shark'), ('space.png', 'It comes in saucers, too')]
 
