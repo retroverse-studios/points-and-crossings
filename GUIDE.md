@@ -8,7 +8,7 @@ Every few steps the game asks the same question: which track? This guide is abou
 
 1. **Red rail: move.** The rail turns red long before the train shows. You do not need to see the train to get away from it.
 2. **You can change track in the air.** Left and right work in the middle of a jump, and in the middle of a flight from a ramp.
-3. **You cannot jump a train.** Nor a person, an elephant or an octopus. Only the low things, and only a ramp takes you over the rest.
+3. **You cannot jump a train.** Nor a person, an elephant, an octopus or a snowman. Only the low things, and only a ramp takes you over the rest.
 4. **One coin is not worth a star.** A star costs 50 coins. If you are not sure of a coin, let it go.
 5. **Look at the horizon, not at your feet.** By the time something is near you, you should have decided.
 
@@ -113,8 +113,18 @@ The first lap takes about two minutes, and the second about a minute and a half.
 
 - **The glint.** A coin can put a scrap of yellow on another rail, level with itself. Go to the round thing.
 - **The shark.** It is low. You can jump it.
+- **The mountain.** Two things there stand still. The log can be jumped, and the snowman cannot.
 - **The barrier behind the bolt.** It is always there. Every time.
 - **Holding the button as you start.** After two seconds it takes you back to the title page. Press it and let go.
+
+## Let the report tell you
+
+After GAME OVER, push down for the report of your run, and down again for a code that opens a fuller one on your phone. Four things to look for there:
+
+- **What you crash into.** If it is mostly fast things, you are watching for the train and not for the red rail. If it is mostly low ones, you are pressing at the wrong moment.
+- **Ramps with coins on the track.** Each one is a ramp you did not need to take.
+- **Your share of the coins.** A bit more than 25% is a star every lap.
+- **Where the pins are.** If they are close together, you were still in trouble when the track was cleared. Get to a side track first.
 
 ## Try these
 

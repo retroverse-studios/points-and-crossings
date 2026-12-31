@@ -225,3 +225,5 @@ The code is the same size as the one for the manual, and it holds a lot less tha
 The program that colours the ground borrowed four bytes that belong to the score, and the last two figures of the score broke up on every other frame. An older test caught it.
 
 **Said, after scanning the code.** "Yes, report looks good." So test 14 went on the page.
+
+**Asked.** Do the posters, the manual or the guide need the new place? The box, both posters and the manual had it already. The guide did not, and it has it now, with a part on what to look for in a report.
