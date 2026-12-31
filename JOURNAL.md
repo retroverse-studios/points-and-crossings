@@ -224,4 +224,4 @@ The code is the same size as the one for the manual, and it holds a lot less tha
 
 The program that colours the ground borrowed four bytes that belong to the score, and the last two figures of the score broke up on every other frame. An older test caught it.
 
-**Next.** Michael's look at the page and his phone's look at the code.
+**Said, after scanning the code.** "Yes, report looks good." So test 14 went on the page.
